@@ -231,14 +231,15 @@ rail.addEventListener('keydown',event=>{
 window.addEventListener('resize',detectSlide);
 detectSlide();
 
-const runFlow=$('flow-play'),steps=[...$('flow-lane').children],status=$('flow-status');
-runFlow.addEventListener('click',async()=>{
- runFlow.disabled=true;steps.forEach(s=>s.removeAttribute('data-active'));
- status.textContent='Playing sample flow. No email is sent.';
- for(const step of steps){
-  step.setAttribute('data-active','');
-  if(!reduced.matches)await pause(390);
+const autoViews=document.querySelector('.auto-view-controls');
+const autoButtons=[...autoViews.querySelectorAll('button')];
+const selectAutoView=target=>{
+ for(const button of autoButtons){
+  const active=button===target;
+  button.setAttribute('aria-pressed',String(active));
+  $(button.getAttribute('aria-controls')).hidden=!active;
  }
- status.textContent='Preview complete. No email was sent.';
- runFlow.disabled=false;runFlow.textContent='Replay preview';
-});
+};
+for(const button of autoButtons) button.addEventListener('click',()=>selectAutoView(button));
+selectAutoView(autoButtons[0]);
+autoViews.hidden=false;
