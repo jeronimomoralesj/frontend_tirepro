@@ -237,7 +237,9 @@ const selectAutoView=target=>{
  for(const button of autoButtons){
   const active=button===target;
   button.setAttribute('aria-pressed',String(active));
-  $(button.getAttribute('aria-controls')).hidden=!active;
+  const panel=$(button.getAttribute('aria-controls'));
+  panel.hidden=!active;
+  panel.classList.toggle('flow-enter',active);
  }
 };
 for(const button of autoButtons) button.addEventListener('click',()=>selectAutoView(button));
