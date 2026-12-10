@@ -101,7 +101,7 @@ function queuePanel(r, full) {
 }
 function inspectionPanel(r,full) {
   const rows = inspections[r.period].filter(i => matches(i,r.unit)).slice(0, full ? inspections[r.period].length : 4);
-  return '<section class="panel full"><div class="panel-head"><div><h2>'+(full?"Recent inspection records":"Recent inspections")+'</h2><p>From the same fictional North Yard records as the Anna demo.</p></div>'+(full ? '' : go("inspections","See inspections"))+'</div>'+
+  return '<section class="panel full"><div class="panel-head"><div><h2>'+(full?"Recent inspection records":"Recent inspections")+'</h2><p>From the same fictional North Yard records as the Ana demo.</p></div>'+(full ? '' : go("inspections","See inspections"))+'</div>'+
     '<div aria-hidden="true" class="record record-labels"><span>Asset</span><span>Yard</span><span>Submitted</span><span>Status</span></div><ul class="list">'+
     (rows.length ? rows.map(i => '<li class="record"><span><strong>'+i.asset+' · '+i.source+'</strong><small>'+i.spot+'</small></span><span>'+yards[i.yard]+'</span><time>'+i.date+'</time><span>'+badge(i.tone,i.state)+'</span></li>').join("") : '<li class="empty">No inspection records match these filters.</li>')+'</ul></section>';
 }
@@ -184,4 +184,13 @@ byId("mark-reviewed").addEventListener("click",()=>{
   detail.close();
   render();
 });
+function readViewLink(focus = false) {
+ const view=location.hash.slice(1);
+ if (Object.hasOwn(views,view)) {
+   if (focus) openView(view);
+   else currentView=view;
+ }
+}
+readViewLink();
+window.addEventListener("hashchange",()=>readViewLink(true));
 render();

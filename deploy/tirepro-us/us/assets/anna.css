@@ -33,3 +33,13 @@
 .answer-sources{font-size:.82rem;display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 0}
 .answer-sources a{display:inline-block;padding:3px 9px;border:1px solid #dbe5f7;border-radius:999px;background:#f7faff;font-weight:700}
 @media(max-width:530px){.anna-intro{padding-top:28px}.ask-anna{border-radius:19px}.anna-chart{padding:8px 5px}.anna-answer{border-radius:15px}.ask-input button{padding-inline:13px}}
+
+/* Keep the numbers still for people who prefer reduced motion. */
+.anna-answer.ana-reveal{animation:ana-enter .32s ease-out both}
+.ana-answer-lead{font-size:1.05rem!important;color:#242048!important;font-weight:730}
+.anna-chart rect{transform-box:fill-box;transform-origin:center bottom;animation:ana-grow .56s cubic-bezier(.2,.65,.38,1) both}
+.anna-chart .bar-a{fill:#3c57d7}.anna-chart .bar-b{fill:#844bd0}
+.anna-chart .bar-value{animation:ana-enter .28s .16s both}
+@keyframes ana-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ana-grow{from{transform:scaleY(.04);opacity:.3}to{transform:scaleY(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.anna-answer.ana-reveal,.anna-chart rect,.anna-chart .bar-value{animation:none}}

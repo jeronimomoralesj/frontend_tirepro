@@ -49,7 +49,7 @@ THIS SOFTWARE.
     const key = "tp-fleet-map-" + index;
     root.classList.add("tp-fleet-map");
     root.innerHTML = '<section class="tp-map-shell" aria-labelledby="'+key+'-title">'+
-      '<div class="tp-map-top"><div><p class="tp-map-kicker">'+icon("signal")+' TIREPRO SIGNAL NETWORK</p><h2 id="'+key+'-title">Follow a tire finding</h2></div><span class="tp-map-sample"><i></i> Fictional demo</span></div>'+
+      '<div class="tp-map-top"><div><p class="tp-map-kicker">'+icon("signal")+' TIREPRO SIGNAL NETWORK</p><h2 id="'+key+'-title">Follow a tire finding</h2></div><span class="tp-map-sample">Sample activity</span></div>'+
       '<div class="tp-map-stage">'+mapSVG()+'</div>'+
       '<div class="tp-map-story"><div class="tp-map-story-icon">'+icon("arrow")+'</div><div><p class="tp-map-step-label"></p><h3 class="tp-map-event-title"></h3><p class="tp-map-event-path"></p><p class="tp-map-event-desc"></p></div></div>'+
       '<div class="tp-map-actions"><div class="tp-map-pickers" role="group" aria-label="Choose a sample event">'+states.map((s,i)=>'<button type="button" class="tp-map-pick" data-step="'+i+'" aria-label="'+escapeHTML(s.title)+'" aria-pressed="false"><span class="tp-map-pick-number">'+(i+1)+'</span><span>'+escapeHTML(s.short)+'</span></button>').join("")+'</div>'+

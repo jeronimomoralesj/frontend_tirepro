@@ -1,21 +1,6 @@
-import {buildAnnaBrief} from './anna-rules.mjs';
+import {buildAnnaBrief,weeks} from './anna-rules.mjs';
 import {interpretQuestion,topics} from './anna-intent.mjs';
 import {buildChart} from './anna-chart.mjs';
-const r=(id,unit,position,date,outcome,state,tread,psi,costCents,miles,closedAt=null)=>({id,unit,position,date,outcome,state,tread,psi,costCents,miles,closedAt});
-const common=[
- r(101,'TRK-008','Right drive','2026-11-30','review','assigned',8,95,null,null),
- r(102,'TRK-014','Left steer','2026-12-01','review','open',9,null,null,null),
- r(103,'TRL-021','Left trailer','2026-12-02','monitor','monitor',10,98,38500,42000),
- r(104,'TRK-017','Right drive','2026-11-24','review','closed',10,96,null,null,'2026-12-02T14:30:00Z')
-];
-const weeks={
- earlier:{now:'2026-12-03T23:00:00Z',rows:common},
- current:{now:'2026-12-10T23:00:00Z',rows:[...common,
-  r(105,'TRK-022','Right steer','2026-12-05','review','open',8,null,null,null),
-  r(106,'TRK-014','Left steer','2026-12-09','monitor','monitor',9,97,52500,52900),
-  r(107,'TRL-029','Left trailer','2026-12-07','review','closed',9,98,null,null,'2026-12-08T15:10:00Z'),
-  r(108,'TRK-009','Left drive','2026-12-08','review','assigned',10,98,null,null)]}
-};
 const $=id=>document.getElementById(id);
 const el=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e;};
 const state={open:'Needs assignment',assigned:'Assigned',closed:'Recorded closure',monitor:'Record only'};
@@ -106,15 +91,20 @@ function showAnswer(answer){
  const {topic,scope}=answer;
  const {data,sources}=chartData(topic,scope);
  const cfg=configs[topic];
- const card=el('section','');card.className='anna-answer';card.setAttribute('aria-label','Anna’s answer');
- const badge=el('span','Anna · Read-only sample');badge.className='answer-chip';
+ const card=el('section','');card.className='anna-answer';card.setAttribute('aria-label','Ana’s answer');
+ card.classList.add('ana-reveal');
  const title=el('h3',topics[topic]);
  const periods=(scope==='both'?ordered:[scope]).map(key=>{
   const window=asBrief(key).window;
   return `${weekName(key)}: ${window.startDate} through ${window.endDate}`;
  });
- card.append(badge,title,el('p',periods.join(' · ')+' (UTC).'));
+ card.append(title,el('p',periods.join(' · ')+' (UTC).'));
  if(topic==='gaps')card.append(el('p',data.map(r=>`${r.label}: ${r.denominator} inspection records.`).join(' ')));
+ if(topic==='activity') {
+  const counts=data.map(row=>row.values[0]);
+  const line=counts.length===2?`${counts[1]} inspections this week, compared with ${counts[0]} the previous week.`:`${counts[0]} inspections in the selected week.`;
+  const summary=el('p',line);summary.className='ana-answer-lead';card.append(summary);
+ }
  if(data.length) card.append(buildChart(data,cfg,scope));
  else card.append(el('p','No complete cost-and-mile observations for the selected sample week.'));
  const list=el('div','');list.className='answer-sources';list.setAttribute('aria-label','Source inspections for this answer');
