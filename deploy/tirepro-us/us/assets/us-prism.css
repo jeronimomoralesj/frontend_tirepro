@@ -24,3 +24,4 @@ body{background:#fff}main section[id]{scroll-margin-top:88px}.page{width:min(111
 @media(prefers-reduced-motion:reduce){.prism-art i{animation:none}}
 
 .prism-icon{flex:none;vertical-align:-.12em;margin-left:.16em}
+@media(max-width:540px){.prism-art{mask-image:linear-gradient(#000 17%,#0006 33%,transparent 69%)}}
