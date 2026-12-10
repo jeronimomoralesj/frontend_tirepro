@@ -167,11 +167,6 @@ body.nav-open{overflow:hidden}
 .auto-copy>p:not(.kicker){max-width:37ch;color:#46546f}
 .auto-copy .text-arrow{line-height:1.35}
 .auto-media{min-width:0}
-.auto-view-controls{display:flex;flex-wrap:wrap;gap:20px;padding:0 14px;border-bottom:1px solid #4535a326}
-.auto-view-controls[hidden],.auto-frame[hidden]{display:none}
-.auto-view-controls button{background:transparent;color:#405073;border:0;border-bottom:2px solid transparent;min-height:44px;margin-bottom:-1px;padding:0 3px;font:inherit;font-size:.87rem;font-weight:700;cursor:pointer}
-.auto-view-controls button[aria-pressed="true"]{border-bottom-color:#4935c7;color:#352392}
-.auto-view-controls button:focus-visible{outline:2px solid #4935c7;outline-offset:2px}
 .auto-frame{margin:13px 0 0;border:1px solid #dce2f3;border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 18px 40px #3128641c}
 .auto-frame img{width:100%;height:auto;aspect-ratio:2.5;object-fit:contain;display:block;background:#f8fafc}
 .auto-frame figcaption{padding:11px 15px;font-size:.82rem;color:#405073;border-top:1px solid #e4e8f2}
@@ -200,7 +195,6 @@ body.nav-open{overflow:hidden}
 .auto-title-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px 26px;flex-wrap:wrap;margin-bottom:24px}
 .builder-preview{border:1px solid #d8def0;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 24px 50px #152b6e16}
 .builder-top{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid #e4e7f2;color:#44536d;font-size:.84rem;font-weight:700}.builder-top img{object-fit:contain}
-.builder-preview .auto-view-controls{padding-inline:18px;gap:9px 20px}
 .builder-example{padding:clamp(16px,3vw,38px);background-color:#f7f8ff;background-image:radial-gradient(#cfd7ee 1px,transparent 1px);background-size:14px 14px}
 .builder-example[hidden]{display:none}
 .builder-heading{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
@@ -280,3 +274,26 @@ body.nav-open{overflow:hidden}
 /* The end spacer lets the final step snap to the same leading edge. */
 .tire-story #fleet-tour::after{content:"";flex:0 0 calc(53% - 10px);pointer-events:none}
 @media(max-width:760px){.tire-story #fleet-tour::after{flex-basis:calc(12% - 10px)}}
+
+
+/* One featured example, with short swipeable recipes below it. */
+.recipes{margin-top:19px}
+.recipes h3{margin:0 0 9px;color:#192849;font-size:1rem;letter-spacing:-.015em}
+.recipe-rail{display:flex;gap:9px;margin:0;padding:1px 1px 9px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#b5bcde transparent}
+.recipe-rail li{flex:1 0 0;min-width:0;scroll-snap-align:start;background:#f9faff;border:1px solid #dce2f3;border-radius:10px;padding:12px}
+.recipe-rail li:nth-child(2){background:#f1efff}.recipe-rail li:nth-child(3){background:#edf7fa}
+.recipe-rail li>b,.recipe-rail li>span{display:block}.recipe-rail li>b{font-size:.86rem;color:#283668;margin-bottom:4px}.recipe-rail li>span{font-size:.77rem;color:#435474}
+.recipe-rail:focus-visible{outline:2px solid #4935c7;outline-offset:2px}
+@media(max-width:700px){
+ .recipe-rail li{flex:0 0 74%}
+ .builder-track{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+ .work-node{display:block;padding:7px;min-width:0}
+ .work-node .flow-icon{width:25px;height:25px;border-radius:6px;margin-bottom:5px}
+ .work-node .flow-icon svg{width:16px;height:16px}
+ .work-node strong{font-size:.73rem;line-height:1.25}.work-node small{font-size:.65rem}
+ .work-node div>span{display:none}
+ .work-node:not(:last-child)::after{left:100%;top:50%;width:9px;height:0;border-left:0;border-top:2px dashed #8f87c6}
+ .work-node:not(:last-child)>div::after{rotate:0deg;left:100%;top:calc(50% - 3px);width:7px;height:7px}
+ [data-motion-zone][data-running] .builder-example .work-node:not(:last-child)>div::after{animation:builder-flow-small 2.3s linear infinite}
+}
+@keyframes builder-flow-small{0%{transform:translateX(0);opacity:.32}50%{opacity:1}100%{transform:translateX(5px);opacity:.26}}

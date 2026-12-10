@@ -237,21 +237,6 @@ rail.addEventListener('keydown',event=>{
 window.addEventListener('resize',detectSlide);
 detectSlide();
 
-const autoViews=document.querySelector('.auto-view-controls');
-const autoButtons=[...autoViews.querySelectorAll('button')];
-const selectAutoView=target=>{
- for(const button of autoButtons){
-  const active=button===target;
-  button.setAttribute('aria-pressed',String(active));
-  const panel=$(button.getAttribute('aria-controls'));
-  panel.hidden=!active;
-  panel.classList.toggle('flow-enter',active);
- }
-};
-for(const button of autoButtons) button.addEventListener('click',()=>selectAutoView(button));
-selectAutoView(autoButtons[0]);
-autoViews.hidden=false;
-
 // Loop only while visible; keep an explicit pause button and respect reduced motion.
 for(const zone of document.querySelectorAll('[data-motion-zone]')){
  const button=zone.querySelector('.motion-toggle');
