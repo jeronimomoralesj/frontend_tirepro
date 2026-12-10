@@ -1,0 +1,4 @@
+Sample data,Unit,Wheel position,Tread depth (32nds of an inch),Observed cost per mile (USD),Next step
+TRUE,TRK-014,Left steer,5,0.0125,Review trend
+TRUE,TRK-008,Right drive,8,0.0130,Monitor
+TRUE,TRL-021,Left trailer,10,0.0110,On schedule

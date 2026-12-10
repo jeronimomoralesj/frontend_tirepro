@@ -1,0 +1,13 @@
+# Example only. Include inside the verified site's existing TLS server block;
+# retain the parent vhost's existing TLS / security headers. Do not install blind.
+# "current" must point to a versioned release containing the us/ directory.
+location = /us {
+    return 308 /us/$is_args$args;
+}
+location ^~ /us/ {
+    root /srv/tirepro-us/current;
+    limit_except GET { deny all; }
+    autoindex off;
+    index index.html;
+    try_files $uri $uri/index.html =404;
+}
