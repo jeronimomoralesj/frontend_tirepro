@@ -25,14 +25,14 @@
       : "Review the new readings. This is not a clearance decision.";
     review.disabled = false;
     review.textContent = "Mark reviewed";
-    status.textContent = "Sample #105 updated. Nothing was uploaded or saved.";
+    status.textContent = "Inspection updated.";
   });
 
   review.addEventListener("click", () => {
     field("[data-review-state]").textContent = "Reviewed";
     review.textContent = "Reviewed";
     review.disabled = true;
-    status.textContent = "Sample #105 reviewed. The shop follow-up stays open.";
+    status.textContent = "Marked reviewed.";
   });
 
   assignment.addEventListener("submit", (event) => {
@@ -40,6 +40,6 @@
     if (!assignment.reportValidity()) return;
     const select = assignment.querySelector("select");
     field("[data-assignment-state]").textContent = "Assigned to " + select.value;
-    status.textContent = "Sample follow-up assigned to " + select.value + ". No notification was sent.";
+    status.textContent = "Preview: assigned to " + select.value + ".";
   });
 })();

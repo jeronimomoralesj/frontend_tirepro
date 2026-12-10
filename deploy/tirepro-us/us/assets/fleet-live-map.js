@@ -26,13 +26,13 @@ THIS SOFTWARE.
   const routeTiming = [5.8,4.3,3.7,7.2];
   const routeDelay = [0.7,1.9,0.5,2.4];
   const states = [
-    { title:"Inspection logged", short:"Inspection", role:"01 · INSPECTION", color:"blue", route:0, path:"West yard → Southwest dispatch", text:"A sample check was logged and one finding was sent for review." },
+    { title:"Inspection logged", short:"Inspection", role:"01 · INSPECTION", color:"blue", route:0, path:"West yard → Southwest dispatch", text:"One tire finding moves to review." },
     { title:"Owner assigned", short:"Assignment", role:"02 · ASSIGNMENT", color:"violet", route:1, path:"Southwest dispatch → North Yard", text:"The shop lead owns the follow-up. No closure has been recorded yet." },
     { title:"Closure recorded", short:"Closure", role:"03 · CLOSURE", color:"mint", route:2, path:"North Yard → Southeast reporting", text:"A fictional work note was linked to the original inspection as closure evidence." },
   ];
   const ids = [
-    ["West yard","Ontario sample terminal"], ["Southwest dispatch","Dallas sample terminal"],
-    ["North Yard","Gary sample terminal"], ["Southeast reporting","Atlanta sample terminal"],
+    ["West yard","Ontario terminal"], ["Southwest dispatch","Dallas terminal"],
+    ["North Yard","Gary terminal"], ["Southeast reporting","Atlanta terminal"],
   ];
   const escapeHTML = (s) => String(s).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
   const icon = (name) => {
@@ -55,12 +55,12 @@ THIS SOFTWARE.
     const key = "tp-fleet-map-" + index;
     root.classList.add("tp-fleet-map");
     root.innerHTML = '<section class="tp-map-shell" aria-labelledby="'+key+'-title">'+
-      '<div class="tp-map-top"><div><p class="tp-map-kicker">'+icon("signal")+' TIREPRO SIGNAL NETWORK</p><h2 id="'+key+'-title">Follow a tire finding</h2></div><span class="tp-map-sample">Sample activity</span></div>'+
+      '<div class="tp-map-top"><div><h2 id="'+key+'-title">Signal map</h2></div></div>'+
       '<div class="tp-map-stage">'+mapSVG()+'</div>'+
       '<div class="tp-map-story"><div class="tp-map-story-icon">'+icon("arrow")+'</div><div><p class="tp-map-step-label"></p><h3 class="tp-map-event-title"></h3><p class="tp-map-event-path"></p><p class="tp-map-event-desc"></p></div></div>'+
       '<div class="tp-map-actions"><div class="tp-map-pickers" role="group" aria-label="Choose a sample event">'+states.map((s,i)=>'<button type="button" class="tp-map-pick" data-step="'+i+'" aria-label="'+escapeHTML(s.title)+'" aria-pressed="false"><span class="tp-map-pick-number">'+(i+1)+'</span><span>'+escapeHTML(s.short)+'</span></button>').join("")+'</div>'+
       '<button type="button" class="tp-map-motion" aria-label="Play sample event animation"></button></div>'+
-      '<p class="tp-map-disclaimer">Illustrative signal paths only. No live fleet or device location.</p><p class="tp-map-sr" role="status"></p></section>';
+      '<p class="tp-map-disclaimer">Illustrated routes, not live locations.</p><p class="tp-map-sr" role="status"></p></section>';
 
     const find = (selector)=>root.querySelector(selector);
     const labels = root.querySelectorAll("[data-node-label]");
