@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProCopy } from "@/shared/useTireProLocale";
+
 import { useState, useEffect, useRef } from "react";
 import { X, ArrowUp, Paperclip } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -66,6 +68,7 @@ type Suggestion = { label: string; intent: string };
 type Msg = { id: string; role: "user" | "assistant"; text: string; pending?: boolean; blocks?: AnaBlock[]; suggestions?: Suggestion[] };
 
 export default function AnaChatFab({ tab, tabLabel }: { tab: string; tabLabel: string }) {
+  const tr = useTireProCopy();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -115,11 +118,11 @@ export default function AnaChatFab({ tab, tabLabel }: { tab: string; tabLabel: s
   }
 
   function startAction(action: 'inspection' | 'upload' | 'rotation') {
-    const labels: Record<string, string> = { inspection: 'Registrar inspección', upload: 'Subir datos de llantas', rotation: 'Mover / rotar llantas' };
+    const labels: Record<string, string> = { inspection: tr('Registrar inspección', "Log an inspection"), upload: tr('Subir datos de llantas', "Upload tire data"), rotation: 'Mover / rotar llantas' };
     const intros: Record<string, string> = {
-      inspection: '¡Vamos a inspeccionar! Ingresa la placa del vehículo y selecciona la llanta en el diagrama.',
-      upload: '¡Perfecto! Selecciona tu archivo Excel y lo proceso automáticamente.',
-      rotation: '¡Listo! Selecciona el vehículo y la llanta que quieres mover.',
+      inspection: tr('¡Vamos a inspeccionar! Ingresa la placa del vehículo y selecciona la llanta en el diagrama.', "Enter the vehicle plate and select a tire on the diagram to start inspecting."),
+      upload: tr('¡Perfecto! Selecciona tu archivo Excel y lo proceso automáticamente.', "Choose your Excel file and I’ll process it."),
+      rotation: tr('¡Listo! Selecciona el vehículo y la llanta que quieres mover.', "Select the vehicle and tire you’d like to move."),
     };
     setMsgs(prev => [
       ...prev,
@@ -167,7 +170,7 @@ export default function AnaChatFab({ tab, tabLabel }: { tab: string; tabLabel: s
       // AI quota reached — surface the backend's friendly message.
       if (res.status === 429) {
         const qb = await res.json().catch(() => ({} as { message?: string }));
-        const qmsg = qb?.message || "Has alcanzado el límite de consultas de IA de tu plan.";
+        const qmsg = qb?.message || tr("Has alcanzado el límite de consultas de IA de tu plan.", "You’ve reached your plan’s AI usage limit.");
         setMsgs(m => m.map(msg => msg.id === pendingId ? { ...msg, pending: false, text: qmsg } : msg));
         setLoading(false);
         return;
@@ -184,7 +187,7 @@ export default function AnaChatFab({ tab, tabLabel }: { tab: string; tabLabel: s
         suggestions: Array.isArray(data.suggestions) && data.suggestions.length ? data.suggestions : undefined,
       } : msg));
     } catch {
-      setMsgs(m => m.map(msg => msg.id === pendingId ? { ...msg, pending: false, text: "Error conectando con Ana." } : msg));
+      setMsgs(m => m.map(msg => msg.id === pendingId ? { ...msg, pending: false, text: tr("Error conectando con Ana.", "Couldn’t connect to Ana.") } : msg));
     }
     setLoading(false);
   }
@@ -205,7 +208,7 @@ export default function AnaChatFab({ tab, tabLabel }: { tab: string; tabLabel: s
             <span className="flex h-8 w-8 items-center justify-center rounded-full shadow-md" style={{ background: "linear-gradient(135deg, #0A183A, #A374FF)" }}>
               <SparkleIcon className="ai-sparkle h-4 w-4 text-white" />
             </span>
-            <span className="text-[13px] font-semibold text-[#0A183A]">¿Necesitas ayuda?</span>
+            <span className="text-[13px] font-semibold text-[#0A183A]">{tr("¿Necesitas ayuda?", "Need help?")}</span>
           </span>
         </button>
       )}
@@ -234,7 +237,7 @@ export default function AnaChatFab({ tab, tabLabel }: { tab: string; tabLabel: s
                 </span>
                 <div>
                   <p className="text-[13px] font-bold text-[#0A183A] leading-none">Ana</p>
-                  <p className="text-[10px] text-[#0A183A]/30 mt-0.5">Asistente TirePro</p>
+                  <p className="text-[10px] text-[#0A183A]/30 mt-0.5">{tr("Asistente TirePro", "TirePro assistant")}</p>
                 </div>
               </div>
               <button type="button" onClick={close} className="flex h-7 w-7 items-center justify-center rounded-lg text-[#0A183A]/25 hover:bg-[#0A183A]/[0.04] hover:text-[#0A183A]/50 transition-colors">
@@ -274,7 +277,7 @@ export default function AnaChatFab({ tab, tabLabel }: { tab: string; tabLabel: s
                           <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-[#A374FF]" />
                           <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-[#A374FF]" style={{ animationDelay: "0.15s" }} />
                           <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-[#A374FF]" style={{ animationDelay: "0.3s" }} />
-                          <span className="ai-shimmer-text ml-1 text-[11px] font-medium">Ana piensa…</span>
+                          <span className="ai-shimmer-text ml-1 text-[11px] font-medium">{tr("Ana piensa…", "Ana is thinking…")}</span>
                         </div>
                       ) : (
                         <>
@@ -283,7 +286,7 @@ export default function AnaChatFab({ tab, tabLabel }: { tab: string; tabLabel: s
                               <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-[#A374FF]" />
                               <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-[#A374FF]" style={{ animationDelay: "0.15s" }} />
                               <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-[#A374FF]" style={{ animationDelay: "0.3s" }} />
-                              <span className="ai-shimmer-text text-[12px] font-medium text-[#0A183A]/60">Procesando…</span>
+                              <span className="ai-shimmer-text text-[12px] font-medium text-[#0A183A]/60">{tr("Procesando…", "Processing…")}</span>
                             </div>
                           ) : (
                             m.text.split("\n").map((line, i) => <p key={i} className="m-0 mb-1 last:mb-0">{line}</p>)
@@ -326,7 +329,7 @@ export default function AnaChatFab({ tab, tabLabel }: { tab: string; tabLabel: s
                 <div className="flex items-end gap-1.5 rounded-[18px] bg-white px-2 py-1.5">
                   <button type="button" onClick={() => startAction('upload')}
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#0A183A]/35 hover:bg-[#F8FAFC] hover:text-[#0A183A]/60 transition-colors"
-                    title="Subir archivo Excel">
+                    title={tr("Subir archivo Excel", "Upload Excel file")}>
                     <Paperclip className="h-3.5 w-3.5" />
                   </button>
                   <textarea
@@ -335,7 +338,7 @@ export default function AnaChatFab({ tab, tabLabel }: { tab: string; tabLabel: s
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                     rows={1}
-                    placeholder="Pregúntale a Ana…"
+                    placeholder={tr("Pregúntale a Ana…", "Ask Ana…")}
                     className="flex-1 resize-none border-0 bg-transparent px-1 py-1.5 text-[13px] leading-relaxed text-[#0A183A] placeholder:text-[#0A183A]/30 focus:outline-none"
                   />
                   <button

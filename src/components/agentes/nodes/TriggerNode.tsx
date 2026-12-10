@@ -1,3 +1,4 @@
+import { useTireProLocale } from "@/shared/useTireProLocale";
 import { memo } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import type { TriggerNodeData } from '../types';
@@ -5,7 +6,9 @@ import { TRIGGER_LABELS, triggerSummary } from '../constants';
 import { TRIGGER_ICON_MAP, BoltIcon } from '../icons';
 
 function TriggerNode({ data, selected }: NodeProps & { data: TriggerNodeData }) {
-  const label = TRIGGER_LABELS[data.triggerType] ?? 'Trigger';
+  const en = useTireProLocale() === "en";
+  const names: Record<string,string> = {tire_alert_level:"Alert level",tire_depth_threshold:"Tread depth",scheduled_cron:"Schedule",tire_eol_approaching:"End of life",inspection_completed:"Inspection"};
+  const label = (en ? names : TRIGGER_LABELS)[data.triggerType] ?? "Trigger";
   const summary = triggerSummary(data.triggerType, data.triggerConfig);
   const Icon = TRIGGER_ICON_MAP[data.triggerType] ?? BoltIcon;
 

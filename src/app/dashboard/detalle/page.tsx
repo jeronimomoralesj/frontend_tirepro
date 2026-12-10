@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProCopy, useTireProLocale } from "@/shared/useTireProLocale";
+
 import { useState, useEffect, useMemo, useRef, useDeferredValue, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Calendar, Pencil, ChevronUp, ChevronDown, EyeOff, Eye, RotateCcw } from "lucide-react";
@@ -164,6 +166,7 @@ function LoadProgressBar({
 }: {
   streaming: boolean; loaded: number; expected: number;
 }) {
+  const tr = useTireProCopy();
   const [visible, setVisible] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -210,7 +213,7 @@ function LoadProgressBar({
           <Loader2 className={`w-3.5 h-3.5 text-[#1E76B6] ${streaming ? "animate-spin" : ""}`} />
           <span className="font-bold text-[#0A183A]">
             {isDone
-              ? "Listo"
+              ? tr("Listo", "Done")
               : hasExpected
                 ? `Cargando ${loaded.toLocaleString("es-CO")} de ${expected.toLocaleString("es-CO")} llantas`
                 : `Cargando ${loaded.toLocaleString("es-CO")} llantas…`}
@@ -244,6 +247,8 @@ function SectionHeader({ title }: { title: string }) {
 /* =========================================================================== */
 
 export default function DetallePage() {
+  const tr = useTireProCopy();
+  const locale = useTireProLocale();
   const router = useRouter();
   // `allTires` is the unthrottled accumulator; `tires` is a frozen snapshot
   // updated only on first chunk + stream completion so charts don't
@@ -357,11 +362,11 @@ export default function DetallePage() {
   const ALERT_OPTIONS = ["Todos", "ok", "watch", "warning", "critical", "none"];
 
   const filterOptions: FilterOption[] = useMemo(() => [
-    { key: "alert", label: "Estado", options: ALERT_OPTIONS.map((a) => a === "Todos" ? "Todos" : ALERT_META[a]?.label ?? a) },
-    { key: "marca", label: "Marca", options: ["Todos", ...Array.from(new Set(tires.map((t) => t.marca))).sort()] },
-    { key: "dimension", label: "Dimensión", options: ["Todos", ...Array.from(new Set(tires.map((t) => t.dimension).filter(Boolean))).sort()] },
-    { key: "eje", label: "Eje", options: ["Todos", ...Array.from(new Set(tires.map((t) => t.eje))).sort()] },
-    { key: "vida", label: "Vida", options: ["Todos", "nueva", "reencauche1", "reencauche2", "reencauche3", "fin"] },
+    { key: "alert", label: tr("Estado", "Condition"), options: ALERT_OPTIONS.map((a) => a === "Todos" ? "Todos" : ALERT_META[a]?.label ?? a) },
+    { key: "marca", label: tr("Marca", "Brand"), options: ["Todos", ...Array.from(new Set(tires.map((t) => t.marca))).sort()] },
+    { key: "dimension", label: tr("Dimensión", "Size"), options: ["Todos", ...Array.from(new Set(tires.map((t) => t.dimension).filter(Boolean))).sort()] },
+    { key: "eje", label: tr("Eje", "Axle"), options: ["Todos", ...Array.from(new Set(tires.map((t) => t.eje))).sort()] },
+    { key: "vida", label: tr("Vida", "Lifecycle"), options: ["Todos", "nueva", "reencauche1", "reencauche2", "reencauche3", "fin"] },
   ], [tires]);
 
   /* -- Filtered tires ------------------------------------------------------ */
@@ -492,19 +497,19 @@ export default function DetallePage() {
   type WidgetDef = { id: string; label: string; fullWidth?: boolean };
 
   const ALL_WIDGETS: WidgetDef[] = [
-    { id: "semaforo_pie",        label: "Semáforo" },
-    { id: "semaforo_tabla",      label: "Semáforo por Posición", fullWidth: true },
-    { id: "tabla_cpk",           label: "Ranking CPK",          fullWidth: true },
-    { id: "por_marca",           label: "Llantas por Marca" },
-    { id: "por_banda",           label: "Llantas por Banda" },
-    { id: "por_dimension",       label: "Llantas por Dimensión" },
-    { id: "por_vida",            label: "Llantas por Vida" },
-    { id: "promedio_eje",        label: "Profundidad por Eje" },
-    { id: "tipo_vehiculo",       label: "Tipo de Vehículo" },
-    { id: "historic_chart",      label: "Histórico Inspecciones" },
-    { id: "reencauche_hist",     label: "Reencauche Histórico" },
-    { id: "tanque_milimetro",    label: "Tanque Milimétrico" },
-    { id: "proyeccion_vida",     label: "Proyección de Vida" },
+    { id: "semaforo_pie",        label: tr("Semáforo", "Tire condition") },
+    { id: "semaforo_tabla",      label: tr("Semáforo por Posición", "Tire condition by wheel position"), fullWidth: true },
+    { id: "tabla_cpk",           label: tr("Ranking CPK", "Cost per kilometer ranking"),          fullWidth: true },
+    { id: "por_marca",           label: tr("Llantas por Marca", "Tires by brand") },
+    { id: "por_banda",           label: tr("Llantas por Banda", "Tires by tread pattern") },
+    { id: "por_dimension",       label: tr("Llantas por Dimensión", "Tires by size") },
+    { id: "por_vida",            label: tr("Llantas por Vida", "Tires by lifecycle") },
+    { id: "promedio_eje",        label: tr("Profundidad por Eje", "Tread depth by axle") },
+    { id: "tipo_vehiculo",       label: tr("Tipo de Vehículo", "Vehicle type") },
+    { id: "historic_chart",      label: tr("Histórico Inspecciones", "Inspection history") },
+    { id: "reencauche_hist",     label: tr("Reencauche Histórico", "Retread history") },
+    { id: "tanque_milimetro",    label: tr("Tanque Milimétrico", "Remaining tread life") },
+    { id: "proyeccion_vida",     label: tr("Proyección de Vida", "Tire life forecast") },
   ];
 
   const STORAGE_KEY = "tirepro_detalle_layout";
@@ -551,7 +556,7 @@ export default function DetallePage() {
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <div>
-            <h1 className="font-black text-[#0A183A] text-lg leading-none tracking-tight">Detalle</h1>
+            <h1 className="font-black text-[#0A183A] text-lg leading-none tracking-tight">{tr("Detalle", "Tire details")}</h1>
             <p className="text-xs text-[#173D68]/50 mt-0.5 flex items-center gap-1">
               <Calendar className="w-3 h-3" />
               {new Date().toLocaleDateString("es-CO")}
@@ -565,7 +570,7 @@ export default function DetallePage() {
             ].join(" ")}
           >
             <Pencil className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{editMode ? "Listo" : "Editar"}</span>
+            <span className="hidden sm:inline">{editMode ? tr("Listo", "Done") : tr("Editar", "Edit")}</span>
           </button>
         </div>
       </div>
@@ -619,11 +624,11 @@ export default function DetallePage() {
               <p className="text-sm font-black text-[#0A183A]">
                 {loadedTires > 0
                   ? `Cargando ${loadedTires.toLocaleString("es-CO")} llantas…`
-                  : "Preparando el detalle…"}
+                  : tr("Preparando el detalle…", "Loading tire details…")}
               </p>
               {expectedTires > 0 && (
                 <p className="text-[11px] text-gray-500 mt-1 tabular-nums">
-                  {Math.min(100, Math.round((loadedTires / expectedTires) * 100))}% de {expectedTires.toLocaleString("es-CO")}
+                  {Math.min(100, Math.round((loadedTires / expectedTires) * 100))}{tr("% de", "% of")} {expectedTires.toLocaleString("es-CO")}
                 </p>
               )}
             </div>
@@ -635,9 +640,9 @@ export default function DetallePage() {
               <div className="mb-5 rounded-2xl p-4" style={{ border: '1px dashed rgba(10,24,58,0.15)', background: 'rgba(10,24,58,0.02)' }}>
                 <div className="flex items-center gap-2 mb-3">
                   <EyeOff className="w-3.5 h-3.5 text-[#173D68]/40" />
-                  <p className="text-[11px] font-medium text-[#173D68]/50 uppercase tracking-wider">Widgets ocultos</p>
+                  <p className="text-[11px] font-medium text-[#173D68]/50 uppercase tracking-wider">{tr("Widgets ocultos", "Hidden widgets")}</p>
                   <button onClick={resetLayout} className="ml-auto flex items-center gap-1 text-[11px] font-medium text-[#A374FF] hover:text-[#0A183A] transition-colors">
-                    <RotateCcw className="w-3 h-3" /> Restablecer
+                    <RotateCcw className="w-3 h-3" /> {tr("Restablecer", "Reset")}
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -660,7 +665,7 @@ export default function DetallePage() {
 
                 const widgetContent = (() => {
                   switch (id) {
-                    case "semaforo_pie":     return <SemaforoPie tires={filtered} language="es" />;
+                    case "semaforo_pie":     return <SemaforoPie tires={filtered} language={locale} />;
                     case "semaforo_tabla":   return <SemaforoTabla vehicles={vehicles} tires={filtered} />;
                     case "tabla_cpk":        return <TablaCpk tires={filtered as any} />;
                     case "por_marca":        return <PorMarca groupData={marcaData} />;
@@ -669,9 +674,9 @@ export default function DetallePage() {
                     case "por_vida":         return <PorVida tires={filtered} />;
                     case "promedio_eje":     return <PromedioEje tires={filtered} onSelectEje={(eje: string | null) => setSelectedEje(eje ?? "")} selectedEje={selectedEje} />;
                     case "tipo_vehiculo":    return <TipoVehiculo vehicles={vehiclesWithCount as any} />;
-                    case "historic_chart":   return <HistoricChart tires={filtered} language="es" />;
-                    case "reencauche_hist":  return <ReencaucheHistorico tires={filtered} language="es" />;
-                    case "tanque_milimetro": return <TanqueMilimetro tires={filtered} language="es" />;
+                    case "historic_chart":   return <HistoricChart tires={filtered} language={locale} />;
+                    case "reencauche_hist":  return <ReencaucheHistorico tires={filtered} language={locale} />;
+                    case "tanque_milimetro": return <TanqueMilimetro tires={filtered} language={locale} />;
                     case "proyeccion_vida":  return <ProyeccionVida tires={filtered} />;
                     default: return null;
                   }
@@ -682,10 +687,10 @@ export default function DetallePage() {
                   <div key={id} className={`${def.fullWidth ? "lg:col-span-2" : ""} ${editMode ? "relative z-0" : ""}`} style={editMode ? { overflow: 'visible' } : undefined}>
                     {editMode && (
                       <div className="absolute flex items-center gap-0.5 rounded-lg p-0.5" style={{ top: -10, right: -4, zIndex: 30, background: 'white', border: '1px solid rgba(10,24,58,0.1)', boxShadow: '0 4px 12px rgba(10,24,58,0.12)' }}>
-                        <button onClick={() => moveWidget(id, -1)} disabled={isFirst} className="p-1.5 rounded-md hover:bg-[#F8FAFC] disabled:opacity-20 transition-colors" title="Mover arriba"><ChevronUp className="w-3.5 h-3.5 text-[#0A183A]" /></button>
-                        <button onClick={() => moveWidget(id, 1)} disabled={isLast} className="p-1.5 rounded-md hover:bg-[#F8FAFC] disabled:opacity-20 transition-colors" title="Mover abajo"><ChevronDown className="w-3.5 h-3.5 text-[#0A183A]" /></button>
+                        <button onClick={() => moveWidget(id, -1)} disabled={isFirst} className="p-1.5 rounded-md hover:bg-[#F8FAFC] disabled:opacity-20 transition-colors" title={tr("Mover arriba", "Move up")}><ChevronUp className="w-3.5 h-3.5 text-[#0A183A]" /></button>
+                        <button onClick={() => moveWidget(id, 1)} disabled={isLast} className="p-1.5 rounded-md hover:bg-[#F8FAFC] disabled:opacity-20 transition-colors" title={tr("Mover abajo", "Move down")}><ChevronDown className="w-3.5 h-3.5 text-[#0A183A]" /></button>
                         <div className="w-px h-4 bg-[#0A183A]/10 mx-0.5" />
-                        <button onClick={() => toggleHidden(id)} className="p-1.5 rounded-md hover:bg-red-50 transition-colors" title="Ocultar"><EyeOff className="w-3.5 h-3.5 text-red-400" /></button>
+                        <button onClick={() => toggleHidden(id)} className="p-1.5 rounded-md hover:bg-red-50 transition-colors" title={tr("Ocultar", "Hide")}><EyeOff className="w-3.5 h-3.5 text-red-400" /></button>
                       </div>
                     )}
                     {editMode && <div className="absolute inset-0 rounded-2xl pointer-events-none" style={{ border: '2px dashed rgba(163,116,255,0.3)', zIndex: 20 }} />}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProCopy } from "@/shared/useTireProLocale";
+
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,6 +11,7 @@ import { ArrowLeft, BarChart3, ShoppingCart } from "lucide-react";
 const AjustesPage = React.lazy(() => import("../dashboard/ajustes/page"));
 
 export default function SettingsPage() {
+  const tr = useTireProCopy();
   const [hasCompany, setHasCompany] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -29,7 +32,7 @@ export default function SettingsPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-4">
           <Link href={hasCompany ? "/dashboard/resumen" : "/marketplace"} className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-[#0A183A] transition-colors">
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">{hasCompany ? "Plataforma" : "Marketplace"}</span>
+            <span className="hidden sm:inline">{hasCompany ? tr("Plataforma", "Workspace") : "Marketplace"}</span>
           </Link>
 
           <div className="flex-1 flex justify-center">
@@ -41,7 +44,7 @@ export default function SettingsPage() {
           <div className="flex items-center gap-2">
             {hasCompany && (
               <Link href="/dashboard/resumen" className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold text-white bg-[#0A183A] hover:bg-[#173D68] transition-colors">
-                <BarChart3 className="w-3 h-3" /> Plataforma
+                <BarChart3 className="w-3 h-3" /> {tr("Plataforma", "Workspace")}
               </Link>
             )}
             <Link href="/marketplace" className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#0A183A] border border-gray-200 hover:bg-[#f0f7ff] transition-colors">

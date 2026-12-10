@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProCopy } from "@/shared/useTireProLocale";
+
 import { useState, useEffect, useRef, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -207,6 +209,7 @@ function VehicleSearchDropdown({
   onSelect: (v: Vehicle) => void;
   onClear: () => void;
 }) {
+  const tr = useTireProCopy();
   const [query, setQuery] = useState("");
   const [open, setOpen]   = useState(false);
   const ref               = useRef<HTMLDivElement>(null);
@@ -253,7 +256,7 @@ function VehicleSearchDropdown({
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          placeholder="Buscar por placa o tipo..."
+          placeholder={tr("Buscar por placa o tipo...", "Search by plate or type…")}
           disabled={loading}
           className={`${inputCls} pl-9 pr-9`}
           style={{ textTransform: "uppercase" }}
@@ -307,13 +310,13 @@ function VehicleSearchDropdown({
             onClick={handleClear}
             className="w-full text-left px-4 py-3 text-sm text-[#0A183A]/40 font-medium hover:bg-[#0A183A]/[0.02] transition-colors border-b border-[#0A183A]/[0.06]"
           >
-            — Sin vehículo (opcional)
+            {tr("— Sin vehículo (opcional)", "— No vehicle (optional)")}
           </button>
 
           {filtered.length === 0 ? (
             <div className="px-4 py-6 text-center">
               <Truck className="w-8 h-8 text-[#0A183A]/15 mx-auto mb-2" />
-              <p className="text-sm text-[#0A183A]/35">No se encontraron vehículos</p>
+              <p className="text-sm text-[#0A183A]/35">{tr("No se encontraron vehículos", "No vehicles found")}</p>
             </div>
           ) : (
             filtered.map((v) => (
@@ -379,6 +382,11 @@ function Toast({
 // =============================================================================
 
 export default function TirePage() {
+  const optionLabels: Record<string, string> = {
+    direccion: "Steer", traccion: "Drive", libre: "All-position", remolque: "Trailer", repuesto: "Spare",
+    nueva: "New", reencauche1: "First retread", reencauche2: "Second retread", reencauche3: "Third retread",
+  };
+  const tr = useTireProCopy();
   const router = useRouter();
 
   const [companyId, setCompanyId]       = useState("");
@@ -417,11 +425,11 @@ export default function TirePage() {
       const res = await fetch(`${API_BASE}/vehicles?companyId=${cId}`, {
         headers: authHeaders(),
       });
-      if (!res.ok) throw new Error("Error al cargar vehículos");
+      if (!res.ok) throw new Error(tr("Error al cargar vehículos", "Couldn’t load vehicles."));
       const data: Vehicle[] = await res.json();
       setVehicles(data);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : tr("Error inesperado", "Something went wrong. Try again."));
     } finally {
       setLoadingV(false);
     }
@@ -483,13 +491,13 @@ export default function TirePage() {
       });
       const body = await res.json();
       if (!res.ok) {
-        throw new Error(body.message ?? "Error al crear llanta");
+        throw new Error(body.message ?? tr("Error al crear llanta", "Couldn’t create the tire."));
       }
       if (body.duplicate) {
         setDuplicateInfo({ existingTire: body.existingTire });
         return;
       }
-      setSuccess("Llanta creada exitosamente");
+      setSuccess(tr("Llanta creada exitosamente", "Tire created."));
 
       crowdsourceEnrich({
         marca: form.marca.trim(),
@@ -503,7 +511,7 @@ export default function TirePage() {
       setForm(BLANK_FORM);
       setSelected(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : tr("Error inesperado", "Something went wrong. Try again."));
     } finally {
       setSubmitting(false);
     }
@@ -549,8 +557,8 @@ export default function TirePage() {
       body:    JSON.stringify(payload),
     });
     const body = await res.json();
-    if (!res.ok) throw new Error(body.message ?? "Error al crear llanta");
-    setSuccess(`Llanta creada como ${suggestedPlaca}`);
+    if (!res.ok) throw new Error(body.message ?? tr("Error al crear llanta", "Couldn’t create the tire."));
+    setSuccess(tr(`Llanta creada como ${suggestedPlaca}`, `Tire created with ID ${suggestedPlaca}.`));
 
     crowdsourceEnrich({
       marca: form.marca.trim(),
@@ -564,7 +572,7 @@ export default function TirePage() {
     setForm(BLANK_FORM);
     setSelected(null);
   } catch (err: unknown) {
-    setError(err instanceof Error ? err.message : "Error inesperado");
+    setError(err instanceof Error ? err.message : tr("Error inesperado", "Something went wrong. Try again."));
   } finally {
     setSubmitting(false);
   }
@@ -588,9 +596,9 @@ export default function TirePage() {
                 <AlertCircle className="w-5 h-5 text-amber-500" />
               </div>
               <div>
-                <p className="font-bold text-[#0A183A] text-base">ID de llanta duplicado</p>
+                <p className="font-bold text-[#0A183A] text-base">{tr("ID de llanta duplicado", "Duplicate tire ID")}</p>
                 <p className="text-xs text-[#0A183A]/40 mt-0.5">
-                  Ya existe una llanta con este ID en su empresa
+                  {tr("Ya existe una llanta con este ID en su empresa", "Your company already has a tire with this ID.")}
                 </p>
               </div>
             </div>
@@ -600,7 +608,7 @@ export default function TirePage() {
               style={{ background: "rgba(30,118,182,0.04)", border: "1px solid rgba(10,24,58,0.06)" }}
             >
               <p className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider mb-2">
-                Llanta existente
+                {tr("Llanta existente", "Existing tire")}
               </p>
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
@@ -610,28 +618,28 @@ export default function TirePage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-[#0A183A]/35 uppercase font-semibold">Posición</p>
+                  <p className="text-[10px] text-[#0A183A]/35 uppercase font-semibold">{tr("Posición", "Position")}</p>
                   <p className="font-semibold text-[#0A183A]">{duplicateInfo.existingTire.posicion}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-[#0A183A]/35 uppercase font-semibold">Marca</p>
+                  <p className="text-[10px] text-[#0A183A]/35 uppercase font-semibold">{tr("Marca", "Brand")}</p>
                   <p className="font-semibold text-[#0A183A] capitalize">{duplicateInfo.existingTire.marca}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-[#0A183A]/35 uppercase font-semibold">Diseño</p>
+                  <p className="text-[10px] text-[#0A183A]/35 uppercase font-semibold">{tr("Diseño", "Pattern")}</p>
                   <p className="font-semibold text-[#0A183A] capitalize">{duplicateInfo.existingTire.diseno}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-[#0A183A]/35 uppercase font-semibold">Dimensión</p>
+                  <p className="text-[10px] text-[#0A183A]/35 uppercase font-semibold">{tr("Dimensión", "Size")}</p>
                   <p className="font-semibold text-[#0A183A]">{duplicateInfo.existingTire.dimension}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-[#0A183A]/35 uppercase font-semibold">Eje</p>
+                  <p className="text-[10px] text-[#0A183A]/35 uppercase font-semibold">{tr("Eje", "Axle")}</p>
                   <p className="font-semibold text-[#0A183A] capitalize">{duplicateInfo.existingTire.eje}</p>
                 </div>
               </div>
               <div className="mt-2 pt-2" style={{ borderTop: "1px solid rgba(10,24,58,0.06)" }}>
-                <p className="text-[10px] text-[#0A183A]/35 uppercase font-semibold mb-1">Vehículo asignado</p>
+                <p className="text-[10px] text-[#0A183A]/35 uppercase font-semibold mb-1">{tr("Vehículo asignado", "Assigned vehicle")}</p>
                 {duplicateInfo.existingTire.vehicle ? (
                   <div className="flex items-center gap-2">
                     <Truck className="w-3.5 h-3.5 text-[#1E76B6]" />
@@ -643,7 +651,7 @@ export default function TirePage() {
                     </span>
                   </div>
                 ) : (
-                  <p className="text-sm text-[#0A183A]/35 italic">Sin vehículo asignado</p>
+                  <p className="text-sm text-[#0A183A]/35 italic">{tr("Sin vehículo asignado", "No assigned vehicle")}</p>
                 )}
               </div>
             </div>
@@ -654,7 +662,7 @@ export default function TirePage() {
             >
               <CheckCircle2 className="w-4 h-4 text-[#1E76B6] flex-shrink-0" />
               <p className="text-xs text-[#0A183A]/70">
-                La nueva llanta se guardará con el ID{" "}
+                {tr("La nueva llanta se guardará con el ID", "The new tire will be saved with ID")}{" "}
                 <span className="font-bold tracking-wider text-[#0A183A]">
                   {duplicateInfo.existingTire.suggestedPlaca.toUpperCase()}
                 </span>
@@ -668,7 +676,7 @@ export default function TirePage() {
                 className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#0A183A]/60 transition-all hover:bg-[#0A183A]/[0.03]"
                 style={{ border: "1px solid rgba(10,24,58,0.1)" }}
               >
-                Cancelar
+                {tr("Cancelar", "Cancel")}
               </button>
               <button
                 type="button"
@@ -679,7 +687,7 @@ export default function TirePage() {
                   boxShadow: "0 2px 8px rgba(10,24,58,0.2)",
                 }}
               >
-                Guardar como {duplicateInfo.existingTire.suggestedPlaca.toUpperCase()}
+                {tr("Guardar como", "Save as")} {duplicateInfo.existingTire.suggestedPlaca.toUpperCase()}
               </button>
             </div>
           </div>
@@ -693,7 +701,7 @@ export default function TirePage() {
 
         <form id="tire-form" onSubmit={handleSubmit} className="space-y-4">
 
-          <Card icon={Truck} title="Vehículo" subtitle="Asociar llanta a un vehículo (opcional)">
+          <Card icon={Truck} title={tr("Vehículo", "Vehicle")} subtitle={tr("Asociar llanta a un vehículo (opcional)", "Assign a tire to a vehicle (optional)")}>
             <VehicleSearchDropdown
               vehicles={vehicles}
               loading={loadingVehicles}
@@ -708,21 +716,21 @@ export default function TirePage() {
             />
           </Card>
 
-          <Card icon={Hash} title="Identificación" subtitle="Datos de identidad de la llanta">
+          <Card icon={Hash} title={tr("Identificación", "Identification")} subtitle={tr("Datos de identidad de la llanta", "Tire identification details")}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <FieldLabel icon={Hash} label="ID de la Llanta" />
+                <FieldLabel icon={Hash} label={tr("ID de la Llanta", "Tire ID")} />
                 <input
                   type="text"
                   value={form.tirePlaca}
                   onChange={set("tirePlaca")}
-                  placeholder="Auto-generado si vacío"
+                  placeholder={tr("Auto-generado si vacío", "Generated automatically if blank")}
                   className={inputCls}
                   style={{ textTransform: "uppercase" }}
                 />
               </div>
               <div>
-                <FieldLabel icon={MapPin} label="Posición" required />
+                <FieldLabel icon={MapPin} label={tr("Posición", "Position")} required />
                 <input
                   type="number"
                   value={form.posicion}
@@ -734,7 +742,7 @@ export default function TirePage() {
                 />
               </div>
               <div>
-                <FieldLabel icon={Tag} label="Marca" required />
+                <FieldLabel icon={Tag} label={tr("Marca", "Brand")} required />
                 <CatalogAutocomplete
                   value={form.marca}
                   onChange={(v) => setForm((f) => ({ ...f, marca: v }))}
@@ -754,7 +762,7 @@ export default function TirePage() {
                 />
               </div>
               <div>
-                <FieldLabel icon={Layers} label="Diseño / Banda" required />
+                <FieldLabel icon={Layers} label={tr("Diseño / Banda", "Tread pattern")} required />
                 <CatalogAutocomplete
                   value={form.diseno}
                   onChange={(v) => setForm((f) => ({ ...f, diseno: v }))}
@@ -789,10 +797,10 @@ export default function TirePage() {
             </div>
           </Card>
 
-          <Card icon={Gauge} title="Especificaciones" subtitle="Medidas y configuración del eje">
+          <Card icon={Gauge} title={tr("Especificaciones", "Specifications")} subtitle={tr("Medidas y configuración del eje", "Tire size and axle configuration")}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <FieldLabel icon={Gauge} label="Profundidad Inicial (mm)" required />
+                <FieldLabel icon={Gauge} label={tr("Profundidad Inicial (mm)", "Initial tread depth (mm)")} required />
                 <input
                   type="number"
                   value={form.profundidadInicial}
@@ -805,7 +813,7 @@ export default function TirePage() {
                 />
               </div>
               <div>
-                <FieldLabel icon={Ruler} label="Dimensión" required />
+                <FieldLabel icon={Ruler} label={tr("Dimensión", "Size")} required />
                 <CatalogAutocomplete
                   value={form.dimension}
                   onChange={(v) => setForm((f) => ({ ...f, dimension: v }))}
@@ -838,7 +846,7 @@ export default function TirePage() {
                 />
               </div>
               <div>
-                <FieldLabel icon={Navigation} label="Eje" required />
+                <FieldLabel icon={Navigation} label={tr("Eje", "Axle")} required />
                 <SelectWrapper>
                   <select
                     value={form.eje}
@@ -847,13 +855,13 @@ export default function TirePage() {
                     className={selectCls}
                   >
                     {EJE_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
+                      <option key={o.value} value={o.value}>{tr(o.label, optionLabels[o.value] ?? o.label)}</option>
                     ))}
                   </select>
                 </SelectWrapper>
               </div>
               <div>
-                <FieldLabel icon={RefreshCw} label="Vida" required />
+                <FieldLabel icon={RefreshCw} label={tr("Vida", "Lifecycle")} required />
                 <SelectWrapper>
                   <select
                     value={form.vida}
@@ -862,7 +870,7 @@ export default function TirePage() {
                     className={selectCls}
                   >
                     {VIDA_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
+                      <option key={o.value} value={o.value}>{tr(o.label, optionLabels[o.value] ?? o.label)}</option>
                     ))}
                   </select>
                 </SelectWrapper>
@@ -870,10 +878,10 @@ export default function TirePage() {
             </div>
           </Card>
 
-          <Card icon={Milestone} title="Datos Operacionales" subtitle="Kilometraje y costo">
+          <Card icon={Milestone} title={tr("Datos Operacionales", "Operating data")} subtitle={tr("Kilometraje y costo", "Distance traveled and cost")}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <FieldLabel icon={Milestone} label="Kilómetros Recorridos" />
+                <FieldLabel icon={Milestone} label={tr("Kilómetros Recorridos", "Distance traveled (km)")} />
                 <input
                   type="number"
                   value={form.kilometrosRecorridos}
@@ -884,7 +892,7 @@ export default function TirePage() {
                 />
               </div>
               <div>
-                <FieldLabel icon={DollarSign} label="Costo" required />
+                <FieldLabel icon={DollarSign} label={tr("Costo", "Cost")} required />
                 <input
                   type="number"
                   value={form.costo}
@@ -911,12 +919,12 @@ export default function TirePage() {
             {submitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Creando Llanta...
+                {tr("Creando Llanta...", "Creating tire…")}
               </>
             ) : (
               <>
                 <Plus className="w-4 h-4" />
-                Crear Llanta
+                {tr("Crear Llanta", "Create tire")}
               </>
             )}
           </button>

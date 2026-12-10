@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProCopy, useTireProLocale } from "@/shared/useTireProLocale";
+
 import React, { useState, useEffect } from "react";
 import { Eye, EyeOff, Shield, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 
@@ -7,6 +9,19 @@ import { Eye, EyeOff, Shield, Loader2, CheckCircle, AlertCircle } from "lucide-r
 // Translations
 // =============================================================================
 const T = {
+  en: {
+    title: "Change password",
+    currentPassword: "Current password",
+    newPassword: "New password",
+    confirmPassword: "Confirm new password",
+    changeButton: "Change password",
+    saving: "Saving…",
+    success: "Password updated.",
+    loginRequired: "Please sign in again.",
+    passwordMismatch: "Passwords don’t match.",
+    unexpectedError: "Something went wrong. Try again.",
+    passwordChangeError: "Couldn’t change the password.",
+  },
   es: {
     title:               "Cambiar Contraseña",
     currentPassword:     "Contraseña actual",
@@ -58,6 +73,7 @@ function PasswordField({
   id: string; label: string; value: string;
   onChange: (v: string) => void; show: boolean; onToggle: () => void;
 }) {
+  const tr = useTireProCopy();
   return (
     <div>
       <label
@@ -83,7 +99,7 @@ function PasswordField({
           onClick={onToggle}
           tabIndex={-1}
           className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-[#1E76B6] transition-colors"
-          aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}
+          aria-label={show ? tr("Ocultar contraseña", "Hide password") : tr("Mostrar contraseña", "Show password")}
         >
           {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>
@@ -96,6 +112,7 @@ function PasswordField({
 // Component
 // =============================================================================
 export default function CambiarContrasena() {
+  const tr = useTireProCopy();
   const [oldPassword,     setOldPassword]     = useState("");
   const [newPassword,     setNewPassword]     = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -105,7 +122,7 @@ export default function CambiarContrasena() {
   const [error,           setError]           = useState("");
   const [success,         setSuccess]         = useState("");
   const [loading,         setLoading]         = useState(false);
-  const [lang,            setLang]            = useState<"es">("es");
+  const lang = useTireProLocale();
 
   const t = T[lang];
 
@@ -117,7 +134,7 @@ export default function CambiarContrasena() {
     const user = storedUser ? JSON.parse(storedUser) : null;
     if (!user?.id) { setError(t.loginRequired); return; }
     if (newPassword !== confirmPassword) { setError(t.passwordMismatch); return; }
-    if (newPassword.length < 6) { setError("La contraseña debe tener al menos 6 caracteres"); return; }
+    if (newPassword.length < 6) { setError(tr("La contraseña debe tener al menos 6 caracteres", "Use at least 6 characters.")); return; }
 
     setLoading(true);
     try {
@@ -143,7 +160,7 @@ export default function CambiarContrasena() {
     : newPassword.length < 10 ? 2
     : 3;
   const strengthColors = ["", "#DC2626", "#D97706", "#16A34A"];
-  const strengthLabels = ["", "Débil", "Media", "Fuerte"];
+  const strengthLabels = ["", tr("Débil", "Weak"), "Media", "Fuerte"];
 
   return (
     <div className="space-y-5">
@@ -225,7 +242,7 @@ export default function CambiarContrasena() {
             className="text-[10px] font-bold"
             style={{ color: newPassword === confirmPassword ? "#16A34A" : "#DC2626" }}
           >
-            {newPassword === confirmPassword ? "✓ Las contraseñas coinciden" : "✗ Las contraseñas no coinciden"}
+            {newPassword === confirmPassword ? tr("✓ Las contraseñas coinciden", "✓ Passwords match") : tr("✗ Las contraseñas no coinciden", "✗ Passwords don’t match")}
           </p>
         )}
 

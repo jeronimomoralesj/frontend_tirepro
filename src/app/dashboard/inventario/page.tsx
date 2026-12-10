@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProCopy } from "@/shared/useTireProLocale";
+
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -120,6 +122,7 @@ function BucketModal({
   onSave: () => void;
   onClose: () => void;
 }) {
+  const tr = useTireProCopy();
   const [nombre, setNombre] = useState(initial?.nombre ?? "");
   const [color, setColor] = useState(initial?.color ?? BUCKET_COLORS[0]);
   const [icono, setIcono] = useState(initial?.icono ?? BUCKET_ICONS[0]);
@@ -131,7 +134,7 @@ function BucketModal({
   useEffect(() => { setTimeout(() => inputRef.current?.focus(), 80); }, []);
 
   async function save() {
-    if (!nombre.trim()) { setErr("El nombre es obligatorio"); return; }
+    if (!nombre.trim()) { setErr(tr("El nombre es obligatorio", "Enter a name.")); return; }
     setSaving(true);
     setErr("");
     try {
@@ -146,7 +149,7 @@ function BucketModal({
       });
       if (!res.ok) {
         const b = await res.json().catch(() => ({}));
-        throw new Error(b?.message ?? "Error al guardar");
+        throw new Error(b?.message ?? tr("Error al guardar", "Couldn’t save changes."));
       }
       onSave();
     } catch (e: any) {
@@ -172,7 +175,7 @@ function BucketModal({
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-[#1E76B6]" />
             <span className="font-black text-[#0A183A] text-sm tracking-tight">
-              {initial ? "Editar grupo" : "Nuevo grupo"}
+              {initial ? tr("Editar grupo", "Edit group") : tr("Nuevo grupo", "New group")}
             </span>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg text-[#173D68]/50 hover:bg-[#0A183A]/[0.04] hover:text-[#173D68] transition-colors">
@@ -189,14 +192,14 @@ function BucketModal({
 
           <div>
             <label className="text-[10px] font-black uppercase tracking-[0.15em] text-[#173D68] block mb-1.5">
-              Nombre del grupo
+              {tr("Nombre del grupo", "Group name")}
             </label>
             <input
               ref={inputRef}
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && save()}
-              placeholder="Ej: En Reencauche, Reparación…"
+              placeholder={tr("Ej: En Reencauche, Reparación…", "e.g. Retreading, Repair…")}
               className="w-full px-3 py-2.5 rounded-xl text-sm text-[#0A183A] bg-[#F0F7FF] placeholder-[#93b8d4] focus:outline-none focus:ring-2 focus:ring-[#1E76B6]/25 transition-all"
               style={{ border: "1px solid rgba(52,140,203,0.25)" }}
             />
@@ -204,7 +207,7 @@ function BucketModal({
 
           <div>
             <label className="text-[10px] font-black uppercase tracking-[0.15em] text-[#173D68] block mb-1.5">
-              Ícono
+              {tr("Ícono", "Icon")}
             </label>
             <div className="flex flex-wrap gap-2">
               {BUCKET_ICONS.map((ic) => (
@@ -260,15 +263,15 @@ function BucketModal({
               {excluir && <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />}
             </div>
             <div>
-              <p className="font-bold text-[#0A183A] text-xs">Excluir de analytics de flota</p>
+              <p className="font-bold text-[#0A183A] text-xs">{tr("Excluir de analytics de flota", "Exclude from fleet analytics")}</p>
               <p className="text-[10px] text-[#348CCB]/60 mt-0.5">
-                Las llantas aquí no afectarán CPK ni salud promedio
+                {tr("Las llantas aquí no afectarán CPK ni salud promedio", "These tires won’t affect cost per km or average health.")}
               </p>
             </div>
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="text-[10px] text-[#348CCB]/60 font-medium">Vista previa:</span>
+            <span className="text-[10px] text-[#348CCB]/60 font-medium">{tr("Vista previa:", "Preview:")}</span>
             <span
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black text-white"
               style={{ background: color }}
@@ -283,7 +286,7 @@ function BucketModal({
               className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#1E76B6] transition-colors hover:bg-[#F0F7FF]"
               style={{ border: "1px solid rgba(52,140,203,0.25)" }}
             >
-              Cancelar
+              {tr("Cancelar", "Cancel")}
             </button>
             <button
               onClick={save}
@@ -292,7 +295,7 @@ function BucketModal({
               style={{ background: "linear-gradient(135deg, #1E76B6, #0A183A)" }}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-              Guardar
+              {tr("Guardar", "Save")}
             </button>
           </div>
         </div>
@@ -313,6 +316,7 @@ function DeleteModal({
   onCancel: () => void;
   loading: boolean;
 }) {
+  const tr = useTireProCopy();
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -328,16 +332,16 @@ function DeleteModal({
           </div>
           <div>
             <p className="font-black text-[#0A183A] text-sm">
-              Eliminar {bucket.icono} {bucket.nombre}
+              {tr("Eliminar", "Delete")} {bucket.icono} {bucket.nombre}
             </p>
             <p className="text-[10px] text-[#348CCB]/60 mt-0.5">
-              Esta acción no se puede deshacer
+              {tr("Esta acción no se puede deshacer", "This cannot be undone.")}
             </p>
           </div>
         </div>
         <p className="text-sm text-[#173D68] mb-5">
-          Las <strong>{bucket.tireCount}</strong> llantas serán movidas a{" "}
-          <strong>Disponible</strong>.
+          {tr("Las", "The")} <strong>{bucket.tireCount}</strong> {tr("llantas serán movidas a", "tires will move to")}{" "}
+          <strong>{tr("Disponible", "Available")}</strong>.
         </p>
         <div className="flex gap-3">
           <button
@@ -345,7 +349,7 @@ function DeleteModal({
             className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#1E76B6] transition-colors hover:bg-[#F0F7FF]"
             style={{ border: "1px solid rgba(52,140,203,0.25)" }}
           >
-            Cancelar
+            {tr("Cancelar", "Cancel")}
           </button>
           <button
             onClick={onConfirm}
@@ -353,7 +357,7 @@ function DeleteModal({
             className="flex-1 py-2.5 rounded-xl text-sm font-black text-white transition-all hover:opacity-90 disabled:opacity-50"
             style={{ background: "#ef4444" }}
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Eliminar"}
+            {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : tr("Eliminar", "Delete")}
           </button>
         </div>
       </div>
@@ -389,6 +393,7 @@ function AssignToVehicleModal({
   onClose: () => void;
   onDone: () => void;
 }) {
+  const tr = useTireProCopy();
   const [vehicleQuery, setVehicleQuery] = useState(tire.lastVehiclePlaca ?? "");
   const [vehicleResults, setVehicleResults] = useState<VehicleOption[]>([]);
   const [vehicleId, setVehicleId] = useState<string | null>(tire.lastVehicleId);
@@ -506,13 +511,13 @@ function AssignToVehicleModal({
   // continue to a direct submit or branch into the blocker panel.
   async function verifyPosition() {
     setErr("");
-    if (!vehicleId) { setErr("Selecciona un vehículo"); return; }
+    if (!vehicleId) { setErr(tr("Selecciona un vehículo", "Select a vehicle.")); return; }
     const pos = parseInt(posicion, 10);
-    if (!Number.isFinite(pos) || pos < 1) { setErr("Posición inválida"); return; }
+    if (!Number.isFinite(pos) || pos < 1) { setErr(tr("Posición inválida", "Invalid position.")); return; }
     setChecking(true);
     try {
       const res = await authFetch(`${API_BASE}/tires/vehicle?vehicleId=${vehicleId}`);
-      if (!res.ok) { setErr("No se pudieron leer las llantas del vehículo"); return; }
+      if (!res.ok) { setErr(tr("No se pudieron leer las llantas del vehículo", "Couldn’t load the vehicle’s tires.")); return; }
       const occupied: any[] = await res.json();
       // The same tire is allowed to keep its own slot (no-op assignment).
       const blockerHit = (Array.isArray(occupied) ? occupied : [])
@@ -536,7 +541,7 @@ function AssignToVehicleModal({
         await submit(null);
       }
     } catch {
-      setErr("Error al verificar la posición");
+      setErr(tr("Error al verificar la posición", "Couldn’t verify the position."));
     } finally {
       setChecking(false);
     }
@@ -546,27 +551,27 @@ function AssignToVehicleModal({
   // assigns the current tire via batch-return.
   async function submit(activeBlocker: OccupiedTire | null) {
     setErr("");
-    if (!vehicleId) { setErr("Selecciona un vehículo"); return; }
+    if (!vehicleId) { setErr(tr("Selecciona un vehículo", "Select a vehicle.")); return; }
     const pos = parseInt(posicion, 10);
-    if (!Number.isFinite(pos) || pos < 1) { setErr("Posición inválida"); return; }
+    if (!Number.isFinite(pos) || pos < 1) { setErr(tr("Posición inválida", "Invalid position.")); return; }
 
     if (activeBlocker) {
       if (blockerAction === "fin") {
-        if (!finCausales.trim()) { setErr("Ingresa la causa del fin de vida"); return; }
-        if (!finMm.trim() || isNaN(parseFloat(finMm))) { setErr("Ingresa los milímetros desechados"); return; }
+        if (!finCausales.trim()) { setErr(tr("Ingresa la causa del fin de vida", "Enter a reason for retiring this tire.")); return; }
+        if (!finMm.trim() || isNaN(parseFloat(finMm))) { setErr(tr("Ingresa los milímetros desechados", "Enter remaining tread in millimeters.")); return; }
       } else if (blockerAction === "reencauche") {
         if (!reencaucheBucket) {
-          setErr("No hay un bucket de Reencauche configurado en tu empresa");
+          setErr(tr("No hay un bucket de Reencauche configurado en tu empresa", "Your company doesn’t have a retreading group."));
           return;
         }
-        if (!reBanda.trim()) { setErr("Ingresa el diseño de la nueva banda"); return; }
-        if (!selectedProveedor) { setErr("Selecciona el proveedor del reencauche"); return; }
+        if (!reBanda.trim()) { setErr(tr("Ingresa el diseño de la nueva banda", "Enter the new tread pattern.")); return; }
+        if (!selectedProveedor) { setErr(tr("Selecciona el proveedor del reencauche", "Select a retread provider.")); return; }
         if (!reProfundidad.trim() || isNaN(parseFloat(reProfundidad)) || parseFloat(reProfundidad) <= 0) {
-          setErr("Ingresa la profundidad inicial (mm) del reencauche");
+          setErr(tr("Ingresa la profundidad inicial (mm) del reencauche", "Enter initial tread depth in millimeters."));
           return;
         }
         if (!reCosto.trim() || isNaN(parseFloat(reCosto)) || parseFloat(reCosto) <= 0) {
-          setErr("Ingresa el costo del reencauche");
+          setErr(tr("Ingresa el costo del reencauche", "Enter the retread cost."));
           return;
         }
         // Reencauche only makes sense if the tire still has a viable next
@@ -576,7 +581,7 @@ function AssignToVehicleModal({
         const cur = (activeBlocker.vidaActual ?? "nueva").toLowerCase();
         const idx = VIDA_ORDER.indexOf(cur);
         if (idx >= VIDA_ORDER.length - 1) {
-          setErr("Esta llanta ya completó sus reencauches disponibles");
+          setErr(tr("Esta llanta ya completó sus reencauches disponibles", "This tire has reached its retread limit."));
           return;
         }
       }
@@ -600,7 +605,7 @@ function AssignToVehicleModal({
           });
           if (!r.ok) {
             const body = await r.json().catch(() => ({}));
-            throw new Error(body?.message ?? "Error al marcar fin de vida");
+            throw new Error(body?.message ?? tr("Error al marcar fin de vida", "Couldn’t retire the tire."));
           }
         } else {
           // Both "move_bucket" and "reencauche" need the blocker off the
@@ -635,7 +640,7 @@ function AssignToVehicleModal({
             });
             if (!r.ok) {
               const body = await r.json().catch(() => ({}));
-              throw new Error(body?.message ?? "Error al avanzar reencauche");
+              throw new Error(body?.message ?? tr("Error al avanzar reencauche", "Couldn’t record the retread."));
             }
             // /move expects { tireId } (singular) — the bulk endpoint is
             // /bulk-move, which we explicitly don't want here.
@@ -673,18 +678,18 @@ function AssignToVehicleModal({
       });
       if (!r2.ok) {
         const body = await r2.json().catch(() => ({}));
-        throw new Error(body?.message ?? "Error al asignar la llanta");
+        throw new Error(body?.message ?? tr("Error al asignar la llanta", "Couldn’t assign the tire."));
       }
 
       // Build a precise success line so the user sees what actually
       // happened to the displaced tire.
       const blockerName = activeBlocker
-        ? `${activeBlocker.marca ?? "La llanta anterior"}${activeBlocker.diseno ? ` ${activeBlocker.diseno}` : ""}`
+        ? `${activeBlocker.marca ?? tr("La llanta anterior", "The previous tire")}${activeBlocker.diseno ? ` ${activeBlocker.diseno}` : ""}`
         : null;
-      let msg = `Llanta asignada a ${vehiclePlaca} P${pos}.`;
+      let msg = tr(`Llanta asignada a ${vehiclePlaca} P${pos}.`, `Tire assigned to ${vehiclePlaca} P${pos}.`);
       if (blockerName) {
         if (blockerAction === "reencauche") {
-          msg += ` ${blockerName} enviada al bucket de Reencauche con su nueva banda.`;
+          msg += tr(` ${blockerName} enviada al bucket de Reencauche con su nueva banda.`, ` ${blockerName} moved to Retreading with its new tread pattern.`);
         } else if (blockerAction === "fin") {
           msg += ` ${blockerName} marcada como fin de vida.`;
         } else if (blockerBucketId === "__disponible__") {
@@ -699,7 +704,7 @@ function AssignToVehicleModal({
       // confirmation, then close + refresh the parent.
       setTimeout(() => onDone(), 1800);
     } catch (e: any) {
-      setErr(e?.message ?? "Error inesperado");
+      setErr(e?.message ?? tr("Error inesperado", "Something went wrong. Try again."));
     } finally {
       setSubmitting(false);
     }
@@ -710,12 +715,12 @@ function AssignToVehicleModal({
       <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-[#1E76B6]">Mover a vehículo</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-[#1E76B6]">{tr("Mover a vehículo", "Move to vehicle")}</p>
             <p className="text-sm font-black text-[#0A183A] mt-0.5 truncate max-w-[260px]">
               {tire.placa} — {tire.marca} {tire.diseno}
             </p>
           </div>
-          <button onClick={onClose} aria-label="Cerrar"
+          <button onClick={onClose} aria-label={tr("Cerrar", "Close")}
             className="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center">
             <X className="w-4 h-4 text-gray-500" />
           </button>
@@ -737,7 +742,7 @@ function AssignToVehicleModal({
               {/* Vehicle picker */}
               <div className="relative">
                 <label className="block text-[11px] font-bold text-[#0A183A] mb-1.5">
-                  Placa del vehículo
+                  {tr("Placa del vehículo", "Vehicle plate")}
                 </label>
                 <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 focus-within:border-[#1E76B6] focus-within:ring-2 focus-within:ring-[#1E76B6]/15 bg-white">
                   <Search className="w-4 h-4 text-gray-400 flex-shrink-0" />
@@ -746,7 +751,7 @@ function AssignToVehicleModal({
                     type="text"
                     value={vehicleQuery}
                     onChange={(e) => { setVehicleQuery(e.target.value); setVehicleId(null); }}
-                    placeholder="Ej. ABC-123"
+                    placeholder={tr("Ej. ABC-123", "e.g. ABC-123")}
                     className="flex-1 outline-none bg-transparent text-sm text-[#0A183A] placeholder-gray-400"
                   />
                   {searching && <Loader2 className="w-4 h-4 animate-spin text-[#1E76B6]" />}
@@ -779,7 +784,7 @@ function AssignToVehicleModal({
               {/* Posición */}
               <div>
                 <label className="block text-[11px] font-bold text-[#0A183A] mb-1.5">
-                  Posición en el vehículo
+                  {tr("Posición en el vehículo", "Wheel position")}
                 </label>
                 <input
                   type="number"
@@ -791,7 +796,7 @@ function AssignToVehicleModal({
                   className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-[#1E76B6] focus:ring-2 focus:ring-[#1E76B6]/15 outline-none text-sm font-bold text-[#0A183A]"
                 />
                 <p className="text-[10px] text-gray-400 mt-1">
-                  P1 dirección izq · P2 dirección der · P3+ tracción / remolque
+                  {tr("P1 dirección izq · P2 dirección der · P3+ tracción / remolque", "P1 left steer · P2 right steer · P3+ drive or trailer")}
                 </p>
               </div>
 
@@ -804,7 +809,7 @@ function AssignToVehicleModal({
               <div className="flex gap-2 pt-1">
                 <button onClick={onClose}
                   className="flex-1 px-4 py-2 rounded-lg text-xs font-bold text-gray-600 border border-gray-200 hover:bg-gray-50">
-                  Cancelar
+                  {tr("Cancelar", "Cancel")}
                 </button>
                 <button
                   onClick={verifyPosition}
@@ -813,7 +818,7 @@ function AssignToVehicleModal({
                   style={{ background: "#0A183A" }}
                 >
                   {checking ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ArrowRight className="w-3.5 h-3.5" />}
-                  {checking ? "Verificando..." : "Verificar y asignar"}
+                  {checking ? tr("Verificando...", "Checking…") : tr("Verificar y asignar", "Check and assign")}
                 </button>
               </div>
             </>
@@ -824,9 +829,9 @@ function AssignToVehicleModal({
               <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200">
                 <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-[12px] font-black text-amber-900">Ya hay una llanta ahí</p>
+                  <p className="text-[12px] font-black text-amber-900">{tr("Ya hay una llanta ahí", "Position already occupied")}</p>
                   <p className="text-[11px] text-amber-800 mt-0.5">
-                    P{posicion} está ocupada por <strong>{blocker.marca ?? "Otra llanta"}{blocker.diseno ? ` ${blocker.diseno}` : ""}</strong> en {vehiclePlaca}. ¿Qué quieres hacer con esa llanta?
+                    P{posicion} {tr("está ocupada por", "is occupied by")} <strong>{blocker.marca ?? tr("Otra llanta", "Another tire")}{blocker.diseno ? ` ${blocker.diseno}` : ""}</strong> en {vehiclePlaca}{tr(". ¿Qué quieres hacer con esa llanta?", ". What should happen to this tire?")}
                   </p>
                 </div>
               </div>
@@ -844,15 +849,15 @@ function AssignToVehicleModal({
                     <input type="radio" checked={blockerAction === "move_bucket"}
                       onChange={() => setBlockerAction("move_bucket")} className="mt-0.5" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-[12px] font-black text-[#0A183A]">Mover a inventario</p>
-                      <p className="text-[10px] text-gray-500">A un bucket existente o a Disponible.</p>
+                      <p className="text-[12px] font-black text-[#0A183A]">{tr("Mover a inventario", "Move to inventory")}</p>
+                      <p className="text-[10px] text-gray-500">{tr("A un bucket existente o a Disponible.", "Move to an existing group or to Available.")}</p>
                       {blockerAction === "move_bucket" && (
                         <select
                           value={blockerBucketId}
                           onChange={(e) => setBlockerBucketId(e.target.value)}
                           className="mt-2 w-full px-2 py-1.5 rounded-lg border border-gray-200 text-[11px] font-bold text-[#0A183A] bg-white focus:border-[#1E76B6] outline-none"
                         >
-                          <option value="__disponible__">Disponible</option>
+                          <option value="__disponible__">{tr("Disponible", "Available")}</option>
                           {moveBuckets.map((b) => (
                             <option key={b.id} value={b.id}>
                               {b.icono} {b.nombre}
@@ -880,25 +885,25 @@ function AssignToVehicleModal({
                       disabled={!reencaucheBucket}
                       className="mt-0.5" />
                     <div className="flex-1">
-                      <p className="text-[12px] font-black text-[#0A183A] inline-flex items-center gap-1.5"><RotateCcw className="w-3.5 h-3.5 text-purple-500" />Reencauchar</p>
+                      <p className="text-[12px] font-black text-[#0A183A] inline-flex items-center gap-1.5"><RotateCcw className="w-3.5 h-3.5 text-purple-500" />{tr("Reencauchar", "Retread")}</p>
                       <p className="text-[10px] text-gray-500">
                         {reencaucheBucket
-                          ? "Avanza la vida y envía al bucket de Reencauche."
-                          : "Tu empresa no tiene un bucket de Reencauche configurado."}
+                          ? tr("Avanza la vida y envía al bucket de Reencauche.", "Record a retread and move to the Retreading group.")
+                          : tr("Tu empresa no tiene un bucket de Reencauche configurado.", "Your company doesn’t have a retreading group.")}
                       </p>
                       {blockerAction === "reencauche" && reencaucheBucket && (
                         <div className="mt-2 space-y-2">
                           <div className="grid grid-cols-2 gap-2">
                             <div>
-                              <label className="block text-[10px] font-bold text-[#0A183A] mb-1">Marca de la banda</label>
+                              <label className="block text-[10px] font-bold text-[#0A183A] mb-1">{tr("Marca de la banda", "Tread brand")}</label>
                               <input type="text" value={reBandaMarca} onChange={(e) => setReBandaMarca(e.target.value)}
-                                placeholder="Ej. Bandag"
+                                placeholder={tr("Ej. Bandag", "e.g. Bandag")}
                                 className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-[11px] text-[#0A183A] bg-white focus:border-purple-400 outline-none" />
                             </div>
                             <div>
-                              <label className="block text-[10px] font-bold text-[#0A183A] mb-1">Banda / diseño <span className="text-purple-500">*</span></label>
+                              <label className="block text-[10px] font-bold text-[#0A183A] mb-1">{tr("Banda / diseño", "Tread pattern")} <span className="text-purple-500">*</span></label>
                               <input type="text" value={reBanda} onChange={(e) => setReBanda(e.target.value)}
-                                placeholder="Ej. BDR HG"
+                                placeholder={tr("Ej. BDR HG", "e.g. BDR HG")}
                                 className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-[11px] text-[#0A183A] bg-white focus:border-purple-400 outline-none" />
                             </div>
                           </div>
@@ -908,7 +913,7 @@ function AssignToVehicleModal({
                               for unregistered proveedores. Mirrors the
                               /agregar Vida tab UX exactly. */}
                           <div className="relative" data-proveedor-field>
-                            <label className="block text-[10px] font-bold text-[#0A183A] mb-1">Proveedor del reencauche <span className="text-purple-500">*</span></label>
+                            <label className="block text-[10px] font-bold text-[#0A183A] mb-1">{tr("Proveedor del reencauche", "Retread provider")} <span className="text-purple-500">*</span></label>
                             <div className="relative">
                               <input
                                 type="text"
@@ -918,7 +923,7 @@ function AssignToVehicleModal({
                                   setSelectedProveedor(null);
                                 }}
                                 onFocus={() => proveedorQuery && setShowProveedorDropdown(true)}
-                                placeholder="Buscar distribuidor en TirePro o escribir nombre..."
+                                placeholder={tr("Buscar distribuidor en TirePro o escribir nombre...", "Search TirePro dealers or enter a name…")}
                                 autoComplete="off"
                                 className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-[11px] text-[#0A183A] bg-white focus:border-purple-400 outline-none"
                               />
@@ -930,7 +935,7 @@ function AssignToVehicleModal({
                             {selectedProveedor && (
                               <div className="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">
                                 <CheckCircle2 className="w-3 h-3" />
-                                {selectedProveedor.name}{selectedProveedor.id === null ? " (personalizado)" : ""}
+                                {selectedProveedor.name}{selectedProveedor.id === null ? tr(" (personalizado)", " (custom)") : ""}
                                 <button type="button"
                                   onClick={(e) => { e.preventDefault(); setSelectedProveedor(null); setProveedorQuery(""); }}>
                                   <X className="w-2.5 h-2.5" />
@@ -967,7 +972,7 @@ function AssignToVehicleModal({
                                     setShowProveedorDropdown(false);
                                   }}
                                 >
-                                  + Usar &quot;{proveedorQuery.trim()}&quot; como proveedor
+                                  {tr("+ Usar &quot;", "+ Use “")}{proveedorQuery.trim()}{tr("&quot; como proveedor", "” as provider")}
                                 </button>
                               </div>
                             )}
@@ -975,21 +980,21 @@ function AssignToVehicleModal({
 
                           <div className="grid grid-cols-2 gap-2">
                             <div>
-                              <label className="block text-[10px] font-bold text-[#0A183A] mb-1">Profundidad inicial (mm) <span className="text-purple-500">*</span></label>
+                              <label className="block text-[10px] font-bold text-[#0A183A] mb-1">{tr("Profundidad inicial (mm)", "Initial tread depth (mm)")} <span className="text-purple-500">*</span></label>
                               <input type="number" inputMode="decimal" step="0.1" min={0} value={reProfundidad}
                                 onChange={(e) => setReProfundidad(e.target.value)} placeholder="Ej. 18"
                                 className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-[11px] text-[#0A183A] bg-white focus:border-purple-400 outline-none" />
                             </div>
                             <div>
-                              <label className="block text-[10px] font-bold text-[#0A183A] mb-1">Costo (COP) <span className="text-purple-500">*</span></label>
+                              <label className="block text-[10px] font-bold text-[#0A183A] mb-1">{tr("Costo (COP)", "Cost (COP)")} <span className="text-purple-500">*</span></label>
                               <input type="number" inputMode="decimal" min={0} value={reCosto}
-                                onChange={(e) => setReCosto(e.target.value)} placeholder="Ej. 480000"
+                                onChange={(e) => setReCosto(e.target.value)} placeholder={tr("Ej. 480000", "e.g. 480000")}
                                 className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-[11px] text-[#0A183A] bg-white focus:border-purple-400 outline-none" />
                             </div>
                           </div>
                           {blocker?.vidaActual && (
                             <p className="text-[10px] text-gray-500">
-                              Vida actual: <strong className="text-[#0A183A]">{blocker.vidaActual}</strong>. Pasará al siguiente ciclo de reencauche.
+                              {tr("Vida actual:", "Current lifecycle:")} <strong className="text-[#0A183A]">{blocker.vidaActual}</strong>{tr(". Pasará al siguiente ciclo de reencauche.", ". This will advance to the next retread cycle.")}
                             </p>
                           )}
                         </div>
@@ -1010,20 +1015,20 @@ function AssignToVehicleModal({
                     <input type="radio" checked={blockerAction === "fin"}
                       onChange={() => setBlockerAction("fin")} className="mt-0.5" />
                     <div className="flex-1">
-                      <p className="text-[12px] font-black text-[#0A183A]">Fin de vida</p>
-                      <p className="text-[10px] text-gray-500">Marca la llanta como retirada.</p>
+                      <p className="text-[12px] font-black text-[#0A183A]">{tr("Fin de vida", "End of life")}</p>
+                      <p className="text-[10px] text-gray-500">{tr("Marca la llanta como retirada.", "Mark the tire as retired.")}</p>
                       {blockerAction === "fin" && (
                         <div className="mt-2 space-y-2">
                           <div>
-                            <label className="block text-[10px] font-bold text-[#0A183A] mb-1">Causa</label>
+                            <label className="block text-[10px] font-bold text-[#0A183A] mb-1">{tr("Causa", "Reason")}</label>
                             <input type="text" value={finCausales} onChange={(e) => setFinCausales(e.target.value)}
-                              placeholder="Ej. desgaste irregular, falla estructural"
+                              placeholder={tr("Ej. desgaste irregular, falla estructural", "e.g. irregular wear, structural failure")}
                               className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-[11px] text-[#0A183A] bg-white focus:border-red-400 outline-none" />
                           </div>
                           <div>
-                            <label className="block text-[10px] font-bold text-[#0A183A] mb-1">Milímetros restantes</label>
+                            <label className="block text-[10px] font-bold text-[#0A183A] mb-1">{tr("Milímetros restantes", "Remaining tread (mm)")}</label>
                             <input type="number" inputMode="decimal" step="0.1" min={0} value={finMm}
-                              onChange={(e) => setFinMm(e.target.value)} placeholder="Ej. 2.5"
+                              onChange={(e) => setFinMm(e.target.value)} placeholder={tr("Ej. 2.5", "e.g. 2.5")}
                               className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-[11px] text-[#0A183A] bg-white focus:border-red-400 outline-none" />
                           </div>
                         </div>
@@ -1042,7 +1047,7 @@ function AssignToVehicleModal({
               <div className="flex gap-2 pt-1">
                 <button onClick={() => { setStep("pick"); setBlocker(null); setErr(""); }}
                   className="flex-1 px-4 py-2 rounded-lg text-xs font-bold text-gray-600 border border-gray-200 hover:bg-gray-50">
-                  ← Volver
+                  {tr("← Volver", "← Back")}
                 </button>
                 <button
                   onClick={() => submit(blocker)}
@@ -1051,7 +1056,7 @@ function AssignToVehicleModal({
                   style={{ background: "#0A183A" }}
                 >
                   {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  {submitting ? "Procesando..." : "Confirmar"}
+                  {submitting ? tr("Procesando...", "Processing…") : tr("Confirmar", "Confirm")}
                 </button>
               </div>
             </>
@@ -1063,6 +1068,7 @@ function AssignToVehicleModal({
 }
 
 export default function InventarioPage() {
+  const tr = useTireProCopy();
   const router = useRouter();
   const [companyId, setCompanyId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -1109,7 +1115,7 @@ export default function InventarioPage() {
     if (isFinite(v) && v > 0) body.vehicleKmAtDesmount = v;
     if (isFinite(t) && t > 0) body.tireKm = t;
     if (body.vehicleKmAtDesmount === undefined && body.tireKm === undefined) {
-      setFillErr("Ingresa al menos uno de los kilometrajes");
+      setFillErr(tr("Ingresa al menos uno de los kilometrajes", "Enter at least one distance reading."));
       return;
     }
     setFillSaving(true);
@@ -1118,13 +1124,13 @@ export default function InventarioPage() {
         method: "POST",
         body:   JSON.stringify(body),
       });
-      if (!res.ok) throw new Error("No se pudo guardar");
+      if (!res.ok) throw new Error(tr("No se pudo guardar", "Couldn’t save changes."));
       setFillTire(null);
       setFillVehicleKm("");
       setFillTireKm("");
       fetchTires();
     } catch (e) {
-      setFillErr(e instanceof Error ? e.message : "Error inesperado");
+      setFillErr(e instanceof Error ? e.message : tr("Error inesperado", "Something went wrong. Try again."));
     } finally {
       setFillSaving(false);
     }
@@ -1297,7 +1303,7 @@ export default function InventarioPage() {
   );
 
   const activeBucketName = useMemo(() => {
-    if (activeBucket === "disponible") return "Disponible";
+    if (activeBucket === "disponible") return tr("Disponible", "Available");
     return buckets.find((b) => b.id === activeBucket)?.nombre ?? "";
   }, [activeBucket, buckets]);
 
@@ -1315,15 +1321,15 @@ export default function InventarioPage() {
           borderBottom: "1px solid rgba(10,24,58,0.06)",
         }}
       >
-        <h1 className="font-black text-[#0A183A] text-lg leading-none tracking-tight">Inventario</h1>
-        <p className="text-xs text-[#173D68]/50 mt-1">Grupos y disponibilidad de llantas</p>
+        <h1 className="font-black text-[#0A183A] text-lg leading-none tracking-tight">{tr("Inventario", "Inventory")}</h1>
+        <p className="text-xs text-[#173D68]/50 mt-1">{tr("Grupos y disponibilidad de llantas", "Tire groups and availability")}</p>
       </div>
 
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 space-y-5">
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-20 text-[#1E76B6]">
             <Loader2 className="w-5 h-5 animate-spin" />
-            <span className="text-sm font-medium">Cargando inventario…</span>
+            <span className="text-sm font-medium">{tr("Cargando inventario…", "Loading inventory…")}</span>
           </div>
         ) : (
           <>
@@ -1347,7 +1353,7 @@ export default function InventarioPage() {
               >
                 <div className="flex items-center gap-2 mb-2">
                   <Package className="w-4 h-4 text-[#1E76B6]" />
-                  <span className="text-xs font-black text-[#0A183A]">Disponible</span>
+                  <span className="text-xs font-black text-[#0A183A]">{tr("Disponible", "Available")}</span>
                 </div>
                 <p className="text-2xl font-black text-[#1E76B6]">{disponibleCount}</p>
               </button>
@@ -1400,7 +1406,7 @@ export default function InventarioPage() {
                   )}
                   {b.tipo === "reencauche" && (
                     <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-widest bg-[#0A183A]/5 text-[#0A183A]/60">
-                      Sistema
+                      {tr("Sistema", "System")}
                     </div>
                   )}
                 </button>
@@ -1415,7 +1421,7 @@ export default function InventarioPage() {
                 }}
               >
                 <Plus className="w-5 h-5 text-[#348CCB]" />
-                <span className="text-xs font-bold text-[#348CCB]">Crear Grupo</span>
+                <span className="text-xs font-bold text-[#348CCB]">{tr("Crear Grupo", "Create group")}</span>
               </button>
             </div>
 
@@ -1439,7 +1445,7 @@ export default function InventarioPage() {
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Buscar placa, marca, diseño…"
+                    placeholder={tr("Buscar placa, marca, diseño…", "Search by plate, brand, or pattern…")}
                     className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs bg-gray-50 border border-gray-200 focus:outline-none focus:border-[#348CCB]"
                   />
                 </div>
@@ -1447,7 +1453,7 @@ export default function InventarioPage() {
                 {selectedIds.size > 0 && (
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-[#1E76B6]">
-                      {selectedIds.size} seleccionada{selectedIds.size !== 1 ? "s" : ""}
+                      {selectedIds.size} {tr("seleccionada", "selected")}{selectedIds.size !== 1 ? "s" : ""}
                     </span>
 
                     {/* Return to vehicle */}
@@ -1463,7 +1469,7 @@ export default function InventarioPage() {
                         ) : (
                           <RotateCcw className="w-3 h-3" />
                         )}
-                        Devolver ({selectedWithVehicle})
+                        {tr("Devolver (", "Return (")}{selectedWithVehicle})
                       </button>
                     )}
 
@@ -1476,7 +1482,7 @@ export default function InventarioPage() {
                         style={{ border: "1px solid rgba(30,118,182,0.25)" }}
                       >
                         <ArrowRight className="w-3 h-3" />
-                        Mover a…
+                        {tr("Mover a…", "Move to…")}
                         <ChevronDown className="w-3 h-3" />
                       </button>
 
@@ -1501,13 +1507,13 @@ export default function InventarioPage() {
                               setAssignTire(t);
                             }}
                             disabled={selectedIds.size !== 1}
-                            title={selectedIds.size !== 1 ? "Selecciona una sola llanta" : ""}
+                            title={selectedIds.size !== 1 ? tr("Selecciona una sola llanta", "Select one tire") : ""}
                             className="w-full text-left px-4 py-2 text-xs font-bold hover:bg-[#F0F7FF] text-[#1E76B6] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-2"
                           >
                             <Truck className="w-3.5 h-3.5" />
-                            A un vehículo
+                            {tr("A un vehículo", "To a vehicle")}
                             {selectedIds.size > 1 && (
-                              <span className="ml-auto text-[9px] text-gray-400">una a la vez</span>
+                              <span className="ml-auto text-[9px] text-gray-400">{tr("una a la vez", "one at a time")}</span>
                             )}
                           </button>
                           <div className="my-1 h-px bg-gray-100" />
@@ -1517,7 +1523,7 @@ export default function InventarioPage() {
                               className="w-full text-left px-4 py-2 text-xs font-medium hover:bg-[#F0F7FF] text-[#0A183A] inline-flex items-center gap-2"
                             >
                               <Package className="w-3.5 h-3.5 text-[#1E76B6]" />
-                              Disponible
+                              {tr("Disponible", "Available")}
                             </button>
                           )}
                           {buckets
@@ -1546,7 +1552,7 @@ export default function InventarioPage() {
               ) : filteredTires.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-gray-400">
                   <Package className="w-8 h-8 mb-2" />
-                  <p className="text-sm font-medium">No hay llantas en este grupo</p>
+                  <p className="text-sm font-medium">{tr("No hay llantas en este grupo", "No tires in this group")}</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -1579,13 +1585,13 @@ export default function InventarioPage() {
                               )}
                           </button>
                         </th>
-                        <th className="px-2 py-3">Placa</th>
-                        <th className="px-2 py-3">Marca</th>
-                        <th className="px-2 py-3">Diseño</th>
-                        <th className="px-2 py-3">Dimensión</th>
-                        <th className="px-2 py-3">Prof. Actual</th>
-                        <th className="px-2 py-3">Vida</th>
-                        <th className="px-2 py-3">Vehículo Anterior</th>
+                        <th className="px-2 py-3">{tr("Placa", "Plate")}</th>
+                        <th className="px-2 py-3">{tr("Marca", "Brand")}</th>
+                        <th className="px-2 py-3">{tr("Diseño", "Pattern")}</th>
+                        <th className="px-2 py-3">{tr("Dimensión", "Size")}</th>
+                        <th className="px-2 py-3">{tr("Prof. Actual", "Current tread")}</th>
+                        <th className="px-2 py-3">{tr("Vida", "Lifecycle")}</th>
+                        <th className="px-2 py-3">{tr("Vehículo Anterior", "Previous vehicle")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1634,9 +1640,9 @@ export default function InventarioPage() {
                                       color: "#b45309",
                                       border: "1px solid rgba(247,167,52,0.45)",
                                     }}
-                                    title="La llanta fue desmontada sin registrar el kilometraje. Clic para completar."
+                                    title={tr("La llanta fue desmontada sin registrar el kilometraje. Clic para completar.", "This tire was removed without a distance reading. Click to complete the record.")}
                                   >
-                                    Datos faltantes
+                                    {tr("Datos faltantes", "Missing data")}
                                   </button>
                                 )}
                               </div>
@@ -1762,21 +1768,21 @@ export default function InventarioPage() {
           >
             <div className="px-5 py-4 border-b border-[#348CCB]/15">
               <h3 className="text-sm font-bold text-[#0A183A]">
-                Completar datos al desmonte
+                {tr("Completar datos al desmonte", "Complete removal record")}
               </h3>
               <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
-                Llanta <span className="font-mono font-bold text-[#0A183A]">{fillTire.placa}</span>
+                {tr("Llanta", "Tire")} <span className="font-mono font-bold text-[#0A183A]">{fillTire.placa}</span>
                 {fillTire.lastVehiclePlaca && (
-                  <> — desmontada de <span className="font-mono font-bold text-[#0A183A]">{fillTire.lastVehiclePlaca}</span></>
+                  <> {tr("— desmontada de", "— removed from")} <span className="font-mono font-bold text-[#0A183A]">{fillTire.lastVehiclePlaca}</span></>
                 )}
-                . Registra al menos uno de los dos kilometrajes.
+                {tr(". Registra al menos uno de los dos kilometrajes.", ". Record at least one of the two distance readings.")}
               </p>
             </div>
 
             <div className="p-5 space-y-3">
               <div>
                 <label className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider">
-                  Km del vehículo al desmonte
+                  {tr("Km del vehículo al desmonte", "Vehicle odometer at removal (km)")}
                 </label>
                 <input
                   type="number"
@@ -1784,13 +1790,13 @@ export default function InventarioPage() {
                   min={0}
                   value={fillVehicleKm}
                   onChange={(e) => setFillVehicleKm(e.target.value)}
-                  placeholder="ej. 123450"
+                  placeholder={tr("ej. 123450", "e.g. 123450")}
                   className="w-full px-3 py-2.5 border border-[#348CCB]/30 rounded-xl text-sm text-[#0A183A] bg-[#F0F7FF] placeholder-[#93b8d4] focus:outline-none focus:border-[#1E76B6] focus:ring-2 focus:ring-[#1E76B6]/20 transition-all"
                 />
               </div>
               <div>
                 <label className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider">
-                  Km totales de la llanta (opcional)
+                  {tr("Km totales de la llanta (opcional)", "Total tire distance (km, optional)")}
                 </label>
                 <input
                   type="number"
@@ -1798,7 +1804,7 @@ export default function InventarioPage() {
                   min={0}
                   value={fillTireKm}
                   onChange={(e) => setFillTireKm(e.target.value)}
-                  placeholder="Sobrescribe el acumulado si lo conoces"
+                  placeholder={tr("Sobrescribe el acumulado si lo conoces", "Override the total if you have the reading")}
                   className="w-full px-3 py-2.5 border border-[#348CCB]/30 rounded-xl text-sm text-[#0A183A] bg-[#F0F7FF] placeholder-[#93b8d4] focus:outline-none focus:border-[#1E76B6] focus:ring-2 focus:ring-[#1E76B6]/20 transition-all"
                 />
               </div>
@@ -1815,7 +1821,7 @@ export default function InventarioPage() {
                 className="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold text-[#1E76B6] disabled:opacity-40 hover:bg-[#F0F7FF]"
                 style={{ border: "1px solid rgba(30,118,182,0.3)" }}
               >
-                Cancelar
+                {tr("Cancelar", "Cancel")}
               </button>
               <button
                 type="button"
@@ -1824,7 +1830,7 @@ export default function InventarioPage() {
                 className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 hover:opacity-90"
                 style={{ background: "linear-gradient(135deg,#1E76B6,#173D68)" }}
               >
-                {fillSaving ? "Guardando…" : "Guardar"}
+                {fillSaving ? tr("Guardando…", "Saving…") : tr("Guardar", "Save")}
               </button>
             </div>
           </div>

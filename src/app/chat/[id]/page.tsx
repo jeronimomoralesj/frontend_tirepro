@@ -1,5 +1,7 @@
 'use client';
 
+import { useTireProCopy, useTireProLocale } from "@/shared/useTireProLocale";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -55,6 +57,7 @@ const cn = (...a: (string | boolean | undefined | null)[]) => a.filter(Boolean).
    ═══════════════════════════════════════════════════════════════════════════ */
 
 export default function ConversationPage() {
+  const tr = useTireProCopy();
   const params = useParams();
   const conversationId = params.id as string;
   const { refreshConversations, pendingMessage, setPendingMessage } = useChatLayout();
@@ -124,7 +127,7 @@ export default function ConversationPage() {
           });
           if (res.status === 429) {
             const qb = await res.json().catch(() => ({} as { message?: string }));
-            reply = { text: qb?.message || 'Has alcanzado el límite de consultas de IA de tu plan.', error: true };
+            reply = { text: qb?.message || tr('Has alcanzado el límite de consultas de IA de tu plan.', "You’ve reached your plan’s AI usage limit."), error: true };
             setMessages(prev => prev.map(m => m.id === pendingId ? { ...m, pending: false, text: reply.text, error: true } : m));
             return;
           }
@@ -132,11 +135,11 @@ export default function ConversationPage() {
           const data = await res.json();
           setUsageWarning(!!data.usageWarning);
           reply = {
-            text: data.text || 'No pude procesar tu solicitud.',
+            text: data.text || tr('No pude procesar tu solicitud.', "I couldn’t process that request."),
             blocks: Array.isArray(data.blocks) && data.blocks.length ? data.blocks : undefined,
             suggestions: Array.isArray(data.suggestions) && data.suggestions.length ? data.suggestions : undefined,
           };
-        } catch { reply = { text: 'Hubo un error conectando con Ana.', error: true }; }
+        } catch { reply = { text: tr('Hubo un error conectando con Ana.', "Couldn’t connect to Ana."), error: true }; }
         setMessages(prev => prev.map(m => m.id === pendingId ? { ...m, pending: false, text: reply.text, blocks: reply.blocks as AnaBlock[] | undefined, suggestions: reply.suggestions, error: reply.error } : m));
         refreshConversations();
       })();
@@ -165,7 +168,8 @@ export default function ConversationPage() {
   }, [conversationId]);
 
   /* ── TTS ── */
-  const tts = useSpeechSynthesis({ lang: 'es-CO' });
+  const voiceLocale = useTireProLocale() === 'en' ? 'en-US' : 'es-CO';
+  const tts = useSpeechSynthesis({ lang: voiceLocale });
   const { speak: ttsSpeak, stop: ttsStop } = tts;
 
   /* ── Speech ── */
@@ -175,6 +179,7 @@ export default function ConversationPage() {
       if (isFinal) { setVoiceFinal(p => (p ? p + ' ' : '') + text); setVoiceInterim(''); setVoiceStage('transcript'); }
       else { setVoiceInterim(text); if (text) setVoiceStage('transcript'); }
     }, []),
+    { lang: voiceLocale },
   );
   const { start: speechStart, stop: speechStop, supported: speechSupported, error: speechError, clearError: speechClearError } = speech;
 
@@ -184,7 +189,7 @@ export default function ConversationPage() {
 
   /* ── Actions (zero AI tokens) ── */
   const startAction = (action: 'inspection' | 'upload' | 'rotation') => {
-    const labels: Record<string, string> = { inspection: 'Registrar inspección', upload: 'Subir datos de llantas', rotation: 'Mover / rotar llantas' };
+    const labels: Record<string, string> = { inspection: tr('Registrar inspección', "Log an inspection"), upload: tr('Subir datos de llantas', "Upload tire data"), rotation: 'Mover / rotar llantas' };
     const intros: Record<string, string> = {
       inspection: '¡Vamos a registrar una inspección! Ingresa la placa del vehículo y selecciona la llanta en el diagrama. Luego registra las profundidades (interior, centro, exterior). Opcionalmente puedes agregar presión, foto y observaciones.',
       upload: '¡Perfecto! Vamos con la carga masiva. Necesitas un archivo Excel (.xlsx, .xls) o CSV con una llanta por fila.\n\nDatos mínimos por llanta:\n• Placa del vehículo (ej: ABC123)\n• Marca (ej: Continental, Michelin)\n• Diseño / modelo (ej: HDR2)\n• Dimensión (ej: 295/80R22.5)\n• Posición en el vehículo (1, 2, 3…)\n• Profundidad actual en mm (interior, centro, exterior)\n\nDatos opcionales pero recomendados:\n• Eje (direccion, traccion, libre, remolque)\n• Vida (nueva, reencauche1/2/3)\n• Costo, kilómetros de la llanta y del vehículo\n• Fecha de instalación, presión PSI\n\nTip: si no sabes el formato exacto, usa el botón "Descargar plantilla Excel" abajo — trae todas las columnas correctas y un ejemplo de fila. El sistema también reconoce variaciones como "fabricante", "prof_interna" o "medida_llanta" y corrige marcas y diseños automáticamente. En la vista previa puedes hacer clic en cualquier celda para editarla antes de subir.',
@@ -239,7 +244,7 @@ export default function ConversationPage() {
       if (res.status === 429) {
         const body = await res.json().catch(() => ({} as { message?: string }));
         reply = {
-          text: body?.message || 'Has alcanzado el límite de consultas de IA de tu plan. Intenta más tarde o contacta a soporte.',
+          text: body?.message || tr('Has alcanzado el límite de consultas de IA de tu plan. Intenta más tarde o contacta a soporte.', "You’ve reached your plan’s AI usage limit. Try later or contact support."),
           error: true,
         };
         setMessages(prev => prev.map(m => m.id === pendingId ? { ...m, pending: false, text: reply.text, error: true } : m));
@@ -249,11 +254,11 @@ export default function ConversationPage() {
       const data = await res.json();
       setUsageWarning(!!data.usageWarning);
       reply = {
-        text: data.text || 'No pude procesar tu solicitud.',
+        text: data.text || tr('No pude procesar tu solicitud.', "I couldn’t process that request."),
         blocks: Array.isArray(data.blocks) && data.blocks.length ? data.blocks : undefined,
         suggestions: Array.isArray(data.suggestions) && data.suggestions.length ? data.suggestions : undefined,
       };
-    } catch { reply = { text: 'Hubo un error conectando con Ana.', error: true }; }
+    } catch { reply = { text: tr('Hubo un error conectando con Ana.', "Couldn’t connect to Ana."), error: true }; }
 
     setMessages(prev => prev.map(m => m.id === pendingId ? { ...m, pending: false, text: reply.text, blocks: reply.blocks as AnaBlock[] | undefined, suggestions: reply.suggestions, error: reply.error } : m));
     refreshConversations();
@@ -294,7 +299,7 @@ export default function ConversationPage() {
 
   useEffect(() => {
     if (!voiceOpen || greetedRef.current || tts.speaking || voiceFinal || voiceInterim || voiceStage === 'thinking') return;
-    const t = window.setTimeout(() => { if (!greetedRef.current) { greetedRef.current = true; ttsSpeak('Hola, soy Ana. Cuéntame qué necesitas.'); } }, 5000);
+    const t = window.setTimeout(() => { if (!greetedRef.current) { greetedRef.current = true; ttsSpeak(tr('Hola, soy Ana. Cuéntame qué necesitas.', "Hi, I’m Ana. What can I help you with?")); } }, 5000);
     return () => window.clearTimeout(t);
   }, [voiceOpen, voiceFinal, voiceInterim, voiceStage, tts.speaking, ttsSpeak]);
 
@@ -345,13 +350,13 @@ export default function ConversationPage() {
         {!activeAction && (
           <div className="mx-auto mb-2 flex max-w-2xl gap-2">
             <button type="button" onClick={() => startAction('inspection')} className="inline-flex items-center gap-1.5 rounded-full border border-[#0A183A]/10 bg-white px-3 py-1.5 text-[11px] font-medium text-[#0A183A]/65 hover:border-[#A374FF]/30 hover:text-[#A374FF] transition-colors">
-              <Wrench className="h-3 w-3" /> Inspección
+              <Wrench className="h-3 w-3" /> {tr("Inspección", "Inspection")}
             </button>
             <button type="button" onClick={() => startAction('upload')} className="inline-flex items-center gap-1.5 rounded-full border border-[#0A183A]/10 bg-white px-3 py-1.5 text-[11px] font-medium text-[#0A183A]/65 hover:border-[#A374FF]/30 hover:text-[#A374FF] transition-colors">
-              <Paperclip className="h-3 w-3" /> Subir datos
+              <Paperclip className="h-3 w-3" /> {tr("Subir datos", "Upload data")}
             </button>
             <button type="button" onClick={() => startAction('rotation')} className="inline-flex items-center gap-1.5 rounded-full border border-[#0A183A]/10 bg-white px-3 py-1.5 text-[11px] font-medium text-[#0A183A]/65 hover:border-[#A374FF]/30 hover:text-[#A374FF] transition-colors">
-              <Chart className="h-3 w-3" /> Mover llanta
+              <Chart className="h-3 w-3" /> {tr("Mover llanta", "Move tire")}
             </button>
           </div>
         )}
@@ -359,13 +364,13 @@ export default function ConversationPage() {
           <div className="mx-auto mb-2 flex max-w-2xl items-center gap-2 rounded-xl px-3 py-2 text-[11px]"
             style={{ background: 'rgba(217,119,6,0.08)', border: '1px solid rgba(217,119,6,0.25)', color: '#b45309' }}>
             <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5 shrink-0"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <span>Estás cerca del límite de consultas de IA de tu plan este mes.</span>
+            <span>{tr("Estás cerca del límite de consultas de IA de tu plan este mes.", "You’re close to your monthly AI usage limit.")}</span>
           </div>
         )}
         <div className="ai-bar-border mx-auto max-w-2xl overflow-hidden rounded-3xl">
           <form onSubmit={handleSubmit} className="flex w-full items-end gap-1 rounded-3xl bg-white/85 px-2 py-1.5 backdrop-blur-sm">
-            <button type="button" aria-label="Adjuntar" onClick={() => startAction('upload')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#0A183A]/45 hover:bg-[#F8FAFC]"><Paperclip className="h-4 w-4" /></button>
-            <textarea ref={textareaRef} value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(); } }} rows={1} placeholder="Pregúntale algo a Ana" className="flex-1 resize-none border-0 bg-transparent px-1 py-2 text-[14.5px] leading-relaxed text-[#0A183A] placeholder:text-[#0A183A]/35 focus:outline-none" />
+            <button type="button" aria-label={tr("Adjuntar", "Attach")} onClick={() => startAction('upload')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#0A183A]/45 hover:bg-[#F8FAFC]"><Paperclip className="h-4 w-4" /></button>
+            <textarea ref={textareaRef} value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(); } }} rows={1} placeholder={tr("Pregúntale algo a Ana", "Ask Ana a question")} className="flex-1 resize-none border-0 bg-transparent px-1 py-2 text-[14.5px] leading-relaxed text-[#0A183A] placeholder:text-[#0A183A]/35 focus:outline-none" />
             {speechSupported && <button type="button" onClick={startVoice} title="⌘⇧M" className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#0A183A]/55 hover:bg-[#F8FAFC] transition-colors"><Mic className="relative h-4 w-4" /></button>}
             <button type="submit" disabled={!input.trim()} className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${input.trim() ? 'bg-gradient-to-br from-[#0A183A] to-[#A374FF] text-white' : 'bg-[#F8FAFC] text-[#0A183A]/30'}`}><ArrowUp className="h-4 w-4" /></button>
           </form>
@@ -378,9 +383,9 @@ export default function ConversationPage() {
           <div className="flex shrink-0 items-center justify-between border-b border-[#0A183A]/8 px-5 py-3">
             <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#0A183A]/55">
               {(speech.listening || tts.speaking) && <span className="relative inline-flex h-1.5 w-1.5"><span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${tts.speaking ? 'bg-[#A374FF]' : 'bg-red-500'}`} /><span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${tts.speaking ? 'bg-[#A374FF]' : 'bg-red-500'}`} /></span>}
-              {tts.speaking ? 'Ana habla · es-CO' : voiceStage === 'thinking' ? 'Procesando' : speech.listening ? 'Escuchando · es-CO' : 'Listo'}
+              {tts.speaking ? tr('Ana habla · es-CO', "Ana speaking · English") : voiceStage === 'thinking' ? tr('Procesando', "Processing") : speech.listening ? tr('Escuchando · es-CO', "Listening · English") : tr('Listo', "Done")}
             </span>
-            <button type="button" onClick={closeVoice} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium text-[#0A183A]/55 hover:bg-[#F8FAFC]"><Close className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Cerrar voz</span></button>
+            <button type="button" onClick={closeVoice} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium text-[#0A183A]/55 hover:bg-[#F8FAFC]"><Close className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{tr("Cerrar voz", "Close voice mode")}</span></button>
           </div>
           <div className="relative flex-1 overflow-y-auto">
             {messages.length === 0 && !voiceTranscript ? (
@@ -391,8 +396,8 @@ export default function ConversationPage() {
                     <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#0A183A] to-[#A374FF]" />
                     <div className="absolute inset-0 flex items-center justify-center">{voiceStage === 'thinking' ? <ThinkingDots /> : <VoiceWave />}</div>
                   </div>
-                  <p className="mt-7 text-[22px] font-medium text-[#0A183A] sm:text-[26px]">Habla con Ana</p>
-                  <p className="mt-2 text-[13px] text-[#0A183A]/55">Probá decir: "muéstrame las llantas críticas" o "cuál es el CPK".</p>
+                  <p className="mt-7 text-[22px] font-medium text-[#0A183A] sm:text-[26px]">{tr("Habla con Ana", "Talk to Ana")}</p>
+                  <p className="mt-2 text-[13px] text-[#0A183A]/55">{tr("Probá decir: \"muéstrame las llantas críticas\" o \"cuál es el CPK\".", "Try saying “Show me the critical tires” or “What is our cost per kilometer?”")}</p>
                 </div>
               </div>
             ) : (
@@ -404,9 +409,9 @@ export default function ConversationPage() {
               <div className="mx-auto flex max-w-2xl items-center gap-3">
                 <div className="min-w-0 flex-1"><div className="text-[13px] font-medium text-red-800">{errorCopy.title}</div>{errorCopy.hint && <div className="text-[12px] text-red-700/80">{errorCopy.hint}</div>}</div>
                 {speechError === 'not-allowed' || speechError === 'service-not-allowed' ? (
-                  <button type="button" onClick={closeVoice} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-red-700 px-3 text-[12px] font-medium text-white hover:bg-red-800 shrink-0"><Close className="h-3.5 w-3.5" /> Cerrar</button>
+                  <button type="button" onClick={closeVoice} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-red-700 px-3 text-[12px] font-medium text-white hover:bg-red-800 shrink-0"><Close className="h-3.5 w-3.5" /> {tr("Cerrar", "Close")}</button>
                 ) : (
-                  <button type="button" onClick={() => { speechStop(); ttsStop(); resetVoice(); speechClearError(); if (speechSupported) speechStart(); setVoiceStage('listening'); }} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-red-700 px-3 text-[12px] font-medium text-white hover:bg-red-800 shrink-0"><Mic className="h-3.5 w-3.5" /> Reintentar</button>
+                  <button type="button" onClick={() => { speechStop(); ttsStop(); resetVoice(); speechClearError(); if (speechSupported) speechStart(); setVoiceStage('listening'); }} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-red-700 px-3 text-[12px] font-medium text-white hover:bg-red-800 shrink-0"><Mic className="h-3.5 w-3.5" /> {tr("Reintentar", "Retry")}</button>
                 )}
               </div>
             </div>
@@ -418,8 +423,8 @@ export default function ConversationPage() {
                 <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#0A183A] to-[#A374FF]" />
                 <div className="absolute inset-0 flex items-center justify-center">{voiceStage === 'thinking' ? <ThinkingDots /> : tts.speaking ? <VoiceWave /> : <Mic className="h-5 w-5 text-white" />}</div>
               </div>
-              <div className="min-w-0 flex-1">{voiceTranscript ? <p className="truncate text-[14px] text-[#0A183A]">{voiceTranscript}</p> : <p className="text-[13px] text-[#0A183A]/45">{tts.speaking ? 'Ana está hablando...' : 'Escuchando...'}</p>}</div>
-              {voiceTranscript && <button type="button" onClick={() => { if (voiceTranscript.trim()) submitVoiceTurn(); }} className="flex h-10 items-center gap-2 rounded-full bg-gradient-to-br from-[#0A183A] to-[#A374FF] px-4 text-[13px] font-medium text-white shadow-sm hover:shadow-md"><ArrowUp className="h-4 w-4" /> Enviar</button>}
+              <div className="min-w-0 flex-1">{voiceTranscript ? <p className="truncate text-[14px] text-[#0A183A]">{voiceTranscript}</p> : <p className="text-[13px] text-[#0A183A]/45">{tts.speaking ? tr('Ana está hablando...', "Ana is speaking…") : tr('Escuchando...', "Listening…")}</p>}</div>
+              {voiceTranscript && <button type="button" onClick={() => { if (voiceTranscript.trim()) submitVoiceTurn(); }} className="flex h-10 items-center gap-2 rounded-full bg-gradient-to-br from-[#0A183A] to-[#A374FF] px-4 text-[13px] font-medium text-white shadow-sm hover:shadow-md"><ArrowUp className="h-4 w-4" /> {tr("Enviar", "Send")}</button>}
             </div>
           </div>
         </div>
@@ -431,6 +436,7 @@ export default function ConversationPage() {
 /* ═══════════════ Chat messages ═══════════════ */
 
 function ChatMessages({ messages, onSuggestion, onRetry, liveTranscript, compact = false }: { messages: Msg[]; onSuggestion?: (i: string) => void; onRetry?: () => void; liveTranscript?: string; compact?: boolean }) {
+  const tr = useTireProCopy();
   return (
     <div className={`mx-auto w-full max-w-2xl ${compact ? 'px-4 py-4 sm:px-6 sm:py-5' : 'px-4 py-8 sm:px-6 sm:py-10'}`}>
       <ul className="flex flex-col gap-5">
@@ -447,7 +453,7 @@ function ChatMessages({ messages, onSuggestion, onRetry, liveTranscript, compact
                   <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-[#A374FF]" />
                   <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-[#A374FF]" style={{ animationDelay: '0.15s' }} />
                   <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-[#A374FF]" style={{ animationDelay: '0.3s' }} />
-                  <span className="ai-shimmer-text ml-2 text-[12px] font-medium">Ana piensa…</span>
+                  <span className="ai-shimmer-text ml-2 text-[12px] font-medium">{tr("Ana piensa…", "Ana is thinking…")}</span>
                 </div>
               ) : (
                 <>
@@ -456,14 +462,14 @@ function ChatMessages({ messages, onSuggestion, onRetry, liveTranscript, compact
                       <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-[#A374FF]" />
                       <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-[#A374FF]" style={{ animationDelay: '0.15s' }} />
                       <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-[#A374FF]" style={{ animationDelay: '0.3s' }} />
-                      <span className="ai-shimmer-text text-[14px] font-medium text-[#0A183A]/60">Procesando tu solicitud…</span>
+                      <span className="ai-shimmer-text text-[14px] font-medium text-[#0A183A]/60">{tr("Procesando tu solicitud…", "Processing your request…")}</span>
                     </div>
                   ) : (
                     <div className={`text-[14.5px] leading-relaxed ${m.error ? 'text-red-800' : 'text-[#0A183A]/85'}`}>{m.text.split('\n').map((line, i) => <p key={i} className="m-0 mb-1.5 last:mb-0">{line}</p>)}</div>
                   )}
                   {m.error && onRetry && (
                     <button type="button" onClick={onRetry} className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-red-700 px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-red-800 transition-colors">
-                      <ArrowUp className="h-3 w-3" /> Reintentar
+                      <ArrowUp className="h-3 w-3" /> {tr("Reintentar", "Retry")}
                     </button>
                   )}
                   {m.blocks && m.blocks.length > 0 && <div className="mt-3"><AnaBlocks blocks={m.blocks} /></div>}

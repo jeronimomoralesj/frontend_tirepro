@@ -1,5 +1,7 @@
 'use client';
 
+import { useTireProCopy } from "@/shared/useTireProLocale";
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Image from 'next/image';
@@ -57,11 +59,13 @@ function groupByDate(convs: ConvSummary[]): [string, ConvSummary[]][] {
   return order.filter(k => groups[k]).map(k => [k, groups[k]]);
 }
 
+const groupLabels: Record<string, string> = { Hoy: "Today", Ayer: "Yesterday", "Esta semana": "This week", Anteriores: "Earlier" };
 const cn = (...a: (string | boolean | undefined | null)[]) => a.filter(Boolean).join(' ');
 
 /* ═══════ ChatShell ═══════ */
 
 export function ChatShell({ children }: { children: React.ReactNode }) {
+  const tr = useTireProCopy();
   const router = useRouter();
   const pathname = usePathname();
   const [allowed, setAllowed] = useState<boolean | null>(null);
@@ -193,7 +197,7 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <div className="flex items-center gap-1">
-              <button type="button" onClick={() => router.push('/chat')} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-[#0A183A]/65 hover:bg-[#F8FAFC] hover:text-[#0A183A]"><Plus className="h-3.5 w-3.5" /> Nueva</button>
+              <button type="button" onClick={() => router.push('/chat')} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-[#0A183A]/65 hover:bg-[#F8FAFC] hover:text-[#0A183A]"><Plus className="h-3.5 w-3.5" /> {tr("Nueva", "New")}</button>
               <button type="button" onClick={() => router.push('/dashboard/resumen')} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-[#0A183A]/65 hover:bg-[#F8FAFC] hover:text-[#0A183A]"><Chart className="h-3.5 w-3.5" /> Dashboard</button>
             </div>
           </header>
@@ -212,6 +216,7 @@ function SidebarContent({ collapsed, grouped, activeId, isAgentes, onToggle, onN
   onToggle: () => void; onNewChat: () => void; onOpenChat: (id: string) => void;
   onDeleteChat: (id: string) => void; onRenameChat: (id: string, title: string) => void; onGoBack: () => void; isMobile?: boolean;
 }) {
+  const tr = useTireProCopy();
   const [userData, setUserData] = useState<{ name: string; role: string; companyId: string } | null>(null);
   const [companyData, setCompanyData] = useState<{ name: string; profileImage?: string; plan: string } | null>(null);
 
@@ -250,13 +255,13 @@ function SidebarContent({ collapsed, grouped, activeId, isAgentes, onToggle, onN
 
       <div className="px-3 pb-1">
         <button type="button" onClick={onNewChat} className={cn('flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#0A183A]/80 hover:bg-[#F8FAFC]', collapsed && 'justify-center px-0')}>
-          <Plus className="h-4 w-4 text-[#0A183A]/55" /> {!collapsed && <span>Nueva conversación</span>}
+          <Plus className="h-4 w-4 text-[#0A183A]/55" /> {!collapsed && <span>{tr("Nueva conversación", "New conversation")}</span>}
         </button>
       </div>
 
       <div className="px-3">
         <a href="/chat/agentes" className={cn('flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium hover:bg-[#F8FAFC]', isAgentes ? 'bg-[#F8FAFC] text-[#0A183A]' : 'text-[#0A183A]/80', collapsed && 'justify-center px-0')}>
-          <Sparkle className="h-4 w-4 text-[#A374FF]" /> {!collapsed && <span>Agentes</span>}
+          <Sparkle className="h-4 w-4 text-[#A374FF]" /> {!collapsed && <span>{tr("Agentes", "Automations")}</span>}
         </a>
       </div>
 
@@ -269,7 +274,7 @@ function SidebarContent({ collapsed, grouped, activeId, isAgentes, onToggle, onN
       <div className="mt-3 flex-1 overflow-y-auto px-3">
         {!collapsed && grouped.map(([label, items]) => (
           <div key={label} className="mb-4">
-            <div className="px-2 pb-1.5 text-[10.5px] font-medium uppercase tracking-wider text-[#0A183A]/35">{label}</div>
+            <div className="px-2 pb-1.5 text-[10.5px] font-medium uppercase tracking-wider text-[#0A183A]/35">{tr(label, groupLabels[label] ?? label)}</div>
             <ul>
               {items.map(c => (
                 <ConversationItem
@@ -303,10 +308,10 @@ function SidebarContent({ collapsed, grouped, activeId, isAgentes, onToggle, onN
           </div>
           <div className="mt-1 flex items-center gap-1">
             <a href="/settings" className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-medium text-[#0A183A]/50 hover:bg-[#F8FAFC] hover:text-[#0A183A]/70 transition-colors">
-              <SettingsGear className="h-3.5 w-3.5" /> Ajustes
+              <SettingsGear className="h-3.5 w-3.5" /> {tr("Ajustes", "Settings")}
             </a>
             <button type="button" onClick={handleLogout} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-medium text-red-400 hover:bg-red-50/60 hover:text-red-500 transition-colors">
-              <LogOut className="h-3.5 w-3.5" /> Salir
+              <LogOut className="h-3.5 w-3.5" /> {tr("Salir", "Sign out")}
             </button>
           </div>
         </div>
@@ -332,6 +337,7 @@ function ConversationItem({ conv, isActive, onOpen, onDelete, onRename }: {
   conv: ConvSummary; isActive: boolean;
   onOpen: () => void; onDelete: () => void; onRename: (title: string) => void;
 }) {
+  const tr = useTireProCopy();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(conv.title);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -356,7 +362,7 @@ function ConversationItem({ conv, isActive, onOpen, onDelete, onRename }: {
           onBlur={commitRename}
           className="flex-1 min-w-0 rounded-md border border-[#A374FF]/40 bg-white px-2 py-1 text-[13px] text-[#0A183A] outline-none focus:border-[#A374FF]"
         />
-        <button type="button" onMouseDown={e => e.preventDefault()} onClick={commitRename} className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#A374FF] hover:bg-[#A374FF]/10" aria-label="Guardar">
+        <button type="button" onMouseDown={e => e.preventDefault()} onClick={commitRename} className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#A374FF] hover:bg-[#A374FF]/10" aria-label={tr("Guardar", "Save")}>
           <Check className="h-3 w-3" />
         </button>
       </li>
@@ -368,10 +374,10 @@ function ConversationItem({ conv, isActive, onOpen, onDelete, onRename }: {
       <button type="button" onClick={onOpen} className={cn('flex-1 min-w-0 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors', isActive ? 'bg-[#F8FAFC] text-[#0A183A]' : 'text-[#0A183A]/70 hover:bg-[#F8FAFC]')}>
         <span className="block truncate">{conv.title}</span>
       </button>
-      <button type="button" onClick={() => setEditing(true)} className="hidden group-hover:flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#0A183A]/30 hover:text-[#A374FF] hover:bg-[#A374FF]/10" aria-label="Renombrar">
+      <button type="button" onClick={() => setEditing(true)} className="hidden group-hover:flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#0A183A]/30 hover:text-[#A374FF] hover:bg-[#A374FF]/10" aria-label={tr("Renombrar", "Rename")}>
         <Pencil className="h-3 w-3" />
       </button>
-      <button type="button" onClick={onDelete} className="hidden group-hover:flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#0A183A]/30 hover:text-red-500 hover:bg-red-50" aria-label="Eliminar">
+      <button type="button" onClick={onDelete} className="hidden group-hover:flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#0A183A]/30 hover:text-red-500 hover:bg-red-50" aria-label={tr("Eliminar", "Delete")}>
         <Close className="h-3 w-3" />
       </button>
     </li>

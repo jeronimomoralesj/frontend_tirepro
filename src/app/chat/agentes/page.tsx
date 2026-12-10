@@ -1,5 +1,6 @@
 'use client';
 
+import { useTireProLocale } from "@/shared/useTireProLocale";
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -37,11 +38,12 @@ export default function AgentsPageWrapper() {
 
 function AgentsPage() {
   const searchParams = useSearchParams();
+  const en = useTireProLocale() === "en";
 
   const [editorFlowId, setEditorFlowId] = useState<string | 'new' | null>(null);
   const [editorTemplate, setEditorTemplate] = useState<FlowTemplate | null>(null);
   const [showPicker, setShowPicker] = useState(false);
-  const [view, setView] = useState<'flows' | 'manage'>('flows');
+  const [view, setView] = useState<'flows' | 'manage'>(searchParams.get('view') === 'connections' ? 'manage' : 'flows');
 
   const [flows, setFlows] = useState<ApiFlow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -99,7 +101,7 @@ function AgentsPage() {
 
   const handlePickerSelect = (t: FlowTemplate | null) => {
     setShowPicker(false);
-    setEditorTemplate(t);
+    setEditorTemplate(t && en && t.id === "weekly-email" ? { ...t, name: "Weekly fleet report", actionConfig: { ...t.actionConfig, subject: "TirePro weekly fleet report" } } : t);
     setEditorFlowId('new');
   };
 
@@ -123,21 +125,21 @@ function AgentsPage() {
         <div className="flex items-center justify-between px-4 pt-3 sm:px-6">
           <div className="flex items-center gap-2">
             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-[#A374FF]"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <span className="text-[14px] font-semibold text-[#0A183A]">Agentes</span>
+            <span className="text-[14px] font-semibold text-[#0A183A]">{en ? "Automations" : "Agentes"}</span>
           </div>
           {view === 'flows' && (
             <button type="button" onClick={() => setShowPicker(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A183A] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#173D68] transition-colors">
-              <Plus className="h-3.5 w-3.5" /> Nuevo flujo
+              <Plus className="h-3.5 w-3.5" /> {en ? "New workflow" : "Nuevo flujo"}
             </button>
           )}
         </div>
         <div className="flex gap-0 px-4 pt-2 sm:px-6">
           <button type="button" onClick={() => setView('flows')} className={cn('relative px-3 pb-2 text-[13px] font-medium transition-colors', view === 'flows' ? 'text-[#0A183A]' : 'text-[#0A183A]/40 hover:text-[#0A183A]/70')}>
-            Flujos <span className="ml-1 text-[11px] text-[#0A183A]/20">{flows.length}</span>
+            {en ? "Workflows" : "Flujos"} <span className="ml-1 text-[11px] text-[#0A183A]/20">{flows.length}</span>
             {view === 'flows' && <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#0A183A]" />}
           </button>
           <button type="button" onClick={() => setView('manage')} className={cn('relative px-3 pb-2 text-[13px] font-medium transition-colors', view === 'manage' ? 'text-[#0A183A]' : 'text-[#0A183A]/40 hover:text-[#0A183A]/70')}>
-            Gestionar
+            {en ? "Connections" : "Gestionar"}
             {view === 'manage' && <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#0A183A]" />}
           </button>
         </div>
@@ -146,8 +148,8 @@ function AgentsPage() {
       {view === 'manage' ? (
         <div className="flex-1 overflow-y-auto">
           <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
-            <h2 className="text-[16px] font-bold text-[#0A183A] mb-1">Integraciones</h2>
-            <p className="text-[13px] text-[#0A183A]/45 mb-5">Conecta y administra tus servicios externos.</p>
+            <h2 className="text-[16px] font-bold text-[#0A183A] mb-1">{en ? "Integrations" : "Integraciones"}</h2>
+            <p className="text-[13px] text-[#0A183A]/45 mb-5">{en ? "Connect and manage your external services." : "Conecta y administra tus servicios externos."}</p>
             <div className="space-y-3">
               {integrations.map(integ => {
                 const Icon = integ.icon;
@@ -163,24 +165,24 @@ function AgentsPage() {
                           <p className="text-[14px] font-semibold text-[#0A183A]">{integ.name}</p>
                           {integ.connected && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-600">
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Conectado
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> {en ? "Connected" : "Conectado"}
                             </span>
                           )}
                         </div>
                         <p className="text-[12px] text-[#0A183A]/40">
-                          {isSystem ? 'Integracion del sistema — siempre activa' : !integ.connected ? 'No conectado' : null}
+                          {isSystem ? (en ? 'Built-in email delivery' : 'Integracion del sistema — siempre activa') : !integ.connected ? (en ? 'Not connected' : 'No conectado') : null}
                         </p>
                       </div>
                       <div className="shrink-0">
                         {isSystem ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-600"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Activo</span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-600"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> {en ? "Active" : "Activo"}</span>
                         ) : integ.connected ? (
-                          <button type="button" onClick={() => disconnectIntegration(integ.id)} className="rounded-lg border border-red-200 px-3 py-1.5 text-[12px] font-medium text-red-500 hover:bg-red-50">Desconectar</button>
+                          <button type="button" onClick={() => disconnectIntegration(integ.id)} className="rounded-lg border border-red-200 px-3 py-1.5 text-[12px] font-medium text-red-500 hover:bg-red-50">{en ? "Disconnect" : "Desconectar"}</button>
                         ) : (
                           <button type="button" onClick={async () => { if (integ.id === 'calendar') { try { const res = await authFetch('/integrations/google/auth'); if (res.ok) { const { url } = await res.json(); window.location.href = url; } } catch {} } }}
                             className={cn('rounded-lg px-3 py-1.5 text-[12px] font-medium', integ.id === 'calendar' ? 'bg-[#0A183A] text-white hover:bg-[#173D68]' : 'border border-[#0A183A]/10 text-[#0A183A]/35 cursor-not-allowed')}
                             disabled={integ.id !== 'calendar'}>
-                            {integ.id === 'calendar' ? 'Conectar' : 'Proximamente'}
+                            {integ.id === 'calendar' ? (en ? 'Connect' : 'Conectar') : (en ? 'Coming soon' : 'Proximamente')}
                           </button>
                         )}
                       </div>
@@ -192,7 +194,7 @@ function AgentsPage() {
                           <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-[#0A183A]/40"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[12px] font-medium text-[#0A183A]">Cuenta conectada</p>
+                          <p className="text-[12px] font-medium text-[#0A183A]">{en ? "Connected account" : "Cuenta conectada"}</p>
                           <p className="text-[11px] text-[#0A183A]/50 truncate">{integ.accountEmail}</p>
                         </div>
                         <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 shrink-0 text-emerald-500"><path d="M20 6 9 17l-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -221,7 +223,7 @@ function AgentsPage() {
           loading={loading}
           onOpenFlow={(id) => setEditorFlowId(id)}
           onNewFlow={() => setShowPicker(true)}
-          onNewFromTemplate={(t) => { setEditorTemplate(t); setEditorFlowId('new'); }}
+          onNewFromTemplate={(t) => { setEditorTemplate(t && en && t.id === "weekly-email" ? { ...t, name: "Weekly fleet report", actionConfig: { ...t.actionConfig, subject: "TirePro weekly fleet report" } } : t); setEditorFlowId('new'); }}
           onToggle={handleToggle}
           onDelete={handleDelete}
         />

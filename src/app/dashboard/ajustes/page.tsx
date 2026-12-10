@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProCopy } from "@/shared/useTireProLocale";
+
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -227,6 +229,7 @@ function RoleEditor({
   companyPlan: string;
   onChange: (nextRole: string) => void;
 }) {
+  const tr = useTireProCopy();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -298,7 +301,7 @@ function RoleEditor({
                 <span className={active ? "font-black text-[#0A183A]" : "font-bold text-[#0A183A]"}>
                   {opt.label}
                 </span>
-                {active && <span className="ml-auto text-[10px] text-[#1E76B6] font-bold">Actual</span>}
+                {active && <span className="ml-auto text-[10px] text-[#1E76B6] font-bold">{tr("Actual", "Current")}</span>}
               </button>
             );
           })}
@@ -359,6 +362,7 @@ function UsersTabContent({
   onRemovePlate: (userId: string, plate: string) => void;
   onNewUser: () => void;
 }) {
+  const tr = useTireProCopy();
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -405,13 +409,13 @@ function UsersTabContent({
       {/* Header */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <p className="text-lg font-black text-[#0A183A]">Usuarios</p>
+          <p className="text-lg font-black text-[#0A183A]">{tr("Usuarios", "Users")}</p>
           <p className="text-xs text-gray-500 mt-0.5">
-            {users.length} {users.length === 1 ? "miembro" : "miembros"} en tu empresa
+            {users.length} {users.length === 1 ? tr("miembro", "member") : tr("miembros", "members")} {tr("en tu empresa", "in your company")}
           </p>
         </div>
         <PrimaryBtn onClick={onNewUser}>
-          <UserPlus className="w-4 h-4" /> Nuevo
+          <UserPlus className="w-4 h-4" /> {tr("Nuevo", "New")}
         </PrimaryBtn>
       </div>
 
@@ -423,7 +427,7 @@ function UsersTabContent({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nombre o correo…"
+            placeholder={tr("Buscar por nombre o correo…", "Search by name or email…")}
             className="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm bg-white text-[#0A183A] focus:outline-none focus:ring-2 focus:ring-[#1E76B6]"
             style={{ border: "1px solid rgba(52,140,203,0.18)" }}
           />
@@ -473,15 +477,15 @@ function UsersTabContent({
       {users.length === 0 ? (
         <Card className="p-10 text-center">
           <Users className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-          <p className="text-sm font-bold text-gray-400">No hay usuarios aún</p>
-          <p className="text-xs text-gray-400 mt-1">Invita a tu primer compañero con el botón <strong>Nuevo</strong>.</p>
+          <p className="text-sm font-bold text-gray-400">{tr("No hay usuarios aún", "No users yet")}</p>
+          <p className="text-xs text-gray-400 mt-1">Invita a tu primer compañero con el botón <strong>{tr("Nuevo", "New")}</strong>.</p>
         </Card>
       ) : sorted.length === 0 ? (
         <Card className="p-10 text-center">
           <Search className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-          <p className="text-sm font-bold text-gray-400">Sin resultados</p>
+          <p className="text-sm font-bold text-gray-400">{tr("Sin resultados", "No results")}</p>
           <p className="text-xs text-gray-400 mt-1">
-            Prueba otro término o limpia los filtros.
+            {tr("Prueba otro término o limpia los filtros.", "Try another search or clear the filters.")}
           </p>
         </Card>
       ) : (
@@ -524,6 +528,7 @@ function UserListCard({
   onAddPlate: () => void;
   onRemovePlate: (plate: string) => void;
 }) {
+  const tr = useTireProCopy();
   const [a, b] = avatarGradient(u.id || u.email);
 
   return (
@@ -556,7 +561,7 @@ function UserListCard({
             </p>
             {isSelf && (
               <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded text-[#1E76B6] bg-[#F0F7FF] flex-shrink-0">
-                Tú
+                {tr("Tú", "You")}
               </span>
             )}
           </div>
@@ -594,7 +599,7 @@ function UserListCard({
         <div className="px-3 sm:px-4 pb-4 pt-1 border-t" style={{ borderColor: "rgba(10,24,58,0.06)" }}>
           <div className="mt-3 mb-2 flex items-center justify-between">
             <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
-              Placas asignadas {u.plates?.length ? `(${u.plates.length})` : ""}
+              {tr("Placas asignadas", "Assigned plates")} {u.plates?.length ? `(${u.plates.length})` : ""}
             </p>
           </div>
 
@@ -616,7 +621,7 @@ function UserListCard({
                     onClick={() => onRemovePlate(plate)}
                     className="ml-0.5 p-0.5 rounded-full hover:bg-red-100 transition-colors"
                     style={{ color: "#DC2626" }}
-                    title={`Quitar ${plate}`}
+                    title={tr(`Quitar ${plate}`, `Remove ${plate}`)}
                   >
                     <X className="w-2.5 h-2.5" />
                   </button>
@@ -635,7 +640,7 @@ function UserListCard({
           <div className="flex gap-2">
             <input
               type="text"
-              placeholder="Nueva placa…"
+              placeholder={tr("Nueva placa…", "New plate…")}
               value={plateInput}
               onChange={(e) => setPlateInput(e.target.value.toUpperCase())}
               onKeyDown={(e) => e.key === "Enter" && onAddPlate()}
@@ -644,7 +649,7 @@ function UserListCard({
             />
             <PrimaryBtn onClick={onAddPlate}>
               <PlusCircle className="w-4 h-4" />
-              <span className="hidden sm:inline">Agregar</span>
+              <span className="hidden sm:inline">{tr("Agregar", "Add")}</span>
             </PrimaryBtn>
           </div>
 
@@ -658,7 +663,7 @@ function UserListCard({
                 style={{ color: "#DC2626" }}
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Eliminar usuario
+                {tr("Eliminar usuario", "Delete user")}
               </button>
             </div>
           )}
@@ -690,6 +695,7 @@ function DistributorProfileEditor({ companyId, toast }: {
   companyId: string;
   toast: (msg: string, type: "success" | "error") => void;
 }) {
+  const tr = useTireProCopy();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
@@ -772,7 +778,7 @@ function DistributorProfileEditor({ companyId, toast }: {
       });
       if (!res.ok) throw new Error();
       toast("Perfil del marketplace actualizado", "success");
-    } catch { toast("Error al guardar", "error"); }
+    } catch { toast(tr("Error al guardar", "Couldn’t save changes."), "error"); }
     setSaving(false);
   }
 
@@ -964,6 +970,7 @@ function EmailAtencionCard({ companyId, initialEmail, onSaved, toast }: {
   onSaved: (email: string) => void;
   toast: (msg: string, type: "success" | "error") => void;
 }) {
+  const tr = useTireProCopy();
   const [email, setEmail] = useState(initialEmail);
   const [saving, setSaving] = useState(false);
 
@@ -1011,7 +1018,7 @@ function EmailAtencionCard({ companyId, initialEmail, onSaved, toast }: {
             style={{ background: "linear-gradient(135deg, #1E76B6, #0A183A)" }}
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-            Guardar
+            {tr("Guardar", "Save")}
           </button>
         </div>
         {initialEmail && (
@@ -1035,6 +1042,7 @@ type TabId = "profile" | "orders" | "planes" | "company" | "users" | "addUser" |
 // =============================================================================
 
 const AjustesPage: React.FC = () => {
+  const tr = useTireProCopy();
   const router = useRouter();
 
   const [user,    setUser]    = useState<UserData | null>(null);
@@ -1173,7 +1181,7 @@ const AjustesPage: React.FC = () => {
       setReturnModal(null);
       setReturnReason("");
     } catch (e) {
-      setReturnError(e instanceof Error ? e.message : "Error inesperado");
+      setReturnError(e instanceof Error ? e.message : tr("Error inesperado", "Something went wrong. Try again."));
     } finally {
       setReturnSubmitting(false);
     }
@@ -1215,7 +1223,7 @@ const AjustesPage: React.FC = () => {
   const fetchCompany = useCallback(async (companyId: string) => {
     try {
       const res = await authFetch(`${API_BASE}/companies/${companyId}`);
-      if (!res.ok) throw new Error("Error al cargar empresa");
+      if (!res.ok) throw new Error(tr("Error al cargar empresa", "Couldn’t load company."));
       setCompany(await res.json());
     } catch (e) { setError(e instanceof Error ? e.message : "Error"); }
   }, []);
@@ -1223,7 +1231,7 @@ const AjustesPage: React.FC = () => {
   const fetchUsers = useCallback(async (companyId: string) => {
     try {
       const res = await authFetch(`${API_BASE}/users?companyId=${companyId}`);
-      if (!res.ok) throw new Error("Error al cargar usuarios");
+      if (!res.ok) throw new Error(tr("Error al cargar usuarios", "Couldn’t load users."));
       setUsers(await res.json());
     } catch (e) { setError(e instanceof Error ? e.message : "Error"); }
   }, []);
@@ -1308,11 +1316,11 @@ const AjustesPage: React.FC = () => {
 
     // Validate file size & type up front
     if (file.size > 5 * 1024 * 1024) {
-      toast("La imagen no debe superar 5MB", "error");
+      toast(tr("La imagen no debe superar 5MB", "Use an image no larger than 5 MB."), "error");
       return;
     }
     if (!/^image\/(jpeg|png|webp|jpg)$/.test(file.type)) {
-      toast("Formato no válido. Usa JPG, PNG o WebP.", "error");
+      toast(tr("Formato no válido. Usa JPG, PNG o WebP.", "Use JPG, PNG, or WebP."), "error");
       return;
     }
 
@@ -1325,7 +1333,7 @@ const AjustesPage: React.FC = () => {
           method: "PATCH", body: JSON.stringify({ imageBase64: base64 }),
         });
         if (!res.ok) {
-          toast("Error al actualizar el logo", "error");
+          toast(tr("Error al actualizar el logo", "Couldn’t update the logo."), "error");
           return;
         }
         const data = await res.json();
@@ -1333,9 +1341,9 @@ const AjustesPage: React.FC = () => {
         // so we don't lose company.id, name, plan, etc.
         setCompany((prev) => prev ? { ...prev, profileImage: data.profileImage ?? prev.profileImage } : prev);
         setLogoPreview(null); // clear local preview now that the server URL is set
-        toast("Logo actualizado exitosamente", "success");
+        toast(tr("Logo actualizado exitosamente", "Logo updated."), "success");
       } catch (err) {
-        toast("Error al actualizar el logo", "error");
+        toast(tr("Error al actualizar el logo", "Couldn’t update the logo."), "error");
       }
     };
     reader.readAsDataURL(file);
@@ -1344,13 +1352,13 @@ const AjustesPage: React.FC = () => {
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newUserData.name || !newUserData.email || !newUserData.password) {
-      toast("Complete todos los campos", "error"); return;
+      toast(tr("Complete todos los campos", "Complete all fields."), "error"); return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newUserData.email)) {
-      toast("Correo electrónico inválido", "error"); return;
+      toast(tr("Correo electrónico inválido", "Enter a valid email address."), "error"); return;
     }
     if (newUserData.password.length < 6) {
-      toast("La contraseña debe tener al menos 6 caracteres", "error"); return;
+      toast(tr("La contraseña debe tener al menos 6 caracteres", "Use at least 6 characters."), "error"); return;
     }
     if (!user) return;
     setSavingUser(true);
@@ -1379,10 +1387,10 @@ const AjustesPage: React.FC = () => {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.message || "Error al crear usuario");
+        throw new Error(data.message || tr("Error al crear usuario", "Couldn’t create the user."));
       }
       const result = await res.json();
-      toast(result.message || "Usuario creado exitosamente", "success");
+      toast(result.message || tr("Usuario creado exitosamente", "User created."), "success");
       fetchUsers(user.companyId);
       setNewUserData({ name: "", email: "", password: "", role: "regular" });
       setNewUserVehicleIds([]);
@@ -1391,18 +1399,18 @@ const AjustesPage: React.FC = () => {
       setClientSearch("");
       setActiveTab("users");
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Error inesperado", "error");
+      toast(e instanceof Error ? e.message : tr("Error inesperado", "Something went wrong. Try again."), "error");
     } finally {
       setSavingUser(false);
     }
   };
 
   const handleDeleteUser = async (userId: string) => {
-    if (!window.confirm("¿Eliminar este usuario?")) return;
+    if (!window.confirm(tr("¿Eliminar este usuario?", "Delete this user?"))) return;
     try {
       const res = await authFetch(`${API_BASE}/users/${userId}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Error al eliminar usuario");
-      toast("Usuario eliminado", "success");
+      if (!res.ok) throw new Error(tr("Error al eliminar usuario", "Couldn’t delete this user."));
+      toast(tr("Usuario eliminado", "User deleted."), "success");
       if (user) fetchUsers(user.companyId);
     } catch (e) { toast(e instanceof Error ? e.message : "Error", "error"); }
   };
@@ -1426,11 +1434,11 @@ const AjustesPage: React.FC = () => {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({} as any));
-        throw new Error(body?.message ?? "No se pudo actualizar el rol");
+        throw new Error(body?.message ?? tr("No se pudo actualizar el rol", "Couldn’t update the role."));
       }
       // Optimistic update for immediate feedback; fetchUsers reconciles.
       setUsers((prev) => prev.map((u) => u.id === userId ? { ...u, role: nextRole } : u));
-      toast("Rol actualizado", "success");
+      toast(tr("Rol actualizado", "Role updated."), "success");
       if (user) fetchUsers(user.companyId);
     } catch (e) {
       toast(e instanceof Error ? e.message : "Error", "error");
@@ -1439,17 +1447,17 @@ const AjustesPage: React.FC = () => {
 
   const handleAddPlate = async (userId: string) => {
     const plate = plateInputs[userId]?.trim();
-    if (!plate) { toast("Ingrese una placa válida", "error"); return; }
+    if (!plate) { toast(tr("Ingrese una placa válida", "Enter a valid plate."), "error"); return; }
     try {
       // Backend: PATCH /users/add-plate/:id  with body { plate }
       const res = await authFetch(`${API_BASE}/users/add-plate/${userId}`, {
         method: "PATCH", body: JSON.stringify({ plate }),
       });
-      if (!res.ok) throw new Error("Error al agregar placa");
+      if (!res.ok) throw new Error(tr("Error al agregar placa", "Couldn’t add the plate."));
       const updated: UserData = await res.json();
       setUsers((prev) => prev.map((u) => u.id === userId ? { ...u, plates: updated.plates } : u));
       setPlateInputs((prev) => ({ ...prev, [userId]: "" }));
-      toast("Placa agregada", "success");
+      toast(tr("Placa agregada", "Plate added."), "success");
     } catch (e) { toast(e instanceof Error ? e.message : "Error", "error"); }
   };
 
@@ -1459,10 +1467,10 @@ const AjustesPage: React.FC = () => {
       const res = await authFetch(`${API_BASE}/users/remove-plate/${userId}`, {
         method: "PATCH", body: JSON.stringify({ plate }),
       });
-      if (!res.ok) throw new Error("Error al remover placa");
+      if (!res.ok) throw new Error(tr("Error al remover placa", "Couldn’t remove the plate."));
       const updated: UserData = await res.json();
       setUsers((prev) => prev.map((u) => u.id === userId ? { ...u, plates: updated.plates } : u));
-      toast("Placa removida", "success");
+      toast(tr("Placa removida", "Plate removed."), "success");
     } catch (e) { toast(e instanceof Error ? e.message : "Error", "error"); }
   };
 
@@ -1474,28 +1482,28 @@ const AjustesPage: React.FC = () => {
     setSelectedDistributors((prev) => prev.filter((d) => d.id !== id));
 
   const handleGrantAccess = async () => {
-    if (!selectedDistributors.length) { toast("Selecciona al menos un distribuidor", "error"); return; }
+    if (!selectedDistributors.length) { toast(tr("Selecciona al menos un distribuidor", "Select at least one dealer."), "error"); return; }
     setGrantingAccess(true);
     try {
       await Promise.all(selectedDistributors.map((d) =>
         authFetch(`${API_BASE}/companies/${user!.companyId}/distributors/${d.id}`, { method: "POST" })
       ));
-      toast("Acceso otorgado exitosamente", "success");
+      toast(tr("Acceso otorgado exitosamente", "Access granted."), "success");
       setSelectedDistributors([]); setSearchQuery(""); setSearchResults([]);
       fetchConnectedDistributors(user!.companyId);
-    } catch { toast("Error al otorgar acceso", "error"); }
+    } catch { toast(tr("Error al otorgar acceso", "Couldn’t grant access."), "error"); }
     finally { setGrantingAccess(false); }
   };
 
   const handleRevokeAccess = async (distributorId: string) => {
-    if (!window.confirm("¿Revocar acceso a este distribuidor?")) return;
+    if (!window.confirm(tr("¿Revocar acceso a este distribuidor?", "Revoke this dealer’s access?"))) return;
     try {
       const res = await authFetch(
         `${API_BASE}/companies/${user!.companyId}/distributors/${distributorId}`,
         { method: "DELETE" }
       );
-      if (!res.ok) throw new Error("Error al revocar acceso");
-      toast("Acceso revocado exitosamente", "success");
+      if (!res.ok) throw new Error(tr("Error al revocar acceso", "Couldn’t revoke access."));
+      toast(tr("Acceso revocado exitosamente", "Access revoked."), "success");
       fetchConnectedDistributors(user!.companyId);
     } catch (e) { toast(e instanceof Error ? e.message : "Error", "error"); }
   };
@@ -1512,17 +1520,17 @@ const AjustesPage: React.FC = () => {
     user?.role === "catalogo_admin" ||
     user?.role === "marketplace_tracker";
   const tabs: { id: TabId; label: string; icon: React.ElementType; adminOnly?: boolean; hideForDistributor?: boolean; requiresCompany?: boolean; hideForCatalogo?: boolean }[] = [
-    { id: "profile",      label: "Perfil",          icon: User                             },
+    { id: "profile",      label: tr("Perfil", "Profile"),          icon: User                             },
     // Mis Pedidos is universal — every authenticated user can have placed
     // a marketplace order, regardless of role/plan/company. Used to be
     // gated behind hideForCatalogo, which excluded catalogo /
     // catalogo_admin / marketplace_tracker for no good reason.
-    { id: "orders",       label: "Mis Pedidos",     icon: ShoppingCart },
-    { id: "planes",       label: "Planes",          icon: Tag,         hideForCatalogo: true },
-    { id: "company",      label: "Empresa",         icon: Building,    requiresCompany: true, hideForCatalogo: true },
-    { id: "users",        label: "Usuarios",        icon: Users,    adminOnly: true, requiresCompany: true },
-    { id: "addUser",      label: "Nuevo Usuario",   icon: UserPlus, adminOnly: true, requiresCompany: true },
-    { id: "distributors", label: "Distribuidores",  icon: Link2,    adminOnly: true, hideForDistributor: true, requiresCompany: true },
+    { id: "orders",       label: tr("Mis Pedidos", "My orders"),     icon: ShoppingCart },
+    { id: "planes",       label: tr("Planes", "Plans"),          icon: Tag,         hideForCatalogo: true },
+    { id: "company",      label: tr("Empresa", "Company"),         icon: Building,    requiresCompany: true, hideForCatalogo: true },
+    { id: "users",        label: tr("Usuarios", "Users"),        icon: Users,    adminOnly: true, requiresCompany: true },
+    { id: "addUser",      label: tr("Nuevo Usuario", "New user"),   icon: UserPlus, adminOnly: true, requiresCompany: true },
+    { id: "distributors", label: tr("Distribuidores", "Dealers"),  icon: Link2,    adminOnly: true, hideForDistributor: true, requiresCompany: true },
   ];
 
   // ==========================================================================
@@ -1533,7 +1541,7 @@ const AjustesPage: React.FC = () => {
       <div className="min-h-screen flex items-center justify-center" style={{ background: "#ffffff" }}>
         <div className="flex items-center gap-3 text-[#1E76B6]">
           <Loader2 className="w-6 h-6 animate-spin" />
-          <span className="font-medium">Cargando ajustes…</span>
+          <span className="font-medium">{tr("Cargando ajustes…", "Loading settings…")}</span>
         </div>
       </div>
     );
@@ -1553,7 +1561,7 @@ const AjustesPage: React.FC = () => {
             <Settings className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </div>
           <div className="min-w-0">
-            <h1 className="font-black text-[#0A183A] text-base sm:text-lg leading-none tracking-tight">Ajustes</h1>
+            <h1 className="font-black text-[#0A183A] text-base sm:text-lg leading-none tracking-tight">{tr("Ajustes", "Settings")}</h1>
             <p className="text-xs text-[#348CCB] mt-0.5">
               {user?.name ?? ""} · {company?.name ?? ""}
             </p>
@@ -1565,7 +1573,7 @@ const AjustesPage: React.FC = () => {
           style={{ border: "1px solid rgba(220,38,38,0.2)", color: "#DC2626" }}
         >
           <LogOut className="w-4 h-4" />
-          <span className="hidden sm:inline">Cerrar Sesión</span>
+          <span className="hidden sm:inline">{tr("Cerrar Sesión", "Sign out")}</span>
         </button>
       </div>
 
@@ -1624,17 +1632,17 @@ const AjustesPage: React.FC = () => {
                       return (
                         <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style={{ background: "#6b7280" }}>
                           <Shield className="w-2.5 h-2.5" />
-                          Solo Marketplace
+                          {tr("Solo Marketplace", "Marketplace only")}
                         </span>
                       );
                     }
                     const meta: Record<string, { label: string; bg: string }> = {
-                      admin:               { label: "Administrador",       bg: "#0A183A" },
+                      admin:               { label: tr("Administrador", "Administrator"),       bg: "#0A183A" },
                       catalogo_admin:      { label: "Catálogo Admin",      bg: "#7c3aed" },
                       catalogo:            { label: "Catálogo",            bg: "#a855f7" },
                       marketplace_tracker: { label: "Marketplace Tracker", bg: "#f97316" },
-                      viewer:              { label: "Usuario Regular",     bg: "#1E76B6" },
-                      regular:             { label: "Usuario Regular",     bg: "#1E76B6" },
+                      viewer:              { label: tr("Usuario Regular", "Standard user"),     bg: "#1E76B6" },
+                      regular:             { label: tr("Usuario Regular", "Standard user"),     bg: "#1E76B6" },
                     };
                     const m = meta[user.role] ?? meta.regular;
                     return (
@@ -1649,8 +1657,8 @@ const AjustesPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  { label: "Nombre", value: user.name },
-                  { label: "Correo", value: user.email },
+                  { label: tr("Nombre", "Name"), value: user.name },
+                  { label: tr("Correo", "Email"), value: user.email },
                 ].map(({ label, value }) => (
                   <div key={label}>
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">{label}</p>
@@ -1662,7 +1670,7 @@ const AjustesPage: React.FC = () => {
 
                 {user.plates && user.plates.length > 0 && (
                   <div className="sm:col-span-2">
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Placas asignadas</p>
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">{tr("Placas asignadas", "Assigned plates")}</p>
                     <div className="flex flex-wrap gap-2 px-3 py-2.5 rounded-xl" style={{ background: "rgba(10,24,58,0.03)", border: "1px solid rgba(52,140,203,0.12)" }}>
                       {user.plates.map((plate) => (
                         <span key={plate} className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "rgba(30,118,182,0.1)", color: "#1E76B6" }}>
@@ -1678,10 +1686,10 @@ const AjustesPage: React.FC = () => {
             {/* Spending summary for marketplace-only users */}
             {!hasCompanyId && marketplaceOrders.length > 0 && (
               <Card className="p-5 sm:p-6">
-                <SectionTitle icon={ShoppingCart} title="Tu actividad en TirePro" />
+                <SectionTitle icon={ShoppingCart} title={tr("Tu actividad en TirePro", "Your TirePro activity")} />
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-4 rounded-xl" style={{ background: "rgba(30,118,182,0.04)", border: "1px solid rgba(30,118,182,0.1)" }}>
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Total gastado</p>
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">{tr("Total gastado", "Total spent")}</p>
                     <p className="text-2xl font-black text-[#0A183A]">
                       {new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(
                         marketplaceOrders.filter((o: any) => o.status !== "cancelado").reduce((sum: number, o: any) => sum + (o.totalCop ?? 0), 0)
@@ -1689,7 +1697,7 @@ const AjustesPage: React.FC = () => {
                     </p>
                   </div>
                   <div className="p-4 rounded-xl" style={{ background: "rgba(30,118,182,0.04)", border: "1px solid rgba(30,118,182,0.1)" }}>
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Pedidos realizados</p>
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">{tr("Pedidos realizados", "Orders placed")}</p>
                     <p className="text-2xl font-black text-[#0A183A]">{marketplaceOrders.filter((o: any) => o.status !== "cancelado").length}</p>
                   </div>
                 </div>
@@ -1698,7 +1706,7 @@ const AjustesPage: React.FC = () => {
 
             {/* Security card */}
             <Card className="p-5 sm:p-6">
-              <SectionTitle icon={Shield} title="Seguridad" />
+              <SectionTitle icon={Shield} title={tr("Seguridad", "Security")} />
               <button
                 onClick={() => setShowChange(!showChange)}
                 className="w-full flex items-center justify-between p-4 rounded-xl transition-all hover:bg-gray-50"
@@ -1709,8 +1717,8 @@ const AjustesPage: React.FC = () => {
                     <Shield className="w-4 h-4 text-white" />
                   </div>
                   <div className="text-left">
-                    <p className="text-sm font-bold text-[#0A183A]">Cambiar Contraseña</p>
-                    <p className="text-xs text-gray-500">Actualiza tu contraseña de acceso</p>
+                    <p className="text-sm font-bold text-[#0A183A]">{tr("Cambiar Contraseña", "Change password")}</p>
+                    <p className="text-xs text-gray-500">{tr("Actualiza tu contraseña de acceso", "Update your sign-in password")}</p>
                   </div>
                 </div>
                 <ChevronRight className={`w-4 h-4 text-[#1E76B6] transition-transform ${showChange ? "rotate-90" : ""}`} />
@@ -1724,16 +1732,16 @@ const AjustesPage: React.FC = () => {
 
             {/* Notification preferences card — hide for marketplace-only users */}
             {hasCompanyId && <Card className="p-5 sm:p-6">
-              <SectionTitle icon={Mail} title="Mis Notificaciones" />
+              <SectionTitle icon={Mail} title={tr("Mis Notificaciones", "My notifications")} />
               <p className="text-xs text-gray-400 mb-4">
-                Elige como quieres recibir alertas cuando el agente detecte problemas en tus llantas.
+                {tr("Elige como quieres recibir alertas cuando el agente detecte problemas en tus llantas.", "Choose how to receive tire alerts.")}
               </p>
 
               <div className="space-y-2.5 mb-4">
                 {[
-                  { key: "email", label: "Correo electronico", desc: "Recibe alertas por email", placeholder: "tu@email.com" },
-                  { key: "whatsapp", label: "WhatsApp", desc: "Recibe alertas por mensaje de WhatsApp", placeholder: "+57 300 123 4567" },
-                  { key: "none", label: "Solo en plataforma", desc: "Las alertas solo aparecen dentro de TirePro", placeholder: "" },
+                  { key: "email", label: tr("Correo electronico", "Email address"), desc: tr("Recibe alertas por email", "Receive email alerts"), placeholder: "tu@email.com" },
+                  { key: "whatsapp", label: "WhatsApp", desc: tr("Recibe alertas por mensaje de WhatsApp", "Receive alerts in WhatsApp"), placeholder: "+57 300 123 4567" },
+                  { key: "none", label: tr("Solo en plataforma", "In-app only"), desc: tr("Las alertas solo aparecen dentro de TirePro", "Alerts appear only in TirePro"), placeholder: "" },
                 ].map((opt) => {
                   const active = notifChannel === opt.key;
                   return (
@@ -1789,15 +1797,15 @@ const AjustesPage: React.FC = () => {
                       }),
                     });
                     if (!res.ok) throw new Error();
-                    toast("Preferencias de notificacion guardadas", "success");
+                    toast(tr("Preferencias de notificacion guardadas", "Notification preferences saved."), "success");
                   } catch {
-                    toast("Error al guardar preferencias", "error");
+                    toast(tr("Error al guardar preferencias", "Couldn’t save preferences."), "error");
                   }
                   setSavingNotif(false);
                 }}
               >
                 {savingNotif ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-                Guardar preferencias
+                {tr("Guardar preferencias", "Save preferences")}
               </PrimaryBtn>
             </Card>}
 
@@ -2107,7 +2115,7 @@ const AjustesPage: React.FC = () => {
                     const cover = imgs.length > 0 ? imgs[o.listing?.coverIndex ?? 0] ?? imgs[0] : null;
                     const fmtCOP = (n: number) => new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
                     const statusMeta: Record<string, { label: string; color: string; bg: string }> = {
-                      pendiente:  { label: "Pendiente",  color: "#f97316", bg: "rgba(249,115,22,0.1)" },
+                      pendiente:  { label: tr("Pendiente", "Pending"),  color: "#f97316", bg: "rgba(249,115,22,0.1)" },
                       confirmado: { label: "Confirmado", color: "#1E76B6", bg: "rgba(30,118,182,0.1)" },
                       enviado:    { label: "Enviado",    color: "#8b5cf6", bg: "rgba(139,92,246,0.1)" },
                       entregado:  { label: "Entregado",  color: "#22c55e", bg: "rgba(34,197,94,0.1)" },
@@ -2254,7 +2262,7 @@ const AjustesPage: React.FC = () => {
                 <div className="flex gap-2 pt-1">
                   <button onClick={() => setReturnModal(null)}
                     className="flex-1 py-2.5 rounded-xl text-sm font-bold text-gray-500 border border-gray-200 hover:bg-gray-50">
-                    Cancelar
+                    {tr("Cancelar", "Cancel")}
                   </button>
                   <button
                     disabled={returnSubmitting || !returnReason.trim() || returnReason === "Otro" || returnReason === "Otro: "}
@@ -2326,7 +2334,7 @@ const AjustesPage: React.FC = () => {
                 <div className="flex items-center gap-3 mb-6">
                   <span className="px-3 py-1.5 rounded-full text-sm font-black text-white"
                     style={{ background: isDistributor ? "#7c3aed" : isMarketplaceOnly ? "#6b7280" : "linear-gradient(135deg, #1E76B6, #0A183A)" }}>
-                    {isMarketplaceOnly ? "Solo Marketplace" : currentPlan.charAt(0).toUpperCase() + currentPlan.slice(1)}
+                    {isMarketplaceOnly ? tr("Solo Marketplace", "Marketplace only") : currentPlan.charAt(0).toUpperCase() + currentPlan.slice(1)}
                   </span>
                   {isDistributor && <p className="text-xs text-gray-400">Los distribuidores no pueden cambiar de plan.</p>}
                 </div>
@@ -2402,7 +2410,7 @@ const AjustesPage: React.FC = () => {
                       </Field>
                     </div>
                     <div className="flex gap-2 mt-5">
-                      <GhostBtn onClick={() => { setPlanShowForm(false); setPlanSwitchingTo(null); }} className="flex-1">Cancelar</GhostBtn>
+                      <GhostBtn onClick={() => { setPlanShowForm(false); setPlanSwitchingTo(null); }} className="flex-1">{tr("Cancelar", "Cancel")}</GhostBtn>
                       <PrimaryBtn onClick={doCreateCompany} disabled={planCreating || !planCompanyForm.name.trim()} className="flex-1">
                         {planCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : "Crear y activar"}
                       </PrimaryBtn>
@@ -2455,9 +2463,9 @@ const AjustesPage: React.FC = () => {
             {/* Stats */}
             <div className="grid grid-cols-3 gap-3">
               {[
-                { label: "Usuarios",  value: company._count.users,    icon: Users,     grad: "linear-gradient(135deg, #0A183A, #173D68)" },
-                { label: "Vehículos", value: company._count.vehicles,  icon: Car,       grad: "linear-gradient(135deg, #173D68, #1E76B6)" },
-                { label: "Llantas",   value: company._count.tires,     icon: Building2, grad: "linear-gradient(135deg, #1E76B6, #348CCB)" },
+                { label: tr("Usuarios", "Users"),  value: company._count.users,    icon: Users,     grad: "linear-gradient(135deg, #0A183A, #173D68)" },
+                { label: tr("Vehículos", "Vehicles"), value: company._count.vehicles,  icon: Car,       grad: "linear-gradient(135deg, #173D68, #1E76B6)" },
+                { label: tr("Llantas", "Tires"),   value: company._count.tires,     icon: Building2, grad: "linear-gradient(135deg, #1E76B6, #348CCB)" },
               ].map(({ label, value, icon: Icon, grad }) => (
                 <Card key={label} className="p-4 sm:p-5 flex flex-col gap-2">
                   <div className="p-2 rounded-xl self-start" style={{ background: grad }}>
@@ -2483,14 +2491,14 @@ const AjustesPage: React.FC = () => {
                 <div className="flex items-center gap-3 mb-5">
                   <Settings className="w-5 h-5 text-white/70" />
                   <div>
-                    <p className="font-black text-white text-sm">Configuración adicional</p>
-                    <p className="text-xs text-white/60 mt-0.5">Contacta a soporte para cambios en la empresa</p>
+                    <p className="font-black text-white text-sm">{tr("Configuración adicional", "Additional settings")}</p>
+                    <p className="text-xs text-white/60 mt-0.5">{tr("Contacta a soporte para cambios en la empresa", "Contact support to change company settings.")}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
-                    { icon: Shield, label: "Configuración de Seguridad", sub: "Permisos y acceso" },
-                    { icon: Mail,   label: "Contactar Soporte",           sub: "Ayuda técnica" },
+                    { icon: Shield, label: tr("Configuración de Seguridad", "Security settings"), sub: tr("Permisos y acceso", "Permissions and access") },
+                    { icon: Mail,   label: tr("Contactar Soporte", "Contact support"),           sub: tr("Ayuda técnica", "Technical support") },
                   ].map(({ icon: Icon, label, sub }) => (
                     <div key={label} className="flex items-center gap-3 p-3 rounded-xl" style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}>
                       <Icon className="w-4 h-4 text-[#348CCB] flex-shrink-0" />
@@ -2529,37 +2537,37 @@ const AjustesPage: React.FC = () => {
         {/* ================================================================ */}
         {activeTab === "addUser" && user?.role === "admin" && (
           <Card className="p-5 sm:p-6 max-w-xl mx-auto">
-            <SectionTitle icon={UserPlus} title="Nuevo Usuario" />
+            <SectionTitle icon={UserPlus} title={tr("Nuevo Usuario", "New user")} />
             <form onSubmit={handleAddUser} className="space-y-4">
-              <Field label="Nombre" required>
+              <Field label={tr("Nombre", "Name")} required>
                 <input
-                  type="text" value={newUserData.name} placeholder="Nombre completo"
+                  type="text" value={newUserData.name} placeholder={tr("Nombre completo", "Full name")}
                   onChange={(e) => setNewUserData({ ...newUserData, name: e.target.value })}
                   className={inputCls} style={inputStyle}
                 />
               </Field>
-              <Field label="Correo Electrónico" required>
+              <Field label={tr("Correo Electrónico", "Email address")} required>
                 <input
                   type="email" value={newUserData.email} placeholder="usuario@ejemplo.com"
                   onChange={(e) => setNewUserData({ ...newUserData, email: e.target.value })}
                   className={inputCls} style={inputStyle}
                 />
               </Field>
-              <Field label="Contraseña" required>
+              <Field label={tr("Contraseña", "Password")} required>
                 <input
-                  type="password" value={newUserData.password} placeholder="Mínimo 6 caracteres"
+                  type="password" value={newUserData.password} placeholder={tr("Mínimo 6 caracteres", "At least 6 characters")}
                   onChange={(e) => setNewUserData({ ...newUserData, password: e.target.value })}
                   className={inputCls} style={inputStyle}
                 />
               </Field>
-              <Field label="Rol">
+              <Field label={tr("Rol", "Role")}>
                 <select
                   value={newUserData.role}
                   onChange={(e) => setNewUserData({ ...newUserData, role: e.target.value })}
                   className={inputCls} style={inputStyle}
                 >
-                  <option value="viewer">Usuario Regular</option>
-                  <option value="admin">Administrador</option>
+                  <option value="viewer">{tr("Usuario Regular", "Standard user")}</option>
+                  <option value="admin">{tr("Administrador", "Administrator")}</option>
                   {/* Catalog roles are distribuidor-only — the backend
                       rejects them for other plans and showing them to a
                       fleet admin would just confuse. */}
@@ -2582,7 +2590,7 @@ const AjustesPage: React.FC = () => {
                   their inspection surface fans out across other companies'
                   vehicles. */}
               {(newUserData.role === "viewer" || newUserData.role === "technician") && company?.plan !== "distribuidor" && (
-                <Field label="Vehículos asignados (opcional)">
+                <Field label={tr("Vehículos asignados (opcional)", "Assigned vehicles (optional)")}>
                   <p className="text-[11px] text-gray-500 mb-2">
                     Si seleccionas vehículos, el usuario sólo podrá inspeccionar esos. Déjalo vacío para darle acceso a todos los vehículos de la empresa.
                   </p>
@@ -2590,7 +2598,7 @@ const AjustesPage: React.FC = () => {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                     <input
                       type="text"
-                      placeholder={loadingVehicles ? "Cargando vehículos…" : "Buscar por placa…"}
+                      placeholder={loadingVehicles ? tr("Cargando vehículos…", "Loading vehicles…") : tr("Buscar por placa…", "Search by plate…")}
                       value={vehicleSearch}
                       onChange={(e) => setVehicleSearch(e.target.value)}
                       disabled={loadingVehicles}
@@ -2610,7 +2618,7 @@ const AjustesPage: React.FC = () => {
                     if (matches.length === 0) {
                       return (
                         <p className="text-xs text-gray-400 py-2">
-                          {loadingVehicles ? "Cargando…" : "Sin resultados"}
+                          {loadingVehicles ? tr("Cargando…", "Loading…") : tr("Sin resultados", "No results")}
                         </p>
                       );
                     }
@@ -2659,7 +2667,7 @@ const AjustesPage: React.FC = () => {
                               type="button"
                               onClick={() => setNewUserVehicleIds((prev) => prev.filter((x) => x !== id))}
                               className="hover:opacity-70"
-                              aria-label={`Quitar ${label}`}
+                              aria-label={tr(`Quitar ${label}`, `Remove ${label}`)}
                             >
                               <XCircle className="w-3.5 h-3.5" />
                             </button>
@@ -2676,7 +2684,7 @@ const AjustesPage: React.FC = () => {
                   client, resolved dynamically at read time (vehicles added
                   to that client later become inspectable automatically). */}
               {(newUserData.role === "viewer" || newUserData.role === "technician") && company?.plan === "distribuidor" && (
-                <Field label="Clientes asignados (opcional)">
+                <Field label={tr("Clientes asignados (opcional)", "Assigned customers (optional)")}>
                   <p className="text-[11px] text-gray-500 mb-2">
                     Si seleccionas clientes, el usuario sólo podrá inspeccionar vehículos de esos clientes. Déjalo vacío para no aplicar restricción.
                   </p>
@@ -2684,7 +2692,7 @@ const AjustesPage: React.FC = () => {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                     <input
                       type="text"
-                      placeholder={loadingClients ? "Cargando clientes…" : "Buscar por nombre…"}
+                      placeholder={loadingClients ? tr("Cargando clientes…", "Loading customers…") : tr("Buscar por nombre…", "Search by name…")}
                       value={clientSearch}
                       onChange={(e) => setClientSearch(e.target.value)}
                       disabled={loadingClients}
@@ -2702,7 +2710,7 @@ const AjustesPage: React.FC = () => {
                     if (matches.length === 0) {
                       return (
                         <p className="text-xs text-gray-400 py-2">
-                          {loadingClients ? "Cargando…" : "Sin resultados"}
+                          {loadingClients ? tr("Cargando…", "Loading…") : tr("Sin resultados", "No results")}
                         </p>
                       );
                     }
@@ -2747,7 +2755,7 @@ const AjustesPage: React.FC = () => {
                               type="button"
                               onClick={() => setNewUserClientIds((prev) => prev.filter((x) => x !== id))}
                               className="hover:opacity-70"
-                              aria-label={`Quitar ${label}`}
+                              aria-label={tr(`Quitar ${label}`, `Remove ${label}`)}
                             >
                               <XCircle className="w-3.5 h-3.5" />
                             </button>
@@ -2760,9 +2768,9 @@ const AjustesPage: React.FC = () => {
               )}
 
               <div className="pt-2 flex gap-2">
-                <GhostBtn onClick={() => setActiveTab("users")} className="flex-1">Cancelar</GhostBtn>
+                <GhostBtn onClick={() => setActiveTab("users")} className="flex-1">{tr("Cancelar", "Cancel")}</GhostBtn>
                 <PrimaryBtn type="submit" disabled={savingUser} className="flex-1">
-                  {savingUser ? <><Loader2 className="w-4 h-4 animate-spin" /> Creando…</> : <><UserPlus className="w-4 h-4" /> Crear Usuario</>}
+                  {savingUser ? <><Loader2 className="w-4 h-4 animate-spin" /> {tr("Creando…", "Creating…")}</> : <><UserPlus className="w-4 h-4" /> {tr("Crear Usuario", "Create user")}</>}
                 </PrimaryBtn>
               </div>
             </form>
@@ -2777,12 +2785,12 @@ const AjustesPage: React.FC = () => {
 
             {/* Search */}
             <Card className="p-5 sm:p-6">
-              <SectionTitle icon={Search} title="Buscar Distribuidor" />
+              <SectionTitle icon={Search} title={tr("Buscar Distribuidor", "Find a dealer")} />
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Buscar por nombre…"
+                  placeholder={tr("Buscar por nombre…", "Search by name…")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className={`${inputCls} pl-9`}
@@ -2795,7 +2803,7 @@ const AjustesPage: React.FC = () => {
 
               {/* Search results */}
               {searchQuery.length >= 2 && searchResults.length === 0 && !searchLoading && (
-                <p className="text-center text-sm text-gray-400 py-6">No se encontraron distribuidores</p>
+                <p className="text-center text-sm text-gray-400 py-6">{tr("No se encontraron distribuidores", "No dealers found")}</p>
               )}
               {searchResults.length > 0 && (
                 <div className="mt-3 space-y-2">
@@ -2825,7 +2833,7 @@ const AjustesPage: React.FC = () => {
             {/* Selected for granting */}
             {selectedDistributors.length > 0 && (
               <Card className="p-5 sm:p-6" style={{ background: "rgba(30,118,182,0.04)" } as React.CSSProperties}>
-                <SectionTitle icon={Link2} title="Distribuidores Seleccionados" />
+                <SectionTitle icon={Link2} title={tr("Distribuidores Seleccionados", "Selected dealers")} />
                 <div className="space-y-2 mb-4">
                   {selectedDistributors.map((d) => (
                     <div key={d.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white" style={{ border: "1px solid rgba(52,140,203,0.15)" }}>
@@ -2843,19 +2851,19 @@ const AjustesPage: React.FC = () => {
                 </div>
                 <PrimaryBtn onClick={handleGrantAccess} disabled={grantingAccess} className="w-full">
                   {grantingAccess
-                    ? <><Loader2 className="w-4 h-4 animate-spin" /> Otorgando…</>
-                    : <><CheckCircle className="w-4 h-4" /> Otorgar Acceso ({selectedDistributors.length})</>}
+                    ? <><Loader2 className="w-4 h-4 animate-spin" /> {tr("Otorgando…", "Granting…")}</>
+                    : <><CheckCircle className="w-4 h-4" /> {tr("Otorgar Acceso (", "Grant access (")}{selectedDistributors.length})</>}
                 </PrimaryBtn>
               </Card>
             )}
 
             {/* Connected distributors */}
             <Card className="p-5 sm:p-6">
-              <SectionTitle icon={Link2} title="Distribuidores Conectados" />
+              <SectionTitle icon={Link2} title={tr("Distribuidores Conectados", "Connected dealers")} />
               {connectedDistributors.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-gray-400 gap-2">
                   <Building2 className="w-10 h-10 opacity-30" />
-                  <p className="text-sm">No hay distribuidores conectados</p>
+                  <p className="text-sm">{tr("No hay distribuidores conectados", "No connected dealers")}</p>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -2872,7 +2880,7 @@ const AjustesPage: React.FC = () => {
                           <div className="min-w-0">
                             <p className="text-sm font-bold text-[#0A183A] truncate">{dist.name}</p>
                             <span className="flex items-center gap-1 text-[10px] font-bold text-green-700">
-                              <CheckCircle className="w-2.5 h-2.5" /> Conectado
+                              <CheckCircle className="w-2.5 h-2.5" /> {tr("Conectado", "Connected")}
                             </span>
                           </div>
                         </div>
@@ -2881,7 +2889,7 @@ const AjustesPage: React.FC = () => {
                           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all hover:bg-red-50"
                           style={{ color: "#DC2626", border: "1px solid rgba(220,38,38,0.2)" }}
                         >
-                          <Link2Off className="w-3.5 h-3.5" /> Revocar
+                          <Link2Off className="w-3.5 h-3.5" /> {tr("Revocar", "Revoke")}
                         </button>
                       </div>
                     );

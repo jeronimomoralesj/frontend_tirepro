@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProCopy } from "@/shared/useTireProLocale";
+
 import React, { useEffect, useState } from "react";
 import {
   Users, Tag, Search, Timer, Camera, AlertTriangle, ArrowLeft, Link2,
@@ -99,6 +101,7 @@ function VehicleDiagram({
   tireUpdates: Record<string, TireUpdate>;
   configuracion?: string | null;
 }) {
+  const tr = useTireProCopy();
   const tireMap: Record<number, Tire> = {};
   tires.forEach((t) => { if (t.posicion > 0) tireMap[t.posicion] = t; });
   const maxPos = Math.max(0, ...tires.map((t) => t.posicion));
@@ -139,7 +142,7 @@ function VehicleDiagram({
     <div className="rounded-2xl p-4" style={{ background: "white", border: "1px solid rgba(52,140,203,0.18)" }}>
       <div className="flex items-center gap-2 mb-3">
         <Truck className="w-3.5 h-3.5 text-[#1E76B6]" />
-        <p className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider">Diagrama del vehículo</p>
+        <p className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider">{tr("Diagrama del vehículo", "Vehicle diagram")}</p>
       </div>
       <div className="flex flex-col items-center gap-2">
         {axles.map((axle, axleIdx) => {
@@ -179,9 +182,9 @@ function VehicleDiagram({
         })}
       </div>
       <div className="flex items-center justify-center gap-3 mt-3">
-        <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-green-500" /><span className="text-[9px] text-gray-400">Completa</span></div>
-        <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-orange-400" /><span className="text-[9px] text-gray-400">Parcial</span></div>
-        <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full" style={{ background: "rgba(52,140,203,0.3)" }} /><span className="text-[9px] text-gray-400">Pendiente</span></div>
+        <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-green-500" /><span className="text-[9px] text-gray-400">{tr("Completa", "Complete")}</span></div>
+        <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-orange-400" /><span className="text-[9px] text-gray-400">{tr("Parcial", "Partial")}</span></div>
+        <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full" style={{ background: "rgba(52,140,203,0.3)" }} /><span className="text-[9px] text-gray-400">{tr("Pendiente", "Pending")}</span></div>
       </div>
     </div>
   );
@@ -198,6 +201,7 @@ function TireCard({
   update: TireUpdate;
   onChange: (field: string, value: any) => void;
 }) {
+  const tr = useTireProCopy();
   const [showExtras, setShowExtras] = useState(false);
   const lastInsp = (tire.inspecciones ?? [])[0];
   const prevDepths = lastInsp
@@ -205,9 +209,9 @@ function TireCard({
     : null;
 
   const depthFields = [
-    { key: "profundidadInt", label: "Interior", last: lastInsp?.profundidadInt },
-    { key: "profundidadCen", label: "Central", last: lastInsp?.profundidadCen },
-    { key: "profundidadExt", label: "Exterior", last: lastInsp?.profundidadExt },
+    { key: "profundidadInt", label: tr("Interior", "Inner"), last: lastInsp?.profundidadInt },
+    { key: "profundidadCen", label: tr("Central", "Center"), last: lastInsp?.profundidadCen },
+    { key: "profundidadExt", label: tr("Exterior", "Outer"), last: lastInsp?.profundidadExt },
   ] as const;
 
   return (
@@ -224,7 +228,7 @@ function TireCard({
         {prevDepths && (
           <div className="flex items-center gap-2 px-3 py-2 rounded-xl text-[10px]"
             style={{ background: "rgba(30,118,182,0.06)", border: "1px solid rgba(52,140,203,0.15)" }}>
-            <span className="text-[#348CCB] font-semibold">Última inspección:</span>
+            <span className="text-[#348CCB] font-semibold">{tr("Última inspección:", "Last inspection:")}</span>
             <span className="text-[#0A183A] font-semibold">{prevDepths}</span>
           </div>
         )}
@@ -232,7 +236,7 @@ function TireCard({
         {/* Depth inputs */}
         <div>
           <p className="text-[10px] font-black text-[#173D68] uppercase tracking-wider mb-2">
-            Profundidades (mm)
+            {tr("Profundidades (mm)", "Tread depth (mm)")}
           </p>
           <div className="grid grid-cols-3 gap-2">
             {depthFields.map((f) => (
@@ -264,7 +268,7 @@ function TireCard({
             color: "#1E76B6",
           }}>
           <Camera className="w-4 h-4 flex-shrink-0" />
-          <span className="truncate text-xs">{update.image ? update.image.name : "Foto del neumático (opcional)"}</span>
+          <span className="truncate text-xs">{update.image ? update.image.name : tr("Foto del neumático (opcional)", "Tire photo (optional)")}</span>
           <input type="file" accept="image/*" capture="environment" className="hidden"
             onChange={(e) => onChange("image", e.target.files?.[0] ?? null)} />
         </label>
@@ -275,7 +279,7 @@ function TireCard({
           style={{ background: "rgba(240,247,255,0.6)", border: "1px dashed rgba(52,140,203,0.35)" }}>
           <div className="flex items-center gap-2">
             <Wind className="w-3.5 h-3.5 text-[#1E76B6]" />
-            <span className="text-xs font-bold text-[#1E76B6] uppercase tracking-wider">Presión</span>
+            <span className="text-xs font-bold text-[#1E76B6] uppercase tracking-wider">{tr("Presión", "Pressure")}</span>
             {update.presionPsi !== "" && update.presionPsi !== 0 && (
               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
                 style={{ background: "rgba(30,118,182,0.15)", color: "#1E76B6" }}>
@@ -283,7 +287,7 @@ function TireCard({
               </span>
             )}
           </div>
-          <span className="text-[10px] text-[#348CCB]">{showExtras ? "Ocultar" : "Opcional"}</span>
+          <span className="text-[10px] text-[#348CCB]">{showExtras ? tr("Ocultar", "Hide") : tr("Opcional", "Optional")}</span>
         </button>
         {showExtras && (
           <div className="flex items-center gap-2 px-1">
@@ -299,7 +303,7 @@ function TireCard({
         <textarea
           value={update.observacion}
           onChange={(e) => onChange("observacion", e.target.value)}
-          placeholder="Observación (opcional)"
+          placeholder={tr("Observación (opcional)", "Notes (optional)")}
           rows={2}
           maxLength={500}
           className={inputCls + " resize-none"}
@@ -312,6 +316,7 @@ function TireCard({
 // -- Main component -----------------------------------------------------------
 
 const UserPlateInspection: React.FC = () => {
+  const tr = useTireProCopy();
   const [user, setUser] = useState<UserData | null>(null);
   const [inspectablePlates, setInspectablePlates] = useState<string[]>([]);
   const [userLoading, setUserLoading] = useState(true);
@@ -451,7 +456,7 @@ const UserPlateInspection: React.FC = () => {
         return u && u.profundidadInt !== "" && u.profundidadCen !== "" && u.profundidadExt !== "";
       });
 
-      if (toSubmit.length === 0) throw new Error("Complete al menos las 3 profundidades de una llanta");
+      if (toSubmit.length === 0) throw new Error(tr("Complete al menos las 3 profundidades de una llanta", "Enter all three tread depths for at least one tire."));
 
       const vehicleStartingKm = vehicle?.kilometrajeActual ?? 0;
       const kmDelta = Math.max(Number(newKilometraje) - vehicleStartingKm, 0);
@@ -485,11 +490,11 @@ const UserPlateInspection: React.FC = () => {
         });
         if (!res.ok) {
           const b = await res.json().catch(() => ({}));
-          throw new Error(b.message ?? `Error al actualizar ${tire.placa}`);
+          throw new Error(b.message ?? tr(`Error al actualizar ${tire.placa}`, `Couldn’t update ${tire.placa}.`));
         }
       }));
 
-      setSuccess(`${toSubmit.length} inspección${toSubmit.length > 1 ? "es" : ""} guardada${toSubmit.length > 1 ? "s" : ""} exitosamente`);
+      setSuccess(tr(`${toSubmit.length} inspección${toSubmit.length > 1 ? "es" : ""} guardada${toSubmit.length > 1 ? "s" : ""} exitosamente`, `${toSubmit.length} inspection${toSubmit.length === 1 ? "" : "s"} saved.`));
       setSelectedPlate(""); setVehicle(null); setTires([]); setUnionVehiclePlaca(null); setUnionTires([]); setNewKilometraje(0);
     } catch (e: any) { setError(e.message); }
     setSubmitting(false);
@@ -538,8 +543,8 @@ const UserPlateInspection: React.FC = () => {
           <>
             {/* Header */}
             <div className="mb-2">
-              <h1 className="text-xl sm:text-2xl font-bold text-[#0A183A]">Inspección por Conductor</h1>
-              <p className="text-sm text-[#348CCB] mt-1">Seleccione una placa para registrar inspección</p>
+              <h1 className="text-xl sm:text-2xl font-bold text-[#0A183A]">{tr("Inspección por Conductor", "Driver inspections")}</h1>
+              <p className="text-sm text-[#348CCB] mt-1">{tr("Seleccione una placa para registrar inspección", "Select a vehicle plate to start an inspection")}</p>
             </div>
 
             {/* Search */}
@@ -547,7 +552,7 @@ const UserPlateInspection: React.FC = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#348CCB]" />
               <input
                 type="text"
-                placeholder="Buscar placa..."
+                placeholder={tr("Buscar placa...", "Search by plate…")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className={`${inputCls} pl-10`}
@@ -571,7 +576,7 @@ const UserPlateInspection: React.FC = () => {
               </div>
             ) : (
               <div className="text-center py-12 text-[#348CCB] text-sm">
-                {searchQuery ? `No se encontraron placas para "${searchQuery}"` : "No hay placas asignadas"}
+                {searchQuery ? tr(`No se encontraron placas para "${searchQuery}"`, `No plates match “${searchQuery}”`) : tr("No hay placas asignadas", "No plates assigned")}
               </div>
             )}
           </>
@@ -582,7 +587,7 @@ const UserPlateInspection: React.FC = () => {
               onClick={() => { setSelectedPlate(""); setVehicle(null); setTires([]); setUnionVehiclePlaca(null); setUnionTires([]); setError(""); setSuccess(""); setSearchQuery(""); }}
               className="flex items-center gap-1.5 text-sm font-semibold text-[#1E76B6] hover:text-[#0A183A] transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" /> Volver a mis placas
+              <ArrowLeft className="w-4 h-4" /> {tr("Volver a mis placas", "Back to my vehicles")}
             </button>
 
             {/* Vehicle info bar */}
@@ -592,7 +597,7 @@ const UserPlateInspection: React.FC = () => {
                 <Truck className="w-5 h-5 text-[#348CCB]" />
                 <div>
                   <p className="font-mono font-black text-white text-lg tracking-wider">{selectedPlate}</p>
-                  {vehicle && <p className="text-xs text-white/50">{vehicle.tipovhc} — {tires.length} llantas</p>}
+                  {vehicle && <p className="text-xs text-white/50">{vehicle.tipovhc} — {tires.length} {tr("llantas", "tires")}</p>}
                 </div>
               </div>
             </div>
@@ -601,7 +606,7 @@ const UserPlateInspection: React.FC = () => {
             {vehicle && (
               <div className="rounded-2xl p-5" style={{ background: "white", border: "1px solid rgba(52,140,203,0.18)" }}>
                 <label className="block text-[10px] font-bold text-[#173D68] uppercase tracking-wider mb-1.5">
-                  <Timer className="w-3.5 h-3.5 inline mr-1" />Kilometraje actual
+                  <Timer className="w-3.5 h-3.5 inline mr-1" />{tr("Kilometraje actual", "Current odometer (km)")}
                 </label>
                 <input
                   type="number"
@@ -629,7 +634,7 @@ const UserPlateInspection: React.FC = () => {
             {tires.length > 0 && (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <p className="text-xs font-bold text-[#1E76B6] uppercase tracking-wider">
-                  Llantas ({filledCount}/{allDisplayTires.length} completadas)
+                  {tr("Llantas (", "Tires (")}{filledCount}/{allDisplayTires.length} {tr("completadas)", "complete)")}
                 </p>
 
                 {tires.map((tire) => (
@@ -649,7 +654,7 @@ const UserPlateInspection: React.FC = () => {
                         <Link2 className="w-3.5 h-3.5 text-[#1E76B6]" />
                       </div>
                       <p className="text-xs font-bold text-[#1E76B6] uppercase tracking-wider">
-                        Vehículo en unión — {unionVehiclePlaca} ({unionTires.length} llantas)
+                        {tr("Vehículo en unión —", "Connected vehicle —")} {unionVehiclePlaca} ({unionTires.length} {tr("llantas)", "tires)")}
                       </p>
                     </div>
                     {unionTires.map((tire) => (
@@ -670,9 +675,9 @@ const UserPlateInspection: React.FC = () => {
                   style={{ background: "linear-gradient(135deg, #1E76B6, #0A183A)" }}
                 >
                   {submitting ? (
-                    <><Loader2 className="w-4 h-4 animate-spin inline mr-2" />Guardando...</>
+                    <><Loader2 className="w-4 h-4 animate-spin inline mr-2" />{tr("Guardando...", "Saving…")}</>
                   ) : (
-                    <><CheckCircle2 className="w-4 h-4 inline mr-2" />Guardar Inspecciones ({filledCount})</>
+                    <><CheckCircle2 className="w-4 h-4 inline mr-2" />{tr("Guardar Inspecciones (", "Save inspections (")}{filledCount})</>
                   )}
                 </button>
               </form>
@@ -680,7 +685,7 @@ const UserPlateInspection: React.FC = () => {
 
             {vehicle && tires.length === 0 && !loading && (
               <div className="text-center py-12 bg-[#F0F7FF] rounded-xl text-[#348CCB] text-sm">
-                No se encontraron llantas para este vehículo.
+                {tr("No se encontraron llantas para este vehículo.", "No tires found for this vehicle.")}
               </div>
             )}
 

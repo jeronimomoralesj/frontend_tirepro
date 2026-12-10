@@ -1,3 +1,4 @@
+import { useTireProLocale } from "@/shared/useTireProLocale";
 import { memo } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import type { ActionNodeData } from '../types';
@@ -5,7 +6,8 @@ import { ACTION_LABELS, getActionColor, actionSummary } from '../constants';
 import { ACTION_ICON_MAP, GearIcon } from '../icons';
 
 function ActionNode({ data, selected }: NodeProps & { data: ActionNodeData }) {
-  const label = ACTION_LABELS[data.actionType] ?? 'Accion';
+  const en = useTireProLocale() === 'en';
+  const label = (en && data.actionType === 'create_calendar_event' ? 'Google Calendar' : ACTION_LABELS[data.actionType]) ?? (en ? 'Action' : 'Accion');
   const summary = actionSummary(data.actionType, data.actionConfig);
   const { color } = getActionColor(data.actionType);
   const Icon = ACTION_ICON_MAP[data.actionType] ?? GearIcon;
@@ -21,7 +23,7 @@ function ActionNode({ data, selected }: NodeProps & { data: ActionNodeData }) {
             <Icon className="h-4 w-4" style={{ color }} />
           </div>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color }}>Accion</div>
+            <div style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color }}>{en ? "Action" : "Accion"}</div>
             <div style={{ fontSize: 13, fontWeight: 600, color: '#0A183A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</div>
           </div>
         </div>

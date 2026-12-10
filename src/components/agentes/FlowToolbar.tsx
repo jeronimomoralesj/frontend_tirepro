@@ -1,5 +1,6 @@
 'use client';
 
+import { useTireProLocale } from "@/shared/useTireProLocale";
 const cn = (...a: (string | boolean | undefined | null)[]) => a.filter(Boolean).join(' ');
 
 type Props = {
@@ -16,7 +17,8 @@ type Props = {
 };
 
 export default function FlowToolbar({ name, onNameChange, status, dirty, saving, isNew, onBack, onSave, onToggle, onDelete }: Props) {
-  const statusLabel = status === 'draft' ? 'Borrador' : status === 'active' ? 'Activo' : status === 'paused' ? 'Pausado' : 'Error';
+  const en = useTireProLocale() === 'en';
+  const statusLabel = en ? ({draft:'Draft',active:'Active',paused:'Paused',error:'Error'}[status]) : status === 'draft' ? 'Borrador' : status === 'active' ? 'Activo' : status === 'paused' ? 'Pausado' : 'Error';
   const statusColor = status === 'active' ? 'bg-emerald-400' : status === 'error' ? 'bg-red-400' : status === 'draft' ? 'bg-amber-400' : 'bg-gray-300';
 
   return (
@@ -28,7 +30,7 @@ export default function FlowToolbar({ name, onNameChange, status, dirty, saving,
         <input
           value={name}
           onChange={e => onNameChange(e.target.value)}
-          placeholder="Nombre del flujo"
+          placeholder={en ? "Workflow name" : "Nombre del flujo"}
           className="min-w-0 flex-1 border-0 bg-transparent text-[14px] font-semibold text-[#0A183A] placeholder:text-[#0A183A]/25 focus:outline-none"
         />
         <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#F8FAFC] px-2.5 py-1 text-[10px] font-semibold text-[#0A183A]/50">
@@ -55,9 +57,9 @@ export default function FlowToolbar({ name, onNameChange, status, dirty, saving,
           className={cn('flex h-8 items-center gap-1.5 rounded-lg px-4 text-[12px] font-semibold transition-all',
             (dirty || isNew) && !saving ? 'bg-[#0A183A] text-white hover:bg-[#173D68]' : 'bg-[#0A183A]/5 text-[#0A183A]/25 cursor-not-allowed')}>
           {saving ? (
-            <><div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white" /> Guardando</>
+            <><div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white" /> {en ? "Saving" : "Guardando"}</>
           ) : (
-            <>{dirty || isNew ? 'Guardar' : <><svg viewBox="0 0 24 24" fill="none" className="h-3 w-3"><path d="M20 6 9 17l-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg> Guardado</>}</>
+            <>{dirty || isNew ? (en ? 'Save' : 'Guardar') : <><svg viewBox="0 0 24 24" fill="none" className="h-3 w-3"><path d="M20 6 9 17l-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg> {en ? "Saved" : "Guardado"}</>}</>
           )}
         </button>
       </div>

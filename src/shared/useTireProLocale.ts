@@ -32,3 +32,8 @@ export function useTireProLocale(): TireProLocale {
   }, [path]);
   return locale;
 }
+
+export function useTireProCopy() {
+  const locale = useTireProLocale();
+  return (spanish: string, english: string) => locale === "en" ? english : spanish;
+}

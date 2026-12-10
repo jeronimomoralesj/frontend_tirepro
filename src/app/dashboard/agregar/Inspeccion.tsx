@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProCopy } from "@/shared/useTireProLocale";
+
 import { useState, useEffect, useRef, useMemo } from "react";
 import {
   Search,
@@ -358,10 +360,11 @@ function DepthInputs({
   onChange: (id: string, field: keyof TireUpdate, value: number | File | null) => void;
   lastInsp?: Inspeccion;
 }) {
+  const tr = useTireProCopy();
   const fields: { key: "profundidadInt" | "profundidadCen" | "profundidadExt"; label: string; last?: number }[] = [
-    { key: "profundidadInt", label: "Interior", last: lastInsp?.profundidadInt },
-    { key: "profundidadCen", label: "Central",  last: lastInsp?.profundidadCen },
-    { key: "profundidadExt", label: "Exterior", last: lastInsp?.profundidadExt },
+    { key: "profundidadInt", label: tr("Interior", "Inner"), last: lastInsp?.profundidadInt },
+    { key: "profundidadCen", label: tr("Central", "Center"),  last: lastInsp?.profundidadCen },
+    { key: "profundidadExt", label: tr("Exterior", "Outer"), last: lastInsp?.profundidadExt },
   ];
 
   return (
@@ -402,6 +405,7 @@ function ExtrasPanel({
   updates:  TireUpdate;
   onChange: (id: string, field: keyof TireUpdate, value: number | File | null) => void;
 }) {
+  const tr = useTireProCopy();
   const [open, setOpen] = useState(false);
 
   const hasPressure = updates.presionPsi !== "" && updates.presionPsi !== 0;
@@ -427,7 +431,7 @@ function ExtrasPanel({
         <div className="flex items-center gap-2">
           <Wind className="w-3.5 h-3.5 text-[#1E76B6]" />
           <span className="text-xs font-bold text-[#1E76B6] uppercase tracking-wider">
-            Presión de neumático
+            {tr("Presión de neumático", "Tire pressure")}
           </span>
           {hasPressure && (
             <span
@@ -440,7 +444,7 @@ function ExtrasPanel({
         </div>
         <div className="flex items-center gap-1.5 text-[#348CCB]">
           <span className="text-[10px] font-medium">
-            {open ? "Ocultar" : "Opcional"}
+            {open ? tr("Ocultar", "Hide") : tr("Opcional", "Optional")}
           </span>
           {open ? (
             <ChevronUp className="w-3.5 h-3.5" />
@@ -454,7 +458,7 @@ function ExtrasPanel({
       {open && (
         <div className="px-3 py-3" style={{ background: "rgba(240,247,255,0.5)" }}>
           <label className="block text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider mb-1.5">
-            Presión medida (PSI)
+            {tr("Presión medida (PSI)", "Measured pressure (PSI)")}
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -470,7 +474,7 @@ function ExtrasPanel({
                   e.target.value === "" ? "" : Number(e.target.value)
                 )
               }
-              placeholder="Ej: 110"
+              placeholder={tr("Ej: 110", "e.g. 110")}
               className={`${inputCls} max-w-[140px]`}
             />
             <span className="text-xs font-semibold text-[#348CCB]">PSI</span>
@@ -479,14 +483,14 @@ function ExtrasPanel({
                 type="button"
                 onClick={() => onChange(tireId, "presionPsi", "")}
                 className="ml-auto text-[#348CCB]/60 hover:text-[#0A183A] transition-colors"
-                title="Limpiar"
+                title={tr("Limpiar", "Clear")}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
           <p className="text-[10px] text-[#93b8d4] mt-1.5 leading-snug">
-            El sistema comparará con la presión recomendada para esta posición automáticamente.
+            {tr("El sistema comparará con la presión recomendada para esta posición automáticamente.", "TirePro compares this reading with the recommended pressure for this position.")}
           </p>
         </div>
       )}
@@ -511,6 +515,7 @@ function InspectionDiagram({
   onSelect: (id: string) => void;
   configuracion?: string | null;
 }) {
+  const tr = useTireProCopy();
   // Build axle layout from vehicle configuracion or fallback to position-based
   const { layout, tireMap } = useMemo(() => {
     const map: Record<number, Tire> = {};
@@ -642,9 +647,9 @@ function InspectionDiagram({
       })}
       {/* Legend */}
       <div className="flex items-center gap-4 mt-1">
-        <div className="flex items-center gap-1"><div className="w-2.5 h-2.5 rounded-full bg-green-500" /><span className="text-[9px] text-gray-400">Completa</span></div>
-        <div className="flex items-center gap-1"><div className="w-2.5 h-2.5 rounded-full bg-orange-400" /><span className="text-[9px] text-gray-400">Parcial</span></div>
-        <div className="flex items-center gap-1"><div className="w-2.5 h-2.5 rounded-full" style={{ background: "rgba(52,140,203,0.3)" }} /><span className="text-[9px] text-gray-400">Pendiente</span></div>
+        <div className="flex items-center gap-1"><div className="w-2.5 h-2.5 rounded-full bg-green-500" /><span className="text-[9px] text-gray-400">{tr("Completa", "Complete")}</span></div>
+        <div className="flex items-center gap-1"><div className="w-2.5 h-2.5 rounded-full bg-orange-400" /><span className="text-[9px] text-gray-400">{tr("Parcial", "Partial")}</span></div>
+        <div className="flex items-center gap-1"><div className="w-2.5 h-2.5 rounded-full" style={{ background: "rgba(52,140,203,0.3)" }} /><span className="text-[9px] text-gray-400">{tr("Pendiente", "Pending")}</span></div>
       </div>
     </div>
   );
@@ -699,6 +704,7 @@ function EditStructureModal({
   onSelect: (cfg: string) => void;
   saving: boolean;
 }) {
+  const tr = useTireProCopy();
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -711,9 +717,9 @@ function EditStructureModal({
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#348CCB]/15">
           <div>
-            <h3 className="text-base font-bold text-[#0A183A]">Editar estructura del vehículo</h3>
+            <h3 className="text-base font-bold text-[#0A183A]">{tr("Editar estructura del vehículo", "Edit vehicle layout")}</h3>
             <p className="text-[11px] text-[#93b8d4] mt-0.5">
-              Elige la configuración de ejes que mejor represente este vehículo.
+              {tr("Elige la configuración de ejes que mejor represente este vehículo.", "Choose the axle configuration that matches this vehicle.")}
             </p>
           </div>
           <button
@@ -744,7 +750,7 @@ function EditStructureModal({
               >
                 {isCurrent && (
                   <span className="absolute top-1.5 right-1.5 text-[9px] font-bold text-white px-1.5 py-0.5 rounded-full" style={{ background: "#1E76B6" }}>
-                    Actual
+                    {tr("Actual", "Current")}
                   </span>
                 )}
                 <MiniAxleDiagram config={key} />
@@ -759,7 +765,7 @@ function EditStructureModal({
         {saving && (
           <div className="px-5 pb-4 flex items-center gap-2 text-[11px] text-[#1E76B6]">
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            Guardando…
+            {tr("Guardando…", "Saving…")}
           </div>
         )}
       </div>
@@ -782,10 +788,11 @@ function TireInspectionCard({
   onChange: (id: string, field: keyof TireUpdate, value: number | File | null) => void;
   isUnion:  boolean;
 }) {
+  const tr = useTireProCopy();
   const lastInsp   = (tire.inspecciones ?? [])[0];
   const prevDepths = lastInsp
     ? `${lastInsp.profundidadInt} / ${lastInsp.profundidadCen} / ${lastInsp.profundidadExt} mm`
-    : "Sin inspecciones previas";
+    : tr("Sin inspecciones previas", "No prior inspections");
 
   return (
     <div
@@ -820,7 +827,7 @@ function TireInspectionCard({
             className="text-xs font-semibold px-2 py-0.5 rounded-lg"
             style={{ background: "rgba(255,255,255,0.15)", color: "white" }}
           >
-            Pos. {tire.posicion}
+            {tr("Pos.", "Position")} {tire.posicion}
           </span>
           <span className="text-xs font-medium text-white/70">{tire.marca}</span>
         </div>
@@ -839,7 +846,7 @@ function TireInspectionCard({
             }}
           >
             <Clock className="w-3.5 h-3.5 text-[#348CCB] flex-shrink-0" />
-            <span className="text-[#348CCB] font-medium">Última inspección:</span>
+            <span className="text-[#348CCB] font-medium">{tr("Última inspección:", "Last inspection:")}</span>
             <span className="text-[#0A183A] font-semibold">{prevDepths}</span>
           </div>
         )}
@@ -848,7 +855,7 @@ function TireInspectionCard({
         <div>
           <p className="text-xs font-bold text-[#173D68] uppercase tracking-wider mb-2 flex items-center gap-1.5">
             <Gauge className="w-3.5 h-3.5 text-[#1E76B6]" />
-            Profundidad (mm)
+            {tr("Profundidad (mm)", "Tread depth (mm)")}
           </p>
           <DepthInputs tireId={tire.id} updates={updates} onChange={onChange} lastInsp={lastInsp} />
         </div>
@@ -860,7 +867,7 @@ function TireInspectionCard({
         <div>
           <p className="text-xs font-bold text-[#173D68] uppercase tracking-wider mb-2 flex items-center gap-1.5">
             <Camera className="w-3.5 h-3.5 text-[#1E76B6]" />
-            Foto del Neumático
+            {tr("Foto del Neumático", "Tire photo")}
           </p>
           <label
             className="flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-all text-sm font-medium"
@@ -872,7 +879,7 @@ function TireInspectionCard({
           >
             <Camera className="w-4 h-4 flex-shrink-0" />
             <span className="truncate">
-              {updates.image ? updates.image.name : "Seleccionar imagen..."}
+              {updates.image ? updates.image.name : tr("Seleccionar imagen...", "Choose an image…")}
             </span>
             <input
               type="file"
@@ -902,6 +909,7 @@ function VehicleBanner({
   isUnion?:     boolean;
   tireCountNum: number;
 }) {
+  const tr = useTireProCopy();
   return (
     <div
       className="rounded-2xl px-5 py-4"
@@ -930,7 +938,7 @@ function VehicleBanner({
           </div>
         </div>
         <div className="text-right">
-          <p className="text-xs font-semibold text-[#348CCB] uppercase tracking-wide">Llantas</p>
+          <p className="text-xs font-semibold text-[#348CCB] uppercase tracking-wide">{tr("Llantas", "Tires")}</p>
           <p className="text-2xl font-black text-[#0A183A]">{tireCountNum}</p>
         </div>
       </div>
@@ -951,6 +959,7 @@ function ExportModal({
   onExport: () => void;
   loading:  boolean;
 }) {
+  const tr = useTireProCopy();
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -967,7 +976,7 @@ function ExportModal({
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-white" />
             <h3 className="font-semibold text-white text-sm tracking-wide uppercase">
-              Inspección Guardada
+              {tr("Inspección Guardada", "Inspection saved")}
             </h3>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white transition-colors">
@@ -977,7 +986,7 @@ function ExportModal({
 
         <div className="p-6 space-y-5">
           <p className="text-sm text-[#173D68] leading-relaxed">
-            La inspección fue registrada exitosamente. Puede exportar un reporte en PDF con todos los datos, CPK y proyecciones.
+            {tr("La inspección fue registrada exitosamente. Puede exportar un reporte en PDF con todos los datos, CPK y proyecciones.", "The inspection was saved. Download a PDF with readings, cost per km, and projections.")}
           </p>
           <button
             onClick={onExport}
@@ -986,16 +995,16 @@ function ExportModal({
             style={{ background: "linear-gradient(135deg, #1E76B6, #173D68)" }}
           >
             {loading ? (
-              <><Loader2 className="w-4 h-4 animate-spin" /> Generando PDF…</>
+              <><Loader2 className="w-4 h-4 animate-spin" /> {tr("Generando PDF…", "Generating PDF…")}</>
             ) : (
-              <><Download className="w-4 h-4" /> Exportar a PDF</>
+              <><Download className="w-4 h-4" /> {tr("Exportar a PDF", "Export to PDF")}</>
             )}
           </button>
           <button
             onClick={onClose}
             className="w-full py-2.5 rounded-xl text-sm font-medium text-[#1E76B6] border border-[#348CCB]/30 hover:bg-[#F0F7FF] transition-colors"
           >
-            Cerrar sin exportar
+            {tr("Cerrar sin exportar", "Close without exporting")}
           </button>
         </div>
       </div>
@@ -1008,6 +1017,7 @@ function ExportModal({
 // =============================================================================
 
 export default function InspeccionPage({ language }: { language?: string }) {
+  const tr = useTireProCopy();
   const { user } = useAuth();
   const [mode, setMode] = useState<"normal" | "fast">("normal");
   const [placaInput,      setPlacaInput]      = useState("");
@@ -1174,7 +1184,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
     const { tireId, bucketId } = pendingBucket;
     const cId = vehicle?.companyId;
     if (!cId) {
-      setError("No se pudo determinar la empresa del vehículo");
+      setError(tr("No se pudo determinar la empresa del vehículo", "Couldn’t determine the vehicle’s company."));
       return;
     }
     setDesmountSaving(true);
@@ -1214,7 +1224,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
         if (bRes.ok) setBucketData(await bRes.json());
       } catch { /* ignore */ }
     } catch {
-      setError("No se pudo mover la llanta al grupo seleccionado");
+      setError(tr("No se pudo mover la llanta al grupo seleccionado", "Couldn’t move this tire to the selected group."));
     } finally {
       setDesmountSaving(false);
       setPendingBucket(null);
@@ -1232,12 +1242,12 @@ export default function InspeccionPage({ language }: { language?: string }) {
         headers: authHeaders(),
         body: JSON.stringify({ configuracion: cfg || null }),
       });
-      if (!res.ok) throw new Error("No se pudo actualizar la estructura");
+      if (!res.ok) throw new Error(tr("No se pudo actualizar la estructura", "Couldn’t update the layout."));
       const updated = await res.json();
       setVehicle((v) => v ? { ...v, configuracion: updated.configuracion ?? cfg } : v);
       setShowStructureModal(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al actualizar estructura");
+      setError(err instanceof Error ? err.message : tr("Error al actualizar estructura", "Couldn’t update the layout."));
     } finally {
       setSavingStructure(false);
     }
@@ -1258,7 +1268,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
     setTireUpdates({});
 
     const placa = placaInput.trim().toUpperCase();
-    if (!placa) { setError("Por favor ingrese la placa del vehículo"); return; }
+    if (!placa) { setError(tr("Por favor ingrese la placa del vehículo", "Enter the vehicle plate.")); return; }
 
     setLoading(true);
     try {
@@ -1266,7 +1276,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
         `${API_BASE}/vehicles/by-placa?placa=${encodeURIComponent(placa)}`,
         { headers: authHeaders() }
       );
-      if (!vRes.ok) throw new Error("Vehículo no encontrado");
+      if (!vRes.ok) throw new Error(tr("Vehículo no encontrado", "Vehicle not found."));
       const vData: Vehicle = await vRes.json();
       setVehicle(vData);
       setNewKilometraje(vData.kilometrajeActual);
@@ -1274,7 +1284,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
       const tRes = await fetch(`${API_BASE}/tires/vehicle?vehicleId=${vData.id}`, {
         headers: authHeaders(),
       });
-      if (!tRes.ok) throw new Error("Error al obtener las llantas");
+      if (!tRes.ok) throw new Error(tr("Error al obtener las llantas", "Couldn’t load tires."));
       const tData: Tire[] = await tRes.json();
       tData.sort((a, b) => a.posicion - b.posicion);
       setTires(tData);
@@ -1335,7 +1345,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
       const firstTire = [...tData, ...uTires].find((t) => t.posicion > 0) ?? tData[0] ?? uTires[0];
       if (firstTire) setSelectedTireId(firstTire.id);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : tr("Error inesperado", "Something went wrong. Try again."));
     } finally {
       setLoading(false);
     }
@@ -1399,7 +1409,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
 
     const partial = allTires.filter((t) => isPartial(safeUpdate(t.id)));
     if (partial.length > 0) {
-      setError(`Completa las 3 profundidades en P${partial[0].posicion} o déjalas todas vacías para no inspeccionarla`);
+      setError(tr(`Completa las 3 profundidades en P${partial[0].posicion} o déjalas todas vacías para no inspeccionarla`, `Enter all three tread readings for P${partial[0].posicion}, or leave them all empty to skip this tire.`));
       return;
     }
 
@@ -1429,7 +1439,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
     // the modal — the optimistic PATCH had already cleared each one
     // out of inspectionTires by the time they hit Guardar.
     if (inspectionTires.length === 0 && inspectedIds.size === 0 && !positionsChanged) {
-      setError("Ingresa al menos una inspección o haz un cambio de posición");
+      setError(tr("Ingresa al menos una inspección o haz un cambio de posición", "Enter an inspection or change a tire position first."));
       return;
     }
 
@@ -1444,7 +1454,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
     }, 0);
     if (
       zeroCount > 0 &&
-      !window.confirm(`${zeroCount} campo(s) tienen valor 0. ¿Desea continuar?`)
+      !window.confirm(tr(`${zeroCount} campo(s) tienen valor 0. ¿Desea continuar?`, `${zeroCount} field(s) contain zero. Continue?`))
     )
       return;
 
@@ -1513,7 +1523,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
           });
           if (!res.ok) {
             const body = await res.json().catch(() => ({}));
-            throw new Error(body.message ?? "Error al actualizar las posiciones");
+            throw new Error(body.message ?? tr("Error al actualizar las posiciones", "Couldn’t update tire positions."));
           }
           // Update snapshot so subsequent submits don't re-send the same diff.
           const newOrig: Record<string, number> = {};
@@ -1560,7 +1570,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
         });
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          throw new Error(body.message ?? `Error al actualizar llanta ${tire.placa}`);
+          throw new Error(body.message ?? tr(`Error al actualizar llanta ${tire.placa}`, `Couldn’t update tire ${tire.placa}.`));
         }
       }));
 
@@ -1598,7 +1608,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
 
       setInspectionData(iData);
       setShowExport(true);
-      setSuccess("Inspecciones actualizadas exitosamente");
+      setSuccess(tr("Inspecciones actualizadas exitosamente", "Inspections saved."));
 
       const reset: Record<string, TireUpdate> = {};
       allTires.forEach((t) => {
@@ -1613,7 +1623,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
       setTireUpdates(reset);
       if (vehicle) setNewKilometraje(vehicle.kilometrajeActual);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : tr("Error inesperado", "Something went wrong. Try again."));
     } finally {
       setSubmitting(false);
     }
@@ -1773,7 +1783,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
       doc.save(filename);
     } catch (err) {
       console.error(err);
-      setError("Error al generar el PDF");
+      setError(tr("Error al generar el PDF", "Couldn’t generate the PDF."));
     } finally {
       setPdfLoading(false);
     }
@@ -1813,13 +1823,13 @@ export default function InspeccionPage({ language }: { language?: string }) {
                 }}
               >
                 {isFast && <Zap className="w-3.5 h-3.5" />}
-                {isFast ? "Modo Rápido" : "Normal"}
+                {isFast ? tr("Modo Rápido", "Quick mode") : tr("Normal", "Standard")}
               </button>
             );
           })}
           {mode === "fast" && (
             <span className="text-[10px] font-bold ml-1" style={{ color: AGENTS.campa.color }}>
-              {AGENTS.campa.role} &middot; Crea vehiculos y llantas sobre la marcha
+              {AGENTS.campa.role} {tr("&middot; Crea vehiculos y llantas sobre la marcha", "· Add vehicles and tires on the fly")}
             </span>
           )}
         </div>
@@ -1834,13 +1844,13 @@ export default function InspeccionPage({ language }: { language?: string }) {
 
         {/* -- Search ---------------------------------------------------------- */}
         <Card>
-          <CardHeader icon={Search} title="Buscar Vehículo" subtitle="Ingrese la placa para cargar sus neumáticos" />
+          <CardHeader icon={Search} title={tr("Buscar Vehículo", "Find a vehicle")} subtitle="Ingrese la placa para cargar sus neumáticos" />
           <form onSubmit={handleSearch} className="flex gap-3">
             <input
               type="text"
               value={placaInput}
               onChange={(e) => setPlacaInput(e.target.value.toUpperCase())}
-              placeholder="Ej: ABC123"
+              placeholder={tr("Ej: ABC123", "e.g. ABC123")}
               className={`${inputCls} flex-1`}
               style={{ textTransform: "uppercase" }}
             />
@@ -1851,9 +1861,9 @@ export default function InspeccionPage({ language }: { language?: string }) {
               style={{ background: "linear-gradient(135deg, #1E76B6, #173D68)" }}
             >
               {loading ? (
-                <><Loader2 className="w-4 h-4 animate-spin" /> Buscando…</>
+                <><Loader2 className="w-4 h-4 animate-spin" /> {tr("Buscando…", "Searching…")}</>
               ) : (
-                <><Search className="w-4 h-4" /> Buscar</>
+                <><Search className="w-4 h-4" /> {tr("Buscar", "Search")}</>
               )}
             </button>
           </form>
@@ -1864,7 +1874,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
           <Card>
             <CardHeader
               icon={FileText}
-              title="Información del Vehículo"
+              title={tr("Información del Vehículo", "Vehicle information")}
               subtitle="Datos cargados del sistema"
             />
 
@@ -1877,12 +1887,12 @@ export default function InspeccionPage({ language }: { language?: string }) {
 
             {/* Kilometraje */}
             <div className="mt-5">
-              <SectionDivider label="Actualizar Kilometraje" />
+              <SectionDivider label={tr("Actualizar Kilometraje", "Update odometer")} />
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-[#173D68] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                     <Milestone className="w-3.5 h-3.5 text-[#1E76B6]" />
-                    Nuevo Kilometraje
+                    {tr("Nuevo Kilometraje", "New odometer reading")}
                   </label>
                   <input
                     type="number"
@@ -1900,7 +1910,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                   }}
                 >
                   <span className="text-[10px] font-bold text-[#348CCB] uppercase tracking-wider">
-                    Diferencia
+                    {tr("Diferencia", "Distance since last reading")}
                   </span>
                   <span
                     className="text-2xl font-black mt-0.5"
@@ -1915,28 +1925,28 @@ export default function InspeccionPage({ language }: { language?: string }) {
 
             {/* -- Inspector name — NEW ---------------------------------------- */}
             <div className="mt-5">
-              <SectionDivider label="Inspector (opcional)" />
+              <SectionDivider label={tr("Inspector (opcional)", "Inspector (optional)")} />
               <div className="mt-4">
                 <label className="block text-xs font-bold text-[#173D68] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5 text-[#1E76B6]" />
-                  Nombre del inspector
+                  {tr("Nombre del inspector", "Inspector name")}
                 </label>
                 <input
                   type="text"
                   value={inspectorName}
                   onChange={(e) => setInspectorName(e.target.value)}
-                  placeholder="Nombre del inspector"
+                  placeholder={tr("Nombre del inspector", "Inspector name")}
                   className={inputCls}
                 />
                 <p className="text-[10px] text-[#93b8d4] mt-1.5">
-                  Se registrará en todas las inspecciones de esta sesión.
+                  {tr("Se registrará en todas las inspecciones de esta sesión.", "Applied to all inspections in this session.")}
                 </p>
               </div>
             </div>
 
             {/* -- Inspection date -------------------------------------------- */}
             <div className="mt-5">
-              <SectionDivider label="Fecha de inspección" />
+              <SectionDivider label={tr("Fecha de inspección", "Inspection date")} />
               <div className="mt-4">
                 <InspectionDatePicker value={inspectionDate} onChange={setInspectionDate} />
               </div>
@@ -1952,7 +1962,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
               <Card>
                 <CardHeader
                   icon={Truck}
-                  title="Neumáticos — Vehículo Principal"
+                  title={tr("Neumáticos — Vehículo Principal", "Tires — primary vehicle")}
                   subtitle={`${vehicle!.placa.toUpperCase()} · ${tires.length} llantas`}
                 />
 
@@ -1966,7 +1976,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                     <div className="flex items-center gap-1.5 mb-2">
                       <Circle className="w-3 h-3 text-[#f59e0b]" />
                       <p className="text-[10px] font-bold text-[#92400e] uppercase tracking-wider">
-                        Llantas libres ({freeTires.length})
+                        {tr("Llantas libres (", "Unassigned tires (")}{freeTires.length})
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -1990,7 +2000,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                               }}
                             >
                               <span className="text-[9px] font-black text-[#0A183A]">{ft.marca}</span>
-                              <span className="text-[8px] text-[#348CCB]">Sin pos</span>
+                              <span className="text-[8px] text-[#348CCB]">{tr("Sin pos", "Unassigned")}</span>
                             </button>
                             {/* Hover details popover */}
                             <div
@@ -2003,7 +2013,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                               }}
                             >
                               <p className="text-[10px] font-black uppercase tracking-wider text-[#348CCB] mb-1.5">
-                                Detalles llanta
+                                {tr("Detalles llanta", "Tire details")}
                               </p>
                               <div className="space-y-0.5 text-[10px]">
                                 <div className="flex justify-between gap-2">
@@ -2011,42 +2021,42 @@ export default function InspeccionPage({ language }: { language?: string }) {
                                   <span className="font-mono truncate max-w-[140px]" title={ft.id}>{ft.id.slice(0, 10)}…</span>
                                 </div>
                                 <div className="flex justify-between gap-2">
-                                  <span className="text-white/50">Marca</span>
+                                  <span className="text-white/50">{tr("Marca", "Brand")}</span>
                                   <span className="font-bold truncate">{ft.marca || "—"}</span>
                                 </div>
                                 <div className="flex justify-between gap-2">
-                                  <span className="text-white/50">Diseño</span>
+                                  <span className="text-white/50">{tr("Diseño", "Pattern")}</span>
                                   <span className="font-bold truncate">{ft.diseno || "—"}</span>
                                 </div>
                                 <div className="flex justify-between gap-2">
-                                  <span className="text-white/50">Dimensión</span>
+                                  <span className="text-white/50">{tr("Dimensión", "Size")}</span>
                                   <span className="font-bold truncate">{ft.dimension || "—"}</span>
                                 </div>
                                 <div className="flex justify-between gap-2">
-                                  <span className="text-white/50">Eje</span>
+                                  <span className="text-white/50">{tr("Eje", "Axle")}</span>
                                   <span className="font-bold truncate">{ft.eje || "—"}</span>
                                 </div>
                                 <div className="flex justify-between gap-2">
-                                  <span className="text-white/50">Vida</span>
+                                  <span className="text-white/50">{tr("Vida", "Lifecycle")}</span>
                                   <span className="font-bold truncate">{vidaActual || "—"}</span>
                                 </div>
                                 <div className="flex justify-between gap-2">
-                                  <span className="text-white/50">Prof. inicial</span>
+                                  <span className="text-white/50">{tr("Prof. inicial", "Initial tread")}</span>
                                   <span className="font-bold">{ft.profundidadInicial ?? "—"} mm</span>
                                 </div>
                                 <div className="flex justify-between gap-2">
-                                  <span className="text-white/50">Km recorridos</span>
+                                  <span className="text-white/50">{tr("Km recorridos", "Distance traveled (km)")}</span>
                                   <span className="font-bold">{ft.kilometrosRecorridos?.toLocaleString() ?? "—"}</span>
                                 </div>
                                 {typeof ft.diasAcumulados === "number" && (
                                   <div className="flex justify-between gap-2">
-                                    <span className="text-white/50">Días</span>
+                                    <span className="text-white/50">{tr("Días", "Days")}</span>
                                     <span className="font-bold">{ft.diasAcumulados}</span>
                                   </div>
                                 )}
                               </div>
                               <p className="text-[9px] text-white/50 mt-1.5 pt-1.5 border-t border-white/10">
-                                Click para asignar posición o inventario
+                                {tr("Click para asignar posición o inventario", "Click to assign a position or move to inventory")}
                               </p>
                             </div>
                           </div>
@@ -2054,7 +2064,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                       })}
                     </div>
                     <p className="text-[9px] text-[#92400e]/70 mt-2">
-                      Haz clic en una llanta libre para asignarla a una posición o moverla a inventario.
+                      {tr("Haz clic en una llanta libre para asignarla a una posición o moverla a inventario.", "Select an unassigned tire to position it or move it to inventory.")}
                     </p>
                   </div>
                 )}
@@ -2078,7 +2088,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-[#1E76B6] border border-[#348CCB]/40 hover:bg-[#F0F7FF] transition-colors"
                   >
                     <Truck className="w-3.5 h-3.5" />
-                    Editar estructura del vehículo
+                    {tr("Editar estructura del vehículo", "Edit vehicle layout")}
                   </button>
                 </div>
 
@@ -2103,11 +2113,11 @@ export default function InspeccionPage({ language }: { language?: string }) {
                       }}
                     >
                       <Gauge className="w-5 h-5" />
-                      {inspectedIds.has(selectedTireId) ? "Editar inspección" : "Inspeccionar llanta"}
+                      {inspectedIds.has(selectedTireId) ? tr("Editar inspección", "Edit inspection") : tr("Inspeccionar llanta", "Inspect tire")}
                     </button>
                     {inspectedIds.has(selectedTireId) && (
                       <p className="text-[11px] text-emerald-600 flex items-center gap-1.5 justify-center">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Inspección guardada
+                        <CheckCircle2 className="w-3.5 h-3.5" /> {tr("Inspección guardada", "Inspection saved")}
                       </p>
                     )}
 
@@ -2118,9 +2128,9 @@ export default function InspeccionPage({ language }: { language?: string }) {
                       const otherPositions = allPositions.filter((p) => p !== sel.posicion);
                       return (
                         <div className="rounded-xl p-3" style={{ background: "rgba(30,118,182,0.05)", border: "1px solid rgba(30,118,182,0.18)" }}>
-                          <p className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider mb-1">Mover de posición</p>
+                          <p className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider mb-1">{tr("Mover de posición", "Move to another position")}</p>
                           <p className="text-[10px] text-[#173D68]/70 mb-2">
-                            Selecciona una nueva posición o desmonta la llanta para enviarla al inventario.
+                            {tr("Selecciona una nueva posición o desmonta la llanta para enviarla al inventario.", "Choose a new position or remove the tire to send it to inventory.")}
                           </p>
                           <div className="flex flex-wrap gap-1.5">
                             {otherPositions.map((p) => {
@@ -2136,7 +2146,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                                     border: "1px solid rgba(30,118,182,0.4)",
                                     color: "#1E76B6",
                                   }}
-                                  title={occupant ? `Actualmente: ${occupant.marca}` : "Posición vacía"}
+                                  title={occupant ? tr(`Actualmente: ${occupant.marca}`, `Currently: ${occupant.marca}`) : tr("Posición vacía", "Empty position")}
                                 >
                                   P{p}
                                   {occupant && <span className="text-[8px] text-[#348CCB] ml-1">({occupant.marca})</span>}
@@ -2152,10 +2162,10 @@ export default function InspeccionPage({ language }: { language?: string }) {
                                 color: "white",
                                 border: "1px solid #b91c1c",
                               }}
-                              title="Desmontar la llanta y enviarla al inventario"
+                              title={tr("Desmontar la llanta y enviarla al inventario", "Remove tire and send to inventory")}
                             >
                               <X className="w-3 h-3" />
-                              Desmontar
+                              {tr("Desmontar", "Remove")}
                             </button>
                           </div>
                         </div>
@@ -2169,7 +2179,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                     was removed in favor of the click → modal UX. */}
                 {!selectedTireId && (
                   <p className="text-[11px] text-[#93b8d4] text-center mt-3">
-                    Haz clic en una llanta del croquis para abrir la inspección.
+                    {tr("Haz clic en una llanta del croquis para abrir la inspección.", "Select a tire on the diagram to inspect it.")}
                   </p>
                 )}
               </Card>
@@ -2207,7 +2217,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                       }}
                     >
                       <Gauge className="w-4 h-4" />
-                      {inspectedIds.has(selectedTireId) ? "Editar inspección" : "Inspeccionar llanta"}
+                      {inspectedIds.has(selectedTireId) ? tr("Editar inspección", "Edit inspection") : tr("Inspeccionar llanta", "Inspect tire")}
                     </button>
                   </div>
                 )}
@@ -2224,9 +2234,9 @@ export default function InspeccionPage({ language }: { language?: string }) {
               }}
             >
               {submitting ? (
-                <><Loader2 className="w-4 h-4 animate-spin" /> Guardando Inspecciones…</>
+                <><Loader2 className="w-4 h-4 animate-spin" /> {tr("Guardando Inspecciones…", "Saving inspections…")}</>
               ) : (
-                <><ChevronRight className="w-4 h-4" /> Guardar Inspecciones</>
+                <><ChevronRight className="w-4 h-4" /> {tr("Guardar Inspecciones", "Save inspections")}</>
               )}
             </button>
           </form>
@@ -2239,9 +2249,9 @@ export default function InspeccionPage({ language }: { language?: string }) {
               <div className="p-5 rounded-3xl" style={{ background: "rgba(30,118,182,0.08)" }}>
                 <Circle className="w-12 h-12 text-[#348CCB]/40" />
               </div>
-              <p className="text-[#173D68] font-bold">Sin neumáticos registrados</p>
+              <p className="text-[#173D68] font-bold">{tr("Sin neumáticos registrados", "No tires registered")}</p>
               <p className="text-[#348CCB] text-sm text-center">
-                Este vehículo no tiene llantas asignadas en el sistema
+                {tr("Este vehículo no tiene llantas asignadas en el sistema", "No tires are assigned to this vehicle.")}
               </p>
             </div>
           </Card>
@@ -2316,8 +2326,8 @@ export default function InspeccionPage({ language }: { language?: string }) {
             >
               <div className="flex items-center justify-between px-5 py-4 border-b border-[#348CCB]/15">
                 <div>
-                  <h3 className="text-sm font-bold text-[#0A183A]">{free.marca} — sin posición</h3>
-                  <p className="text-[11px] text-[#93b8d4] mt-0.5">Asígnale una nueva posición o muévela a inventario.</p>
+                  <h3 className="text-sm font-bold text-[#0A183A]">{free.marca} {tr("— sin posición", "— unassigned")}</h3>
+                  <p className="text-[11px] text-[#93b8d4] mt-0.5">{tr("Asígnale una nueva posición o muévela a inventario.", "Assign a position or move it to inventory.")}</p>
                 </div>
                 <button type="button" onClick={() => setFreeActionTireId(null)} className="p-1.5 rounded-lg hover:bg-[#F0F7FF] transition-colors">
                   <X className="w-4 h-4 text-[#1E76B6]" />
@@ -2326,7 +2336,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
 
               <div className="p-5 space-y-4">
                 <div>
-                  <p className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider mb-2">Posiciones</p>
+                  <p className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider mb-2">{tr("Posiciones", "Positions")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {allKnownPositions.map((p) => {
                       const occupant = tireByPosition.get(p);
@@ -2342,7 +2352,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                             border: isOcc ? "1px solid rgba(247,167,52,0.5)" : "1px solid rgba(30,118,182,0.4)",
                             color: "#1E76B6",
                           }}
-                          title={occupant ? `Esta posición está ocupada por ${occupant.marca} — quedará libre` : "Posición vacía"}
+                          title={occupant ? tr(`Esta posición está ocupada por ${occupant.marca} — quedará libre`, `${occupant.marca} occupies this position and will become unassigned.`) : tr("Posición vacía", "Empty position")}
                         >
                           P{p}
                           {occupant && <span className="text-[8px] text-[#92400e] ml-1">({occupant.marca})</span>}
@@ -2353,7 +2363,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                 </div>
 
                 <div>
-                  <p className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider mb-2">Inventario</p>
+                  <p className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider mb-2">{tr("Inventario", "Inventory")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     <button
                       type="button"
@@ -2361,7 +2371,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                       className="px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all hover:opacity-80"
                       style={{ background: "white", border: "1px solid rgba(30,118,182,0.4)", color: "#1E76B6" }}
                     >
-                      ✅ Disponible
+                      {tr("✅ Disponible", "Available")}
                     </button>
                     {bucketData.buckets.map((b) => (
                       <button
@@ -2383,7 +2393,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                     can transfer a tire between vehicles without leaving
                     the inspection screen. */}
                 <div>
-                  <p className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider mb-2">Otro vehículo</p>
+                  <p className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider mb-2">{tr("Otro vehículo", "Another vehicle")}</p>
                   <button
                     type="button"
                     onClick={() => { setMoveTireId(free.id); setFreeActionTireId(null); }}
@@ -2391,7 +2401,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                     style={{ background: "white", border: "1px solid rgba(30,118,182,0.4)", color: "#1E76B6" }}
                   >
                     <Truck className="w-3.5 h-3.5" />
-                    Asignar a otro vehículo…
+                    {tr("Asignar a otro vehículo…", "Assign to another vehicle…")}
                   </button>
                 </div>
               </div>
@@ -2453,18 +2463,18 @@ export default function InspeccionPage({ language }: { language?: string }) {
             >
               <div className="px-5 py-4 border-b border-[#348CCB]/15">
                 <h3 className="text-sm font-bold text-[#0A183A]">
-                  Kilometraje al desmonte
+                  {tr("Kilometraje al desmonte", "Odometer at removal")}
                   {free?.marca && <span className="text-[#93b8d4] font-normal"> — {free.marca}</span>}
                 </h3>
                 <p className="text-[11px] text-[#93b8d4] mt-1 leading-relaxed">
-                  ¿Cuántos kilómetros tenía el vehículo cuando bajaste esta llanta? Si no lo sabes, márcalo como datos faltantes — los podrás completar desde el inventario.
+                  {tr("¿Cuántos kilómetros tenía el vehículo cuando bajaste esta llanta? Si no lo sabes, márcalo como datos faltantes — los podrás completar desde el inventario.", "Enter the vehicle’s odometer at removal. Leave it missing if unknown; you can add it in inventory later.")}
                 </p>
               </div>
 
               <div className="p-5 space-y-3">
                 <div>
                   <label className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider">
-                    Km del vehículo al desmonte
+                    {tr("Km del vehículo al desmonte", "Vehicle odometer at removal (km)")}
                   </label>
                   <input
                     type="number"
@@ -2472,13 +2482,13 @@ export default function InspeccionPage({ language }: { language?: string }) {
                     min={0}
                     value={desmountVehicleKm}
                     onChange={(e) => setDesmountVehicleKm(e.target.value)}
-                    placeholder="ej. 123450"
+                    placeholder={tr("ej. 123450", "e.g. 123450")}
                     className={inputCls}
                   />
                 </div>
                 <div>
                   <label className="text-[10px] font-bold text-[#1E76B6] uppercase tracking-wider">
-                    Km totales de la llanta (opcional)
+                    {tr("Km totales de la llanta (opcional)", "Total tire distance (km, optional)")}
                   </label>
                   <input
                     type="number"
@@ -2486,7 +2496,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                     min={0}
                     value={desmountTireKm}
                     onChange={(e) => setDesmountTireKm(e.target.value)}
-                    placeholder="Sobrescribe el acumulado si lo conoces"
+                    placeholder={tr("Sobrescribe el acumulado si lo conoces", "Override the total if you have the reading")}
                     className={inputCls}
                   />
                 </div>
@@ -2500,7 +2510,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                   className="w-full px-4 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-all hover:opacity-90"
                   style={{ background: "linear-gradient(135deg,#1E76B6,#173D68)" }}
                 >
-                  {desmountSaving ? "Guardando…" : "Guardar y mover"}
+                  {desmountSaving ? tr("Guardando…", "Saving…") : tr("Guardar y mover", "Save and move")}
                 </button>
                 <button
                   type="button"
@@ -2513,7 +2523,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                   className="w-full px-4 py-2.5 rounded-xl text-xs font-bold text-[#1E76B6] disabled:opacity-40 transition-all hover:bg-[#F0F7FF]"
                   style={{ border: "1px solid rgba(30,118,182,0.3)" }}
                 >
-                  Continuar sin datos
+                  {tr("Continuar sin datos", "Continue without readings")}
                 </button>
                 <button
                   type="button"
@@ -2521,7 +2531,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
                   onClick={() => setPendingBucket(null)}
                   className="w-full px-4 py-2 text-[11px] text-[#93b8d4] hover:text-[#1E76B6] transition-colors"
                 >
-                  Cancelar
+                  {tr("Cancelar", "Cancel")}
                 </button>
               </div>
             </div>

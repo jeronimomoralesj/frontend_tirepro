@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProCopy, useTireProLocale } from "@/shared/useTireProLocale";
+
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -16,6 +18,9 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL
   : "https://api.tirepro.com.co/api";
 
 function ResetPasswordContent() {
+  const tr = useTireProCopy();
+  const locale = useTireProLocale();
+  const loginHref = locale === "en" ? "/login?lang=en" : "/login";
   const params = useSearchParams();
   const router = useRouter();
   const token = params.get("token") || "";
@@ -61,9 +66,9 @@ function ResetPasswordContent() {
     if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
     if (/\d/.test(password)) score++;
     if (/[^A-Za-z0-9]/.test(password)) score++;
-    if (score <= 2) return { score, label: "Débil", color: "#ef4444" };
-    if (score <= 3) return { score, label: "Media", color: "#f97316" };
-    return { score, label: "Fuerte", color: "#22c55e" };
+    if (score <= 2) return { score, label: tr("Débil", "Weak"), color: "#ef4444" };
+    if (score <= 3) return { score, label: tr("Media", "Medium"), color: "#f97316" };
+    return { score, label: tr("Fuerte", "Strong"), color: "#22c55e" };
   })();
 
   async function handleSubmit(e: React.FormEvent) {
@@ -71,11 +76,11 @@ function ResetPasswordContent() {
     setError("");
 
     if (password.length < 8) {
-      setError("La contraseña debe tener al menos 8 caracteres.");
+      setError(tr("La contraseña debe tener al menos 8 caracteres.", "Use at least 8 characters."));
       return;
     }
     if (password !== confirm) {
-      setError("Las contraseñas no coinciden.");
+      setError(tr("Las contraseñas no coinciden.", "Passwords don’t match."));
       return;
     }
 
@@ -90,12 +95,12 @@ function ResetPasswordContent() {
 
       if (res.ok && data.success) {
         setSuccess(true);
-        setTimeout(() => router.push("/login"), 2500);
+        setTimeout(() => router.push(loginHref), 2500);
       } else {
-        setError(data.message || "No se pudo restablecer la contraseña.");
+        setError(data.message || tr("No se pudo restablecer la contraseña.", "Couldn’t reset the password."));
       }
     } catch {
-      setError("Error de red. Intenta de nuevo.");
+      setError(tr("Error de red. Intenta de nuevo.", "Check your connection and try again."));
     } finally {
       setSubmitting(false);
     }
@@ -105,12 +110,12 @@ function ResetPasswordContent() {
   if (validating) {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: "#F1F5F9" }}>
-        <PublicNav />
+        {locale === "en" ? null : <PublicNav />}
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <Loader2 className="animate-spin mx-auto mb-3" size={32} style={{ color: "#1E76B6" }} />
             <p className="text-sm font-medium" style={{ color: "#64748B" }}>
-              Validando enlace...
+              {tr("Validando enlace...", "Checking link…")}
             </p>
           </div>
         </main>
@@ -122,7 +127,7 @@ function ResetPasswordContent() {
   if (!tokenValid) {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: "#F1F5F9" }}>
-        <PublicNav />
+        {locale === "en" ? null : <PublicNav />}
         <main className="flex-1 flex items-center justify-center px-4 py-32">
           <div className="w-full max-w-md">
             <div className="rounded-2xl bg-white p-8 sm:p-10"
@@ -133,22 +138,21 @@ function ResetPasswordContent() {
               </div>
               <h1 className="text-2xl font-extrabold mb-3 text-center"
                 style={{ color: "#0A183A", letterSpacing: "-0.4px" }}>
-                Enlace inválido o expirado
+                {tr("Enlace inválido o expirado", "Invalid or expired link")}
               </h1>
               <p className="text-sm text-center mb-6" style={{ color: "#64748B", lineHeight: 1.6 }}>
-                Este enlace de restablecimiento ya no es válido. Los enlaces expiran después de 1 hora
-                o si ya fueron utilizados.
+                {tr("Este enlace de restablecimiento ya no es válido. Los enlaces expiran después de 1 hora o si ya fueron utilizados.", "This reset link is no longer valid. Reset links expire after an hour or after use.")}
               </p>
 
-              <Link href="/forgot-password"
+              <Link href={locale === "en" ? "/forgot-password?lang=en" : "/forgot-password"}
                 className="block w-full text-center text-white px-6 py-3 rounded-xl text-sm font-bold transition-all shadow-md hover:shadow-lg mb-3"
                 style={{ background: "linear-gradient(135deg, #1E76B6 0%, #173D68 100%)" }}>
-                Solicitar nuevo enlace
+                {tr("Solicitar nuevo enlace", "Request a new link")}
               </Link>
-              <Link href="/login"
+              <Link href={loginHref}
                 className="block w-full text-center text-xs font-bold py-2"
                 style={{ color: "#64748B" }}>
-                Volver al login
+                {tr("Volver al login", "Back to sign in")}
               </Link>
             </div>
           </div>
@@ -161,7 +165,7 @@ function ResetPasswordContent() {
   if (success) {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: "#F1F5F9" }}>
-        <PublicNav />
+        {locale === "en" ? null : <PublicNav />}
         <main className="flex-1 flex items-center justify-center px-4 py-32">
           <div className="w-full max-w-md">
             <div className="rounded-2xl bg-white p-8 sm:p-10"
@@ -172,15 +176,15 @@ function ResetPasswordContent() {
               </div>
               <h1 className="text-2xl font-extrabold mb-3 text-center"
                 style={{ color: "#0A183A", letterSpacing: "-0.4px" }}>
-                ¡Contraseña actualizada!
+                {tr("¡Contraseña actualizada!", "Password updated!")}
               </h1>
               <p className="text-sm text-center mb-6" style={{ color: "#64748B", lineHeight: 1.6 }}>
-                Tu contraseña ha sido restablecida correctamente. Te redirigiremos al login en unos segundos.
+                {tr("Tu contraseña ha sido restablecida correctamente. Te redirigiremos al login en unos segundos.", "Your password was reset. Redirecting you to sign in.")}
               </p>
-              <Link href="/login"
+              <Link href={loginHref}
                 className="block w-full text-center text-white px-6 py-3 rounded-xl text-sm font-bold transition-all shadow-md hover:shadow-lg"
                 style={{ background: "linear-gradient(135deg, #1E76B6 0%, #173D68 100%)" }}>
-                Ir al login ahora
+                {tr("Ir al login ahora", "Go to sign in now")}
               </Link>
             </div>
           </div>
@@ -192,17 +196,17 @@ function ResetPasswordContent() {
   // ── Reset form ───────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "#F1F5F9" }}>
-      <PublicNav />
+      {locale === "en" ? null : <PublicNav />}
       <main className="flex-1 flex items-center justify-center px-4 py-32">
         <div className="w-full max-w-md">
           <div className="rounded-2xl bg-white p-8 sm:p-10"
             style={{ boxShadow: "0 8px 32px rgba(10,24,58,0.08)" }}>
 
-            <Link href="/login"
+            <Link href={loginHref}
               className="inline-flex items-center gap-1.5 text-xs font-bold mb-6 transition-colors"
               style={{ color: "#64748B" }}>
               <ArrowLeft size={14} />
-              VOLVER AL LOGIN
+              {tr("VOLVER AL LOGIN", "BACK TO SIGN IN")}
             </Link>
 
             <div className="flex items-center gap-2 mb-6">
@@ -213,13 +217,13 @@ function ResetPasswordContent() {
             </div>
 
             <h1 className="text-2xl font-extrabold mb-2" style={{ color: "#0A183A", letterSpacing: "-0.4px" }}>
-              Crear nueva contraseña
+              {tr("Crear nueva contraseña", "Create a new password")}
             </h1>
             <p className="text-sm mb-6" style={{ color: "#64748B", lineHeight: 1.6 }}>
               {tokenEmail ? (
-                <>Establece una nueva contraseña para <span className="font-bold" style={{ color: "#0A183A" }}>{tokenEmail}</span></>
+                <>{tr("Establece una nueva contraseña para", "Set a new password for")} <span className="font-bold" style={{ color: "#0A183A" }}>{tokenEmail}</span></>
               ) : (
-                "Establece una nueva contraseña para tu cuenta."
+                tr("Establece una nueva contraseña para tu cuenta.", "Set a new password for your account.")
               )}
             </p>
 
@@ -227,7 +231,7 @@ function ResetPasswordContent() {
               {/* New password */}
               <div>
                 <label className="block text-xs font-bold mb-2 tracking-wide" style={{ color: "#0A183A" }}>
-                  NUEVA CONTRASEÑA
+                  {tr("NUEVA CONTRASEÑA", "NEW PASSWORD")}
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2" size={16} style={{ color: "#94A3B8" }} />
@@ -235,7 +239,7 @@ function ResetPasswordContent() {
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Mínimo 8 caracteres"
+                    placeholder={tr("Mínimo 8 caracteres", "At least 8 characters")}
                     autoComplete="new-password"
                     autoFocus
                     disabled={submitting}
@@ -252,7 +256,7 @@ function ResetPasswordContent() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5"
-                    aria-label={showPassword ? "Ocultar" : "Mostrar"}
+                    aria-label={showPassword ? tr("Ocultar", "Hide") : tr("Mostrar", "Show")}
                   >
                     {showPassword ? <EyeOff size={16} style={{ color: "#94A3B8" }} /> : <Eye size={16} style={{ color: "#94A3B8" }} />}
                   </button>
@@ -282,7 +286,7 @@ function ResetPasswordContent() {
               {/* Confirm password */}
               <div>
                 <label className="block text-xs font-bold mb-2 tracking-wide" style={{ color: "#0A183A" }}>
-                  CONFIRMAR CONTRASEÑA
+                  {tr("CONFIRMAR CONTRASEÑA", "CONFIRM PASSWORD")}
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2" size={16} style={{ color: "#94A3B8" }} />
@@ -290,7 +294,7 @@ function ResetPasswordContent() {
                     type={showPassword ? "text" : "password"}
                     value={confirm}
                     onChange={(e) => setConfirm(e.target.value)}
-                    placeholder="Repite la contraseña"
+                    placeholder={tr("Repite la contraseña", "Repeat your password")}
                     autoComplete="new-password"
                     disabled={submitting}
                     className="w-full pl-10 pr-3 py-3 rounded-xl text-sm font-medium transition-all focus:outline-none"
@@ -305,7 +309,7 @@ function ResetPasswordContent() {
                 </div>
                 {confirm && confirm !== password && (
                   <p className="text-[11px] mt-1.5 font-medium" style={{ color: "#ef4444" }}>
-                    Las contraseñas no coinciden
+                    {tr("Las contraseñas no coinciden", "Passwords don’t match")}
                   </p>
                 )}
               </div>
@@ -332,10 +336,10 @@ function ResetPasswordContent() {
                 {submitting ? (
                   <>
                     <Loader2 className="animate-spin" size={16} />
-                    Actualizando...
+                    {tr("Actualizando...", "Updating…")}
                   </>
                 ) : (
-                  "Restablecer contraseña"
+                  tr("Restablecer contraseña", "Reset password")
                 )}
               </button>
             </form>

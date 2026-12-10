@@ -2,12 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { Cookie, Check, X, Info } from "lucide-react";
+import { useTireProLocale } from "@/shared/useTireProLocale";
 
 // Window.gtag global lives in src/lib/marketplaceAnalytics.ts.
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID!;
 
 export default function CookieConsentBanner() {
+  const english = useTireProLocale() === "en";
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
@@ -75,11 +77,10 @@ export default function CookieConsentBanner() {
                   <div className="flex-1">
                     <h3 className="text-lg font-medium text-white flex items-center gap-2">
                       <Info size={16} className="text-[#1E76B6]" />
-                      Política de Cookies
+                      {english ? "Cookie preferences" : "Política de Cookies"}
                     </h3>
                     <p className="mt-2 text-sm text-gray-200">
-                      Usamos cookies para analizar el tráfico y mejorar la experiencia.
-                      Puedes aceptar o rechazar su uso.
+                      {english ? "We use optional analytics cookies to understand how the site is used. You can accept or decline them." : "Usamos cookies para analizar el tráfico y mejorar la experiencia. Puedes aceptar o rechazar su uso."}
                     </p>
                   </div>
                 </div>
@@ -91,14 +92,14 @@ export default function CookieConsentBanner() {
                   className="flex-1 sm:flex-initial py-2 px-4 bg-transparent border border-[#1E76B6] text-white rounded-md hover:bg-[#173D68] transition-colors duration-200 text-sm flex items-center justify-center gap-2"
                 >
                   <X size={16} />
-                  Rechazar
+                  {english ? "Decline" : "Rechazar"}
                 </button>
                 <button
                   onClick={handleAccept}
                   className="flex-1 sm:flex-initial py-2 px-4 bg-[#1E76B6] text-white font-medium rounded-md hover:bg-[#348CCB] transition-colors duration-200 text-sm flex items-center justify-center gap-2"
                 >
                   <Check size={16} />
-                  Aceptar cookies
+                  {english ? "Accept cookies" : "Aceptar cookies"}
                 </button>
               </div>
             </div>

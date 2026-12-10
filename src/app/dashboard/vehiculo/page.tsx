@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProCopy } from "@/shared/useTireProLocale";
+
 import React, {
   useState,
   useEffect,
@@ -210,6 +212,7 @@ function VehicleForm({
   existingTireCount?: number;
   children?: React.ReactNode;
 }) {
+  const tr = useTireProCopy();
   const set =
     (field: keyof VehicleFormData) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -227,7 +230,7 @@ function VehicleForm({
 
   return (
     <form onSubmit={onSubmit} className="p-6 space-y-4">
-      <FieldRow label="Placa">
+      <FieldRow label={tr("Placa", "Plate")}>
         <input
           type="text"
           value={data.placa}
@@ -240,7 +243,7 @@ function VehicleForm({
       </FieldRow>
 
       <div className="grid grid-cols-2 gap-3">
-        <FieldRow label="Kilometraje">
+        <FieldRow label={tr("Kilometraje", "Odometer (km)")}>
           <input
             type="number"
             value={data.kilometrajeActual}
@@ -250,7 +253,7 @@ function VehicleForm({
             className={inputCls}
           />
         </FieldRow>
-        <FieldRow label="Peso carga (kg)">
+        <FieldRow label={tr("Peso carga (kg)", "Cargo weight (kg)")}>
           <input
             type="number"
             value={data.pesoCarga}
@@ -263,18 +266,18 @@ function VehicleForm({
         </FieldRow>
       </div>
 
-      <FieldRow label="Tipo de carga">
+      <FieldRow label={tr("Tipo de carga", "Cargo type")}>
         <input
           type="text"
           value={data.carga}
           onChange={set("carga")}
           required
-          placeholder="ej: gas, líquido, seco"
+          placeholder={tr("ej: gas, líquido, seco", "e.g. gas, liquid, dry")}
           className={inputCls}
         />
       </FieldRow>
 
-      <FieldRow label="Tipo de vehículo">
+      <FieldRow label={tr("Tipo de vehículo", "Vehicle type")}>
         <div className="relative">
           <select
             value={data.tipovhc}
@@ -290,20 +293,20 @@ function VehicleForm({
         </div>
       </FieldRow>
 
-      <FieldRow label="Dueño (opcional)">
+      <FieldRow label={tr("Dueño (opcional)", "Owner (optional)")}>
         <input
           type="text"
           value={data.cliente}
           onChange={set("cliente")}
-          placeholder="Nombre del cliente"
+          placeholder={tr("Nombre del cliente", "Customer name")}
           className={inputCls}
         />
       </FieldRow>
 
       {/* Terreno / Operación */}
-      <FieldRow label={`Terreno: ${data.pctPavimento}% pavimento — ${100 - data.pctPavimento}% destapado`}>
+      <FieldRow label={tr(`Terreno: ${data.pctPavimento}% pavimento — ${100 - data.pctPavimento}% destapado`, `Terrain: ${data.pctPavimento}% paved · ${100 - data.pctPavimento}% unpaved`)}>
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-bold text-[#348CCB] w-16">Destapado</span>
+          <span className="text-[10px] font-bold text-[#348CCB] w-16">{tr("Destapado", "Unpaved")}</span>
           <input
             type="range"
             min={0}
@@ -313,11 +316,11 @@ function VehicleForm({
             onChange={(e) => onChange({ ...data, pctPavimento: Number(e.target.value) })}
             className="flex-1 accent-[#1E76B6] h-2"
           />
-          <span className="text-[10px] font-bold text-[#1E76B6] w-16 text-right">Pavimento</span>
+          <span className="text-[10px] font-bold text-[#1E76B6] w-16 text-right">{tr("Pavimento", "Paved")}</span>
         </div>
       </FieldRow>
 
-      <FieldRow label="Configuración de ejes">
+      <FieldRow label={tr("Configuración de ejes", "Axle configuration")}>
         <AxleConfigPicker
           value={data.configuracion}
           onChange={(next) => onChange({ ...data, configuracion: next })}
@@ -326,14 +329,14 @@ function VehicleForm({
 
       {/* Inflation pressure range — drives the baja/correcta/alta label in
           the inspection report. Left blank → defaults to 100–120 PSI. */}
-      <FieldRow label="Rango de presión de inflado (PSI)">
+      <FieldRow label={tr("Rango de presión de inflado (PSI)", "Inflation pressure range (PSI)")}>
         <div className="grid grid-cols-2 gap-3">
           <input
             type="number"
             value={data.presionMin}
             onChange={set("presionMin")}
             min={0}
-            placeholder="Mín. (100)"
+            placeholder={tr("Mín. (100)", "Min. (100)")}
             className={inputCls}
           />
           <input
@@ -341,12 +344,12 @@ function VehicleForm({
             value={data.presionMax}
             onChange={set("presionMax")}
             min={0}
-            placeholder="Máx. (120)"
+            placeholder={tr("Máx. (120)", "Max. (120)")}
             className={inputCls}
           />
         </div>
         <p className="text-[10px] text-gray-400 mt-1.5">
-          Si lo dejas vacío, se usa el rango por defecto 100–120 PSI.
+          {tr("Si lo dejas vacío, se usa el rango por defecto 100–120 PSI.", "Leave empty to use the default 100–120 PSI range.")}
         </p>
       </FieldRow>
 
@@ -355,7 +358,7 @@ function VehicleForm({
           className="flex items-center justify-between rounded-xl px-4 py-3 text-sm"
           style={{ background: "linear-gradient(135deg, #EBF5FF, #DDEEFF)", border: "1px solid rgba(30,118,182,0.2)" }}
         >
-          <span className="text-[#1E76B6] font-medium">Llantas asignadas</span>
+          <span className="text-[#1E76B6] font-medium">{tr("Llantas asignadas", "Assigned tires")}</span>
           <span className="font-bold text-[#173D68] text-lg">{existingTireCount}</span>
         </div>
       )}
@@ -368,7 +371,7 @@ function VehicleForm({
           onClick={onCancel}
           className="flex-1 border border-[#348CCB]/40 px-4 py-2.5 rounded-xl text-sm text-[#1E76B6] font-medium hover:bg-[#F0F7FF] transition-colors"
         >
-          Cancelar
+          {tr("Cancelar", "Cancel")}
         </button>
         <button
           type="submit"
@@ -419,6 +422,7 @@ function VehicleCard({
   onRemoveLeft,
   onEditDrivers,
 }: CardProps) {
+  const tr = useTireProCopy();
   const tc = tireCount(vehicle);
   const drivers = vehicle.drivers ?? [];
 
@@ -450,7 +454,7 @@ function VehicleCard({
             )}
             <div className="bg-white/10 rounded-lg px-2.5 py-1 text-center">
               <span className="text-lg font-black text-white leading-none">{tc}</span>
-              <span className="text-[8px] text-[#348CCB] block">llantas</span>
+              <span className="text-[8px] text-[#348CCB] block">{tr("llantas", "tires")}</span>
             </div>
           </div>
         </div>
@@ -463,20 +467,20 @@ function VehicleCard({
               <p className="font-semibold text-[#0A183A]">{(vehicle.kilometrajeActual ?? 0).toLocaleString()}</p>
             </div>
             <div>
-              <span className="text-gray-400 text-[10px]">Carga</span>
+              <span className="text-gray-400 text-[10px]">{tr("Carga", "Cargo")}</span>
               <p className="font-semibold text-[#0A183A] truncate">{vehicle.carga || "N/A"}</p>
             </div>
             <div>
-              <span className="text-gray-400 text-[10px]">Peso</span>
+              <span className="text-gray-400 text-[10px]">{tr("Peso", "Weight")}</span>
               <p className="font-semibold text-[#0A183A]">{vehicle.pesoCarga ?? 0} kg</p>
             </div>
             <div>
-              <span className="text-gray-400 text-[10px]">Cliente</span>
+              <span className="text-gray-400 text-[10px]">{tr("Cliente", "Customer")}</span>
               <p className="font-semibold text-[#0A183A] truncate">{vehicle.cliente ?? "Propio"}</p>
             </div>
             {vehicle.configuracion && (
               <div className="col-span-2">
-                <span className="text-gray-400 text-[10px]">Config. ejes</span>
+                <span className="text-gray-400 text-[10px]">{tr("Config. ejes", "Axle configuration")}</span>
                 <p className="font-semibold text-[#0A183A]">{vehicle.configuracion}</p>
               </div>
             )}
@@ -491,7 +495,7 @@ function VehicleCard({
                   <span className="text-[#0A183A] truncate">{d.nombre}</span>
                   {d.isPrimary && (
                     <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-[#1E76B6]/10 text-[#1E76B6] flex-shrink-0">
-                      Principal
+                      {tr("Principal", "Primary")}
                     </span>
                   )}
                 </div>
@@ -501,14 +505,14 @@ function VehicleCard({
 
           {vehicle.union.length > 0 && (
             <div className="pt-2 border-t border-gray-50">
-              <span className="text-gray-400 text-[10px]">Conectado con</span>
+              <span className="text-gray-400 text-[10px]">{tr("Conectado con", "Connected to")}</span>
               <div className="flex flex-wrap gap-1.5 mt-1">
                 {vehicle.union.map((p) => (
                   <span key={p} className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E76B6] bg-[#1E76B6]/8 px-2 py-1 rounded-lg">
                     {p.toUpperCase()}
                     <button
                       type="button"
-                      title="Desconectar"
+                      title={tr("Desconectar", "Disconnect")}
                       onClick={(e) => { e.stopPropagation(); onRemoveUnion(p.toUpperCase()); }}
                       className="ml-0.5 p-0.5 rounded-full text-[#1E76B6]/50 hover:text-white hover:bg-red-500 transition-colors"
                     >
@@ -527,13 +531,13 @@ function VehicleCard({
             onClick={onEdit}
             className="flex-1 flex items-center justify-center gap-1 text-[11px] font-medium py-1.5 rounded-lg text-[#1E76B6] hover:bg-[#1E76B6]/5 transition-colors"
           >
-            <Edit className="w-3 h-3" /> Editar
+            <Edit className="w-3 h-3" /> {tr("Editar", "Edit")}
           </button>
           <button
             onClick={onEditDrivers}
             className="flex-1 flex items-center justify-center gap-1 text-[11px] font-medium py-1.5 rounded-lg text-[#1E76B6] hover:bg-[#1E76B6]/5 transition-colors"
           >
-            <User className="w-3 h-3" /> Conductores
+            <User className="w-3 h-3" /> {tr("Conductores", "Drivers")}
           </button>
           <button
             onClick={onToggleUnion}
@@ -555,7 +559,7 @@ function VehicleCard({
             <div className="relative">
               <input
                 type="text"
-                placeholder="Buscar placa…"
+                placeholder={tr("Buscar placa…", "Search by plate…")}
                 value={plateInput}
                 onChange={(e) => onPlateChange(e.target.value.toUpperCase())}
                 onKeyDown={(e) => {
@@ -580,7 +584,7 @@ function VehicleCard({
               )}
               {plateInput.length > 0 && plateSuggestions.length === 0 && (
                 <div className="absolute z-50 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg px-3 py-2">
-                  <p className="text-xs text-gray-400">No se encontró placa "{plateInput}"</p>
+                  <p className="text-xs text-gray-400">{tr("No se encontró placa \"", "No plate found for “")}{plateInput}"</p>
                 </div>
               )}
             </div>
@@ -608,6 +612,7 @@ function DriverModal({
   onClose: () => void;
   onSaved: (drivers: Driver[]) => void;
 }) {
+  const tr = useTireProCopy();
   const [drivers, setDrivers] = useState<Driver[]>(
     initialDrivers.length > 0 ? initialDrivers : [],
   );
@@ -647,7 +652,7 @@ function DriverModal({
         headers: authHeaders(),
         body: JSON.stringify({ drivers: valid }),
       });
-      if (!res.ok) throw new Error((await res.json()).message ?? "Error al guardar");
+      if (!res.ok) throw new Error((await res.json()).message ?? tr("Error al guardar", "Couldn’t save changes."));
       const saved = await res.json();
       onSaved(saved);
     } catch (e: any) {
@@ -658,7 +663,7 @@ function DriverModal({
   }
 
   return (
-    <Modal title={`Conductores — ${vehiclePlaca}`} onClose={onClose}>
+    <Modal title={tr(`Conductores — ${vehiclePlaca}`, `Drivers — ${vehiclePlaca}`)} onClose={onClose}>
       <div className="p-5 space-y-4">
         {err && (
           <p className="text-xs font-semibold text-red-500 px-3 py-2 rounded-xl bg-red-50">{err}</p>
@@ -666,7 +671,7 @@ function DriverModal({
 
         {drivers.length === 0 && (
           <p className="text-sm text-[#348CCB]/60 text-center py-4">
-            Sin conductores asignados
+            {tr("Sin conductores asignados", "No assigned drivers")}
           </p>
         )}
 
@@ -678,7 +683,7 @@ function DriverModal({
           >
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#173D68]">
-                Conductor {i + 1}
+                {tr("Conductor", "Driver")} {i + 1}
               </span>
               <button
                 onClick={() => removeDriver(i)}
@@ -695,7 +700,7 @@ function DriverModal({
                     type="text"
                     value={d.nombre}
                     onChange={(e) => updateDriver(i, "nombre", e.target.value)}
-                    placeholder="Nombre"
+                    placeholder={tr("Nombre", "Name")}
                     maxLength={100}
                     className={`${inputCls} pl-8 text-xs`}
                   />
@@ -723,7 +728,7 @@ function DriverModal({
                 onChange={() => updateDriver(i, "isPrimary", true)}
                 className="accent-[#1E76B6]"
               />
-              <span className="text-[10px] font-medium text-[#173D68]">Conductor principal</span>
+              <span className="text-[10px] font-medium text-[#173D68]">{tr("Conductor principal", "Primary driver")}</span>
             </label>
           </div>
         ))}
@@ -738,7 +743,7 @@ function DriverModal({
           }}
         >
           <Plus className="w-3.5 h-3.5" />
-          Agregar Conductor {drivers.length >= 3 && "(máx. 3)"}
+          {tr("Agregar Conductor", "Add driver")} {drivers.length >= 3 && tr("(máx. 3)", "(max. 3)")}
         </button>
 
         <div className="flex gap-3 pt-1">
@@ -746,7 +751,7 @@ function DriverModal({
             onClick={onClose}
             className="flex-1 border border-[#348CCB]/40 px-4 py-2.5 rounded-xl text-sm text-[#1E76B6] font-medium hover:bg-[#F0F7FF] transition-colors"
           >
-            Cancelar
+            {tr("Cancelar", "Cancel")}
           </button>
           <button
             onClick={save}
@@ -754,7 +759,7 @@ function DriverModal({
             className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm text-white font-semibold transition-all hover:opacity-90 disabled:opacity-50"
             style={{ background: "linear-gradient(135deg, #1E76B6, #173D68)" }}
           >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Guardar"}
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : tr("Guardar", "Save")}
           </button>
         </div>
       </div>
@@ -773,6 +778,7 @@ function CreateDriversSection({
   drivers: Driver[];
   onChange: (d: Driver[]) => void;
 }) {
+  const tr = useTireProCopy();
   function add() {
     if (drivers.length >= 3) return;
     onChange([...drivers, { nombre: "", telefono: "", isPrimary: drivers.length === 0 }]);
@@ -799,7 +805,7 @@ function CreateDriversSection({
   return (
     <div>
       <label className="block text-xs font-semibold text-[#173D68] uppercase tracking-wider mb-1.5">
-        Conductores (opcional)
+        {tr("Conductores (opcional)", "Drivers (optional)")}
       </label>
 
       {drivers.map((d, i) => (
@@ -808,7 +814,7 @@ function CreateDriversSection({
             type="text"
             value={d.nombre}
             onChange={(e) => update(i, "nombre", e.target.value)}
-            placeholder="Nombre"
+            placeholder={tr("Nombre", "Name")}
             maxLength={100}
             className={`${inputCls} flex-1 text-xs`}
           />
@@ -836,7 +842,7 @@ function CreateDriversSection({
           onClick={add}
           className="flex items-center gap-1 text-[10px] font-semibold text-[#1E76B6] hover:opacity-70 transition-opacity mt-1"
         >
-          <Plus className="w-3 h-3" /> Agregar conductor
+          <Plus className="w-3 h-3" /> {tr("Agregar conductor", "Add driver")}
         </button>
       )}
     </div>
@@ -848,6 +854,7 @@ function CreateDriversSection({
 // =============================================================================
 
 export default function VehiculoPage() {
+  const tr = useTireProCopy();
   const router = useRouter();
 
   const [vehicles, setVehicles]   = useState<Vehicle[]>([]);
@@ -883,11 +890,11 @@ export default function VehiculoPage() {
     setError("");
     try {
       const res = await fetch(`${API_BASE}/vehicles?companyId=${cId}`, { headers: authHeaders() });
-      if (!res.ok) throw new Error("Error al cargar vehículos");
+      if (!res.ok) throw new Error(tr("Error al cargar vehículos", "Couldn’t load vehicles."));
       const data: Vehicle[] = await res.json();
       setVehicles(data.map(normalise));
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : tr("Error inesperado", "Something went wrong. Try again."));
     } finally {
       setLoading(false);
     }
@@ -913,12 +920,12 @@ export default function VehiculoPage() {
   const filterOptions: FilterOption[] = useMemo(() => [
     {
       key: "tipo",
-      label: "Tipo",
+      label: tr("Tipo", "Type"),
       options: ["Todos", ...Array.from(new Set(vehicles.map((v) => labelFor(v.tipovhc)))).sort()],
     },
     {
       key: "config",
-      label: "Configuración",
+      label: tr("Configuración", "Configuration"),
       options: ["Todos", ...Array.from(new Set(vehicles.filter(v => v.configuracion).map((v) => v.configuracion!))).sort()],
     },
   ], [vehicles]);
@@ -996,14 +1003,14 @@ export default function VehiculoPage() {
           ...(validDrivers.length > 0 ? { drivers: validDrivers } : {}),
         }),
       });
-      if (!res.ok) throw new Error((await res.json()).message ?? "Error al crear");
+      if (!res.ok) throw new Error((await res.json()).message ?? tr("Error al crear", "Couldn’t create."));
       const vehicle = await res.json();
       setVehicles((prev) => [...prev, normalise(vehicle)]);
       setCreateForm(BLANK_FORM);
       setCreateDrivers([]);
       setShowCreate(false);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : tr("Error inesperado", "Something went wrong. Try again."));
     }
   }
 
@@ -1048,12 +1055,12 @@ export default function VehiculoPage() {
           presionMax:     presionMax === "" ? null : Number(presionMax),
         }),
       });
-      if (!res.ok) throw new Error((await res.json()).message ?? "Error al editar");
+      if (!res.ok) throw new Error((await res.json()).message ?? tr("Error al editar", "Couldn’t edit."));
       const vehicle = await res.json();
       setVehicles((prev) => prev.map((v) => v.id === vehicle.id ? normalise(vehicle) : v));
       setVehicleToEdit(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : tr("Error inesperado", "Something went wrong. Try again."));
     }
   }
 
@@ -1064,11 +1071,11 @@ export default function VehiculoPage() {
         method: "DELETE",
         headers: authHeaders(),
       });
-      if (!res.ok) throw new Error((await res.json()).message ?? "Error al eliminar");
+      if (!res.ok) throw new Error((await res.json()).message ?? tr("Error al eliminar", "Couldn’t delete."));
       setVehicles((prev) => prev.filter((v) => v.id !== id));
       setVehicleToDelete(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : tr("Error inesperado", "Something went wrong. Try again."));
     }
   }
 
@@ -1082,7 +1089,7 @@ export default function VehiculoPage() {
         headers: authHeaders(),
         body: JSON.stringify({ placa }),
       });
-      if (!res.ok) throw new Error((await res.json()).message ?? "Error al unir");
+      if (!res.ok) throw new Error((await res.json()).message ?? tr("Error al unir", "Couldn’t connect."));
       const updated = await res.json();
       setVehicles((prev) => {
         let next = prev.map((v) => v.id === updated.id ? normalise(updated) : v);
@@ -1095,7 +1102,7 @@ export default function VehiculoPage() {
       setPlateInputs((p) => ({ ...p, [vehicleId]: "" }));
       setShowUnionInput((p) => ({ ...p, [vehicleId]: false }));
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : tr("Error inesperado", "Something went wrong. Try again."));
     }
   }
 
@@ -1107,7 +1114,7 @@ export default function VehiculoPage() {
         headers: authHeaders(),
         body: JSON.stringify({ placa: targetPlaca }),
       });
-      if (!res.ok) throw new Error((await res.json()).message ?? "Error al eliminar unión");
+      if (!res.ok) throw new Error((await res.json()).message ?? tr("Error al eliminar unión", "Couldn’t disconnect."));
       const updated = await res.json();
       const sourcePlaca = updated.placa?.toUpperCase() ?? "";
       setVehicles((prev) => {
@@ -1123,7 +1130,7 @@ export default function VehiculoPage() {
       });
       setUnionToDelete(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : tr("Error inesperado", "Something went wrong. Try again."));
     }
   }
 
@@ -1153,7 +1160,7 @@ export default function VehiculoPage() {
         headers: authHeaders(),
         body: JSON.stringify({ placa }),
       });
-      if (!res.ok) throw new Error((await res.json()).message ?? "Error al unir");
+      if (!res.ok) throw new Error((await res.json()).message ?? tr("Error al unir", "Couldn’t connect."));
       const updated = await res.json();
       setVehicles((prev) => {
         let next = prev.map((v) => v.id === updated.id ? normalise(updated) : v);
@@ -1165,7 +1172,7 @@ export default function VehiculoPage() {
       });
       setPlateInputs((p) => ({ ...p, [vehicleId]: "" }));
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : tr("Error inesperado", "Something went wrong. Try again."));
     }
   }
 
@@ -1208,11 +1215,11 @@ export default function VehiculoPage() {
       >
         <div>
           <h1 className="font-black text-[#0A183A] text-lg leading-none tracking-tight">
-            Mis Vehiculos
+            {tr("Mis Vehiculos", "Vehicles")}
           </h1>
           <p className="text-xs text-[#348CCB] mt-0.5 flex items-center gap-1">
             <Calendar className="w-3 h-3" />
-            {vehicles.length} vehiculo{vehicles.length !== 1 ? "s" : ""}
+            {vehicles.length} {tr("vehiculo", "vehicle")}{vehicles.length !== 1 ? "s" : ""}
             {vehicles.reduce((s, v) => s + tireCount(v), 0) > 0 && ` · ${vehicles.reduce((s, v) => s + tireCount(v), 0)} llantas`}
           </p>
         </div>
@@ -1221,7 +1228,7 @@ export default function VehiculoPage() {
           className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
           style={{ background: "linear-gradient(135deg, #1E76B6, #173D68)" }}
         >
-          <Plus className="w-4 h-4" /> Nuevo
+          <Plus className="w-4 h-4" /> {tr("Nuevo", "New")}
         </button>
       </div>
 
@@ -1240,13 +1247,13 @@ export default function VehiculoPage() {
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-32 text-[#1E76B6]">
             <Loader2 className="w-6 h-6 animate-spin" />
-            <span className="text-sm font-medium">Cargando vehiculos...</span>
+            <span className="text-sm font-medium">{tr("Cargando vehiculos...", "Loading vehicles…")}</span>
           </div>
         ) : vehicles.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-32 gap-3">
             <Truck className="w-12 h-12 text-gray-300" />
-            <p className="text-gray-500 text-sm font-medium">Sin vehiculos registrados</p>
-            <p className="text-gray-400 text-xs">Usa el boton de arriba para añadir tu primer vehiculo</p>
+            <p className="text-gray-500 text-sm font-medium">{tr("Sin vehiculos registrados", "No vehicles registered")}</p>
+            <p className="text-gray-400 text-xs">{tr("Usa el boton de arriba para añadir tu primer vehiculo", "Use the button above to add your first vehicle.")}</p>
           </div>
         ) : (
           <div className="space-y-8">
@@ -1255,7 +1262,7 @@ export default function VehiculoPage() {
               <section>
                 <div className="flex items-center gap-3 mb-4">
                   <h2 className="text-xs font-bold uppercase tracking-wider text-[#348CCB]">
-                    Vehiculos Conectados
+                    {tr("Vehiculos Conectados", "Connected vehicles")}
                   </h2>
                   <div className="flex-1 h-px bg-gray-200" />
                 </div>
@@ -1292,7 +1299,7 @@ export default function VehiculoPage() {
               <section>
                 <div className="flex items-center gap-3 mb-4">
                   <h2 className="text-xs font-bold uppercase tracking-wider text-[#348CCB]">
-                    Vehiculos{connectedGroups.length > 0 ? " Individuales" : ""}
+                    {tr("Vehiculos", "Vehicles")}{connectedGroups.length > 0 ? tr(" Individuales", " (standalone)") : ""}
                   </h2>
                   <div className="flex-1 h-px bg-gray-200" />
                 </div>
@@ -1304,7 +1311,7 @@ export default function VehiculoPage() {
 
             {filtered.length === 0 && vehicles.length > 0 && (
               <div className="text-center py-16 text-gray-400">
-                <p className="text-sm">Sin resultados para los filtros seleccionados</p>
+                <p className="text-sm">{tr("Sin resultados para los filtros seleccionados", "No vehicles match your filters.")}</p>
               </div>
             )}
           </div>
@@ -1326,13 +1333,13 @@ export default function VehiculoPage() {
       {/* -- Modals -- */}
 
       {showCreate && (
-        <Modal title="Nuevo Vehiculo" onClose={() => { setShowCreate(false); setCreateDrivers([]); }}>
+        <Modal title={tr("Nuevo Vehiculo", "New vehicle")} onClose={() => { setShowCreate(false); setCreateDrivers([]); }}>
           <VehicleForm
             data={createForm}
             onChange={setCreateForm}
             onSubmit={handleCreate}
             onCancel={() => { setShowCreate(false); setCreateDrivers([]); }}
-            label="Crear Vehiculo"
+            label={tr("Crear Vehiculo", "Create vehicle")}
           >
             <CreateDriversSection drivers={createDrivers} onChange={setCreateDrivers} />
           </VehicleForm>
@@ -1340,43 +1347,43 @@ export default function VehiculoPage() {
       )}
 
       {vehicleToEdit && (
-        <Modal title="Editar Vehiculo" onClose={() => setVehicleToEdit(null)}>
+        <Modal title={tr("Editar Vehiculo", "Edit vehicle")} onClose={() => setVehicleToEdit(null)}>
           <VehicleForm
             data={editForm}
             onChange={setEditForm}
             onSubmit={handleEdit}
             onCancel={() => setVehicleToEdit(null)}
-            label="Guardar Cambios"
+            label={tr("Guardar Cambios", "Save changes")}
             existingTireCount={tireCount(vehicleToEdit)}
           />
         </Modal>
       )}
 
       {vehicleToDelete && (
-        <Modal title="Confirmar Eliminacion" onClose={() => setVehicleToDelete(null)} danger>
+        <Modal title={tr("Confirmar Eliminacion", "Confirm deletion")} onClose={() => setVehicleToDelete(null)} danger>
           <div className="p-6 space-y-5">
             <div className="rounded-xl p-4 text-sm bg-gray-50 border border-gray-200">
               <p className="text-[#173D68]">
-                ¿Eliminar el vehiculo{" "}
+                {tr("¿Eliminar el vehiculo", "Delete vehicle")}{" "}
                 <span className="font-black text-[#0A183A] tracking-widest">
                   {vehicleToDelete.placa.toUpperCase()}
                 </span>
                 ?
               </p>
-              <p className="text-gray-500 text-xs mt-1">Sus llantas quedarán sin asignar.</p>
+              <p className="text-gray-500 text-xs mt-1">{tr("Sus llantas quedarán sin asignar.", "Its tires will be unassigned.")}</p>
             </div>
             <div className="flex gap-3">
               <button
                 onClick={() => setVehicleToDelete(null)}
                 className="flex-1 border border-gray-300 px-4 py-2.5 rounded-xl text-sm text-gray-600 font-medium hover:bg-gray-50 transition-colors"
               >
-                Cancelar
+                {tr("Cancelar", "Cancel")}
               </button>
               <button
                 onClick={() => handleDelete(vehicleToDelete.id)}
                 className="flex-1 px-4 py-2.5 rounded-xl text-sm text-white font-semibold transition-all hover:opacity-90 bg-red-500"
               >
-                Eliminar
+                {tr("Eliminar", "Delete")}
               </button>
             </div>
           </div>
@@ -1401,11 +1408,11 @@ export default function VehiculoPage() {
       )}
 
       {unionToDelete && (
-        <Modal title="Eliminar Conexion" onClose={() => setUnionToDelete(null)}>
+        <Modal title={tr("Eliminar Conexion", "Remove connection")} onClose={() => setUnionToDelete(null)}>
           <div className="p-6 space-y-5">
             <div className="rounded-xl p-4 text-sm bg-gray-50 border border-gray-200">
               <p className="text-[#173D68]">
-                ¿Eliminar la conexion con{" "}
+                {tr("¿Eliminar la conexion con", "Remove the connection to")}{" "}
                 <span className="font-black text-[#0A183A] tracking-widest">
                   {unionToDelete.targetPlaca.toUpperCase()}
                 </span>
@@ -1417,14 +1424,14 @@ export default function VehiculoPage() {
                 onClick={() => setUnionToDelete(null)}
                 className="flex-1 border border-gray-300 px-4 py-2.5 rounded-xl text-sm text-gray-600 font-medium hover:bg-gray-50 transition-colors"
               >
-                Cancelar
+                {tr("Cancelar", "Cancel")}
               </button>
               <button
                 onClick={() => handleRemoveUnion(unionToDelete.sourceId, unionToDelete.targetPlaca)}
                 className="flex-1 px-4 py-2.5 rounded-xl text-sm text-white font-semibold transition-all hover:opacity-90"
                 style={{ background: "linear-gradient(135deg, #1E76B6, #173D68)" }}
               >
-                Eliminar Conexion
+                {tr("Eliminar Conexion", "Remove connection")}
               </button>
             </div>
           </div>

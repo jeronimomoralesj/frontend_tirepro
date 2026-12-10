@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProCopy } from "@/shared/useTireProLocale";
+
 import React, { useState, useRef, useEffect } from "react";
 import {
   Upload, Download, Info, ChevronDown,
@@ -70,6 +72,7 @@ function CardTitle({ icon: Icon, title, sub }: { icon: React.ElementType; title:
 // =============================================================================
 
 export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
+  const tr = useTireProCopy();
   const [file,             setFile]             = useState<File | null>(null);
   const [loading,          setLoading]          = useState(false);
   const [message,          setMessage]          = useState<string>();
@@ -97,7 +100,7 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
   async function pickFile(f: File | null) {
     if (!f) return;
     if (!f.name.match(/\.(xlsx|xls|csv)$/i)) {
-      setMessage("Solo se permiten archivos .xlsx, .xls o .csv");
+      setMessage(tr("Solo se permiten archivos .xlsx, .xls o .csv", "Use a .xlsx, .xls, or .csv file."));
       setMessageType("error");
       return;
     }
@@ -110,14 +113,14 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
     try {
       const res = await analyzeBulkFile(f);
       if (!res.headers.length) {
-        setMessage("El archivo está vacío o no se pudo leer.");
+        setMessage(tr("El archivo está vacío o no se pudo leer.", "The file is empty or unreadable."));
         setMessageType("error");
         setFile(null);
       } else {
         setAnalysis(res);
       }
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "No se pudo analizar el archivo.");
+      setMessage(err instanceof Error ? err.message : tr("No se pudo analizar el archivo.", "Couldn’t analyze the file."));
       setMessageType("error");
       setFile(null);
     } finally {
@@ -158,12 +161,12 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
     setMessage(undefined);
 
     if (!file) {
-      setMessage("Seleccione un archivo Excel (.xls/.xlsx).");
+      setMessage(tr("Seleccione un archivo Excel (.xls/.xlsx).", "Choose an Excel file (.xls or .xlsx)."));
       setMessageType("error");
       return;
     }
     if (!companyId) {
-      setMessage("No se encontró companyId. Vuelva a iniciar sesión.");
+      setMessage(tr("No se encontró companyId. Vuelva a iniciar sesión.", "No company found. Sign in again."));
       setMessageType("error");
       return;
     }
@@ -192,7 +195,7 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
         ? `\n\nIDs renombrados con *:\n${renamedWarnings.map((w: string) => `• ${w}`).join("\n")}`
         : "";
 
-      setMessage((data.message ?? "Carga masiva completada con éxito.") + renamedNote);
+      setMessage((data.message ?? tr("Carga masiva completada con éxito.", "Bulk import complete.")) + renamedNote);
       setMessageType("success");
 
       // Backend already persisted a BulkUploadSnapshot — just bump the
@@ -201,7 +204,7 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
 
       clearFile();
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Error inesperado en la carga masiva.");
+      setMessage(err instanceof Error ? err.message : tr("Error inesperado en la carga masiva.", "Couldn’t finish the import."));
       setMessageType("error");
     } finally {
       setLoading(false);
@@ -251,7 +254,7 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
           >
             <div className="flex items-center gap-3">
               <Info className="w-4 h-4 text-[#1E76B6]" />
-              <p className="text-sm font-bold text-[#0A183A]">Instrucciones para la Carga Masiva</p>
+              <p className="text-sm font-bold text-[#0A183A]">{tr("Instrucciones para la Carga Masiva", "Bulk import instructions")}</p>
             </div>
             <ChevronDown
               className="w-4 h-4 text-[#0A183A]/25 transition-transform"
@@ -265,7 +268,7 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
               style={{ borderTop: "1px solid rgba(10,24,58,0.06)" }}
             >
               <p className="text-xs text-[#0A183A]/40 pt-4">
-                Para subir las llantas asegúrate de tener estos campos con estos títulos en tu archivo Excel:
+                {tr("Para subir las llantas asegúrate de tener estos campos con estos títulos en tu archivo Excel:", "Use these column names in your spreadsheet before uploading:")}
               </p>
 
               <div className="flex flex-wrap gap-1.5">
@@ -281,7 +284,7 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
 
               <div>
                 <p className="text-[11px] font-bold text-[#0A183A]/50 uppercase tracking-wider mb-2">
-                  Video tutorial
+                  {tr("Video tutorial", "Video tutorial")}
                 </p>
                 <div
                   className="rounded-xl overflow-hidden"
@@ -291,7 +294,7 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
                     className="w-full"
                     style={{ height: 220 }}
                     src="https://www.youtube.com/embed/AgFnH-jGVoc"
-                    title="Tutorial carga masiva"
+                    title={tr("Tutorial carga masiva", "Bulk import tutorial")}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
@@ -304,7 +307,7 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
                 className="flex items-center gap-2 text-xs font-bold text-[#1E76B6] hover:opacity-70 transition-opacity"
               >
                 <Download className="w-3.5 h-3.5" />
-                Descargar Plantilla Excel
+                {tr("Descargar Plantilla Excel", "Download Excel template")}
               </button>
             </div>
           )}
@@ -317,7 +320,7 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
             <Card className="p-4 sm:p-5">
               <CardTitle
                 icon={Sparkles}
-                title="Sube tu archivo — la IA hace el resto"
+                title={tr("Sube tu archivo — la IA hace el resto", "Upload your file for AI-assisted import")}
                 sub="Cualquier estructura de columnas: la IA detecta y mapea los datos por ti"
               />
 
@@ -346,11 +349,11 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
                 </div>
 
                 <div className="text-center">
-                  <p className="text-sm font-black text-[#0A183A]">Seleccione un archivo</p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">o arrastre y suelte aquí</p>
+                  <p className="text-sm font-black text-[#0A183A]">{tr("Seleccione un archivo", "Choose a file")}</p>
+                  <p className="text-[11px] text-gray-400 mt-0.5">{tr("o arrastre y suelte aquí", "or drag it here")}</p>
                 </div>
 
-                <p className="text-[10px] text-gray-400">Formatos permitidos: .xlsx, .xls, .csv</p>
+                <p className="text-[10px] text-gray-400">{tr("Formatos permitidos: .xlsx, .xls, .csv", "Accepted file types: .xlsx, .xls, .csv")}</p>
               </div>
             </Card>
           )}
@@ -361,8 +364,8 @@ export default function CargaMasiva({ language = "es" }: CargaMasivaProps) {
               <div className="flex flex-col items-center justify-center gap-3 py-10">
                 <Loader2 className="w-8 h-8 animate-spin text-[#A374FF]" />
                 <div className="text-center">
-                  <p className="text-sm font-black text-[#0A183A]">Analizando tu archivo con IA…</p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">Detectando columnas y validando datos</p>
+                  <p className="text-sm font-black text-[#0A183A]">{tr("Analizando tu archivo con IA…", "Analyzing your file…")}</p>
+                  <p className="text-[11px] text-gray-400 mt-0.5">{tr("Detectando columnas y validando datos", "Detecting columns and checking data")}</p>
                 </div>
                 {file && <p className="text-[10px] text-gray-400">{file.name}</p>}
               </div>
