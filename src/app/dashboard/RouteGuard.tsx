@@ -32,7 +32,7 @@ const ROUTE_ACCESS: Record<string, RouteRule> = {
   // live on /marketplace). Admin-only destructive actions still gate
   // per-page (e.g. /agregar, /cupones).
   "/dashboard/resumen":      { plans: ["plus", "pro"], deniedRoles: [...REGULAR_ROLES] },
-  "/dashboard/analista":     { plans: ["plus", "pro"], deniedRoles: [...REGULAR_ROLES] },
+  "/dashboard/attention":    { plans: ["plus", "pro"], deniedRoles: [...REGULAR_ROLES] },
   "/dashboard/detalle":      { plans: ["plus", "pro"], deniedRoles: [...REGULAR_ROLES] },
   "/dashboard/inventario":   { plans: ["plus", "pro"], deniedRoles: [...REGULAR_ROLES] },
   "/dashboard/vehiculo":     { plans: ["plus", "pro"], deniedRoles: [...REGULAR_ROLES] },

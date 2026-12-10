@@ -2,7 +2,7 @@
 
 import { useTireProLocale } from "@/shared/useTireProLocale";
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useId } from 'react';
 import { SlidersHorizontal, X, Search, ChevronDown, Plus, Trash2, Calendar } from 'lucide-react';
 import {
   AdvancedCondition,
@@ -22,6 +22,8 @@ export interface FilterOption {
 }
 
 interface FilterFabProps {
+  /** In the overview, join the page toolbar instead of covering the content. */
+  placement?: "floating" | "toolbar";
   /** Named filter dropdowns (marca, eje, vida, etc.) */
   filters: FilterOption[];
   /** Current selected values — key: selected value */
@@ -53,6 +55,7 @@ interface FilterFabProps {
 const ALL = 'Todos';
 
 export default function FilterFab({
+  placement = "floating",
   filters,
   values,
   onChange,
@@ -73,6 +76,9 @@ export default function FilterFab({
   const tr = (es: string, english: string) => en ? english : es;
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
   const advEnabled = Array.isArray(advancedConditions) && !!onAdvancedChange;
   const adv = advancedConditions ?? [];
   const dateEnabled  = !!onDateChange;
@@ -99,16 +105,28 @@ export default function FilterFab({
     updateAdv([...adv, newCondition()]);
   }
 
-  // Close on outside click
   useEffect(() => {
     if (!open) return;
-    function handle(e: MouseEvent) {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+    closeRef.current?.focus();
+    function handleOutside(e: MouseEvent) {
+      const target = e.target as Node;
+      if (panelRef.current && !panelRef.current.contains(target) && !triggerRef.current?.contains(target)) {
         setOpen(false);
       }
     }
-    document.addEventListener('mousedown', handle);
-    return () => document.removeEventListener('mousedown', handle);
+    function handleKeyboard(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus({ preventScroll: true });
+      }
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKeyboard);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKeyboard);
+    };
   }, [open]);
 
   function clearAll() {
@@ -123,9 +141,13 @@ export default function FilterFab({
     <>
       {/* FAB button */}
       <button
+        type="button"
+        ref={triggerRef}
+        aria-expanded={open}
+        aria-controls={panelId}
         onClick={() => setOpen(!open)}
-        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-bold text-white transition-all hover:scale-105 active:scale-95"
-        style={{
+        className={placement === "toolbar" ? "tirepro-filter-trigger" : "fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-bold text-white transition-all hover:scale-105 active:scale-95"}
+        style={placement === "toolbar" ? undefined : {
           background: 'linear-gradient(135deg, #0A183A, #173D68)',
           boxShadow: '0 8px 32px -8px rgba(10,24,58,0.35)',
         }}
@@ -143,7 +165,7 @@ export default function FilterFab({
       </button>
 
       {/* Active filter badges (shown when panel is closed and filters active) */}
-      {!open && activeCount > 0 && (
+      {placement === "floating" && !open && activeCount > 0 && (
         <div className="fixed bottom-20 right-6 z-40 flex flex-wrap gap-1.5 max-w-xs justify-end">
           {filters
             .filter((f) => values[f.key] && values[f.key] !== ALL)
@@ -221,7 +243,10 @@ export default function FilterFab({
       {open && (
         <div
           ref={panelRef}
-          className="fixed bottom-6 right-6 z-50 w-[min(20rem,calc(100vw-3rem))] max-h-[70vh] rounded-2xl overflow-hidden flex flex-col"
+          id={panelId}
+          aria-label={tr("Filtros", "Filters")}
+          role="dialog"
+          className={placement === "toolbar" ? "tirepro-filter-panel fixed z-50 rounded-2xl overflow-hidden flex flex-col" : "fixed bottom-6 right-6 z-50 w-[min(20rem,calc(100vw-3rem))] max-h-[70vh] rounded-2xl overflow-hidden flex flex-col"}
           style={{
             background: 'rgba(255,255,255,0.9)',
             backdropFilter: 'saturate(180%) blur(14px)',
@@ -257,8 +282,11 @@ export default function FilterFab({
                 </button>
               )}
               <button
-                onClick={() => setOpen(false)}
-                className="p-1 rounded-lg hover:bg-gray-100 transition-colors"
+                type="button"
+                ref={closeRef}
+                aria-label={tr("Cerrar filtros", "Close filters")}
+                onClick={() => { setOpen(false); triggerRef.current?.focus({ preventScroll: true }); }}
+                className="min-h-11 min-w-11 grid place-items-center rounded-lg hover:bg-gray-100 transition-colors"
               >
                 <X className="w-4 h-4 text-gray-400" />
               </button>

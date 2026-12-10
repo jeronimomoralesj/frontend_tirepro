@@ -1,9 +1,12 @@
 "use client";
 
 import { useTireProLocale } from "@/shared/useTireProLocale";
+import { costPerKilometerToCostPerMile, createUsdFormatters, resolveFleetDisplayProfile, US_FLEET_DISPLAY_PROFILE } from "@/shared/fleetDisplayUnits";
 
 import { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue, startTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import styles from "../dashboard-workspace.module.css";
 import {
   Download,
   Loader2,
@@ -11,7 +14,7 @@ import {
   Calendar,
   AlertCircle,
   X,
-  HelpCircle,
+  Sparkles,
   Pencil,
   ChevronUp,
   ChevronDown,
@@ -54,7 +57,6 @@ import TanqueMilimetro from "../cards/tanqueMilimetro";
 import ProyeccionVida from "../cards/ProyeccionVida";
 import FilterFab from "../components/FilterFab";
 import type { FilterOption } from "../components/FilterFab";
-import AnaFab from "../components/AnaFab";
 import LazyMount from "@/shared/LazyMount";
 import { AdvancedCondition, passAllAdvanced } from "@/shared/advancedFilters";
 import InspectionsDayReportCard from "@/shared/InspectionsDayReportCard";
@@ -151,10 +153,12 @@ function toMonthKey(fecha: string | Date): string {
 function CardWrap({
   title,
   description,
+  helpLabel,
   children,
 }: {
   title: string;
   description?: string;
+  helpLabel: string;
   children: React.ReactNode;
 }) {
   return (
@@ -171,16 +175,13 @@ function CardWrap({
           style={{ borderBottom: '1px solid rgba(10,24,58,0.06)' }}
         >
           <h2 className="text-sm font-bold text-[#0A183A] truncate">{title}</h2>
-          {description && (
-            <div className="group relative cursor-pointer shrink-0 print:hidden">
-              <HelpCircle className="text-[#173D68]/40 hover:text-[#173D68] transition-colors" size={18} />
-              <div className="absolute z-20 top-full mt-2 right-0 bg-[#0A183A] text-white text-xs p-3 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 w-52 pointer-events-none shadow-xl"
-                   style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
-                <p>{description}</p>
-              </div>
-            </div>
-          )}
         </div>
+        {description && (
+          <details className={styles.chartHelp}>
+            <summary>{helpLabel}</summary>
+            <p>{description}</p>
+          </details>
+        )}
         <div className="p-4 sm:p-6">
           <div className="h-64 sm:h-72">{children}</div>
         </div>
@@ -300,9 +301,17 @@ export default function ResumenPage() {
   const en = useTireProLocale() === "en";
   const locale = en ? "en-US" : "es-CO";
   const tr = (es: string, english: string) => en ? english : es;
-  // Display units reflect the existing source data; locale is not a currency conversion.
-  const money = (n: number) => en ? new Intl.NumberFormat("en-US", { style: "currency", currency: "COP", currencyDisplay: "code", maximumFractionDigits: 2 }).format(n) : fmtCOP(n);
-  const compactMoney = (n: number) => en ? money(n) : fmtCOPCompact(n);
+  const [usFleetDisplay, setUsFleetDisplay] = useState(false);
+  const [displayProfileFailed, setDisplayProfileFailed] = useState(false);
+  const [displayProfileReady, setDisplayProfileReady] = useState(
+    process.env.NEXT_PUBLIC_US_FLEET_DISPLAY_ENABLED !== "true",
+  );
+  const usd = useMemo(() => createUsdFormatters(locale), [locale]);
+  const money = (n: number) => usFleetDisplay ? usd.money.format(n) : en ? new Intl.NumberFormat("en-US", { style: "currency", currency: "COP", currencyDisplay: "code", maximumFractionDigits: 2 }).format(n) : fmtCOP(n);
+  const compactMoney = (n: number) => usFleetDisplay ? usd.compactMoney.format(n) : en ? money(n) : fmtCOPCompact(n);
+  const rate = (n: number) => usFleetDisplay ? usd.rate.format(costPerKilometerToCostPerMile(n)) : money(+n.toFixed(1));
+  const distanceRate = usFleetDisplay ? tr("por milla", "per mile") : tr("por km", "per km");
+  const moneyAxis = (n: number) => usFleetDisplay ? usd.compactMoney.format(n) : `${(n / 1e6).toFixed(1)}M`;
   const router = useRouter();
   // Raw tires as they stream in (unthrottled counter source — drives the
   // progress bar). `tires` below is the frozen snapshot used by charts.
@@ -355,6 +364,24 @@ export default function ResumenPage() {
     setLoading(true);
     setStreaming(true);
     setLoadedTires(0);
+
+    if (process.env.NEXT_PUBLIC_US_FLEET_DISPLAY_ENABLED === "true") {
+      setDisplayProfileReady(false);
+      setDisplayProfileFailed(false);
+      authFetch(`${API_BASE}/companies/me/display-profile`, { signal: controller.signal, cache: "no-store" })
+        .then((response) => response.ok ? response.json() : null)
+        .then((body) => {
+          if (controller.signal.aborted) return;
+          const profile = resolveFleetDisplayProfile(user.companyId!, body);
+          if (!profile) {
+            setDisplayProfileFailed(true);
+            return;
+          }
+          setUsFleetDisplay(profile === US_FLEET_DISPLAY_PROFILE);
+          setDisplayProfileReady(true);
+        })
+        .catch(() => { if (!controller.signal.aborted) setDisplayProfileFailed(true); });
+    }
 
     // Read stats.tires for the progress bar denominator via the shared
     // cache. Sidebar + RouteGuard + root redirect fetch the same object
@@ -860,13 +887,13 @@ export default function ResumenPage() {
 
   const ALL_WIDGETS: WidgetDef[] = [
     // -- Resumen native --
-    { id: "cpk_evolution",       label: tr("CPK Proyectado", "Projected cost per km") },
+    { id: "cpk_evolution",       label: usFleetDisplay ? tr("Costo proyectado por milla", "Projected cost per mile") : tr("CPK Proyectado", "Projected cost per km") },
     { id: "por_vida",            label: tr("Llantas por Vida", "Tires by lifecycle") },
     { id: "inversion_mensual",   label: tr("Inversión Mensual", "Monthly tire spend") },
     { id: "por_marca",           label: tr("Llantas por Marca", "Tires by brand") },
     { id: "dinero_perdido",      label: tr("Dinero Perdido", "Lost tire value") },
     { id: "inversion_categoria", label: tr("Inversión por Categoría", "Spend by category") },
-    { id: "mejores_cpk",         label: tr("Mejores Combinaciones CPK", "Best combinations by cost per km"), fullWidth: true },
+    { id: "mejores_cpk",         label: usFleetDisplay ? tr("Mejores combinaciones por costo por milla", "Best combinations by cost per mile") : tr("Mejores Combinaciones CPK", "Best combinations by cost per km"), fullWidth: true },
     { id: "inspecciones_dia",    label: tr("Reporte de Inspecciones", "Inspection report"),   fullWidth: true },
     // -- From Detalle (hidden by default) --
     { id: "semaforo_pie",        label: tr("Semáforo", "Tire condition") },
@@ -941,51 +968,49 @@ export default function ResumenPage() {
   // -- Render -----------------------------------------------------------------
 
   return (
-    <div className="min-h-screen" style={{ background: '#F8FAFC' }}>
-      {/* -- HEADER ---------------------------------------------------------- */}
-      <div
-        className="sticky top-0 z-40 px-4 sm:px-6 py-4 flex items-center justify-between gap-3"
-        style={{
-          background: "rgba(248,250,252,0.85)",
-          backdropFilter: "saturate(180%) blur(14px)",
-          WebkitBackdropFilter: "saturate(180%) blur(14px)",
-          borderBottom: "1px solid rgba(10,24,58,0.06)",
-        }}
-      >
-        <div className="flex items-center gap-3">
-          <div>
-            <h1 className="font-black text-[#0A183A] text-lg leading-none tracking-tight">{tr("Mi Resumen", "Fleet overview")}</h1>
-            <p className="text-xs text-[#173D68]/50 mt-0.5 flex items-center gap-1">
-              <Calendar className="w-3 h-3" />
-              {tr("Actualizado:", "Updated:")} {new Date().toLocaleDateString(locale)}
-              {userName && <> &middot; {tr("Bienvenido,", "Welcome,")} {userName}</>}
-            </p>
-          </div>
+    <div className={styles.overview}>
+      <header className={styles.overviewHeader}>
+        <div className={styles.overviewHeading}>
+          <h1>{tr("Mi Resumen", "Fleet overview")}</h1>
+          <p className={styles.overviewMeta}>
+            <Calendar size={15} aria-hidden="true" />
+            <span>{tr("Hoy:", "Today:")} {new Date().toLocaleDateString(locale)}</span>
+            {userName && <span>{tr("Bienvenido,", "Welcome,")} {userName}</span>}
+          </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setEditMode((v) => !v)}
-            className={[
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors",
-              editMode
-                ? "bg-[#0A183A] text-white"
-                : "text-[#173D68]/60 hover:bg-[#0A183A]/[0.04] hover:text-[#173D68]",
-            ].join(" ")}
-          >
-            <Pencil className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{editMode ? ((en ? "Done" : "Listo")) : tr("Editar", "Edit")}</span>
+        <div className={styles.overviewActions}>
+          {!loading && !loadFailed && isAdmin && (
+            <Link className={`${styles.overviewAction} ${styles.anaAction}`} href="/chat">
+              <Sparkles size={16} aria-hidden="true" />{tr("Pregúntale a Ana", "Ask Ana")}
+            </Link>
+          )}
+          {!loading && !loadFailed && (
+            <FilterFab
+              placement="toolbar"
+              filters={filterOptions}
+              values={filterValues}
+              onChange={(key, value) => setFilterValues((prev) => ({ ...prev, [key]: value }))}
+              search={filterSearch}
+              onSearchChange={setFilterSearch}
+              searchPlaceholder={tr("Buscar por placa o marca...", "Search by plate or brand…")}
+              advancedConditions={displayProfileReady && !usFleetDisplay ? advancedConditions : undefined}
+              onAdvancedChange={displayProfileReady && !usFleetDisplay ? setAdvancedConditions : undefined}
+              dateFrom={inspectionFrom}
+              dateTo={inspectionTo}
+              onDateRangeChange={(from, to) => { setInspectionFrom(from); setInspectionTo(to); }}
+              dateRangeLabel={tr("Rango de inspecciones", "Inspection date range")}
+            />
+          )}
+          <button type="button" className={styles.overviewAction} onClick={() => setEditMode((v) => !v)}
+            disabled={loading || loadFailed} aria-pressed={editMode}>
+            <Pencil size={15} aria-hidden="true" />{editMode ? tr("Listo", "Done") : tr("Editar", "Edit")}
           </button>
-          <button
-            onClick={() => setExportOpen(true)}
-            disabled={loading || streaming || !dataComplete}
-            aria-label={tr("Exportar", "Export")}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium text-[#173D68]/60 hover:bg-[#0A183A]/[0.04] hover:text-[#173D68] transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{tr("Exportar", "Export")}</span>
+          <button type="button" onClick={() => setExportOpen(true)} disabled={loading || streaming || !dataComplete || !displayProfileReady || usFleetDisplay}
+            aria-label={tr("Exportar", "Export")} className={styles.overviewAction}>
+            <Download size={15} aria-hidden="true" />{tr("Exportar", "Export")}
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Streaming progress bar — sticky under the header while tires load */}
       <LoadProgressBar streaming={streaming} loaded={loadedTires} expected={expectedTires} />
@@ -993,7 +1018,7 @@ export default function ResumenPage() {
       {/* -- CONTENT --------------------------------------------------------- */}
       <div
         ref={contentRef}
-        className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5 transition-opacity duration-200"
+        className={styles.overviewBody}
         style={{
           opacity: filterPending ? 0.55 : 1,
           pointerEvents: filterPending ? "none" : "auto",
@@ -1035,12 +1060,18 @@ export default function ResumenPage() {
         ) : (
           <>
             {/* KPI Cards — always visible, not part of widget system */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className={styles.overviewMetrics}>
               <MetricCard label={tr("Total Llantas", "Total tires")} value={filtered.length.toLocaleString(locale)} subtitle={filtered.length !== tires.length ? tr(`de ${tires.length} totales`, `of ${tires.length} total`) : undefined} />
-              <MetricCard label={tr("Inversion del Mes", "Tire spend this month")} value={compactMoney(inversionMes)} subtitle={inversionMes >= 1000 ? money(inversionMes) : undefined} />
-              <MetricCard label={tr("CPK Proyectado Flota", "Projected fleet cost per km")} value={cpkProyectado > 0 ? money(+cpkProyectado.toFixed(1)) : "--"} />
+              <MetricCard label={tr("Inversion del Mes", "Tire spend this month")} value={displayProfileReady ? compactMoney(inversionMes) : "—"} subtitle={displayProfileReady && inversionMes >= 1000 ? money(inversionMes) : undefined} />
+              <MetricCard label={usFleetDisplay ? tr("Costo proyectado de flota por milla", "Projected fleet cost per mile") : tr("CPK Proyectado Flota", "Projected fleet cost per km")} value={displayProfileReady && cpkProyectado > 0 ? rate(cpkProyectado) : "—"} />
               <MetricCard label={tr("Llantas Analizadas", "Tires analyzed")} value={llantasAnalizadas.toLocaleString(locale)} subtitle={tr(`de ${filtered.length.toLocaleString(locale)} filtradas`, `of ${filtered.length.toLocaleString(locale)} filtered`)} />
             </div>
+
+            {!displayProfileReady && <p role="status">{displayProfileFailed
+              ? tr("No se pudo confirmar la moneda de la flota. Recarga la página para volver a intentar.", "Could not verify your fleet’s currency. Reload the page to try again.")
+              : tr("Verificando la moneda de la flota.", "Verifying your fleet’s currency.")}</p>}
+            {usFleetDisplay && <p>{tr("La exportación PDF aún no está disponible para perfiles en dólares y millas.", "PDF export is not yet available for fleets using USD and miles.")}</p>}
+
 
             {/* Hidden widgets restore panel — only in edit mode */}
             {editMode && hiddenWidgets.length > 0 && (
@@ -1078,35 +1109,38 @@ export default function ResumenPage() {
             )}
 
             {/* Customizable widget grid */}
-            <div className={`grid grid-cols-1 lg:grid-cols-2 gap-5 ${editMode ? "pt-3" : ""}`} style={editMode ? { overflow: 'visible' } : undefined}>
+            <div className={`${styles.overviewWidgets} ${editMode ? "pt-3" : ""}`} style={editMode ? { overflow: 'visible' } : undefined}>
               {visibleWidgets.map((id, idx) => {
                 const def = ALL_WIDGETS.find((w) => w.id === id);
                 if (!def) return null;
                 const isFirst = idx === 0;
                 const isLast = idx === visibleWidgets.length - 1;
 
+                const financialWidget = ["cpk_evolution", "inversion_mensual", "dinero_perdido", "inversion_categoria", "mejores_cpk"].includes(id);
+                if ((!displayProfileReady && financialWidget) || (usFleetDisplay && id === "inspecciones_dia")) return null;
+
                 const widgetContent = (() => {
                   switch (id) {
                     case "cpk_evolution":
                       return (
-                        <CardWrap title={tr("CPK Proyectado", "Projected cost per km")} description={tr("Promedio ponderado por km del CPK proyectado de la flota en los ultimos 12 meses.", "Distance-weighted average projected fleet cost per kilometer over the last 12 months.")}>
-                          <Bar key={`cpk-${chartKey}`} data={makeBarData(cpkEvolution, COLORS.accent)} options={makeBarOpts(cpkEvolution, (v) => money(v), (v) => tr(`CPK Proy: ${money(v)}`, `Projected cost per km: ${money(v)}`))} />
+                        <CardWrap helpLabel={tr("Cómo se calcula", "How it’s calculated")} title={usFleetDisplay ? tr("Costo proyectado por milla", "Projected cost per mile") : tr("CPK Proyectado", "Projected cost per km")} description={tr(`Promedio ponderado por distancia del costo proyectado ${distanceRate} durante los últimos 12 meses.`, `Distance-weighted average projected fleet cost ${distanceRate} over the last 12 months.`)}>
+                          <Bar key={`cpk-${chartKey}`} data={makeBarData(cpkEvolution, COLORS.accent)} options={makeBarOpts(cpkEvolution, (v) => usFleetDisplay ? rate(v) : money(v), (v) => usFleetDisplay ? tr(`Costo proyectado por milla: ${rate(v)}`, `Projected cost per mile: ${rate(v)}`) : tr(`CPK Proy: ${money(v)}`, `Projected cost per km: ${money(v)}`))} />
                         </CardWrap>
                       );
                     case "por_vida":
                       return <PorVida tires={filtered.map((t) => ({ id: t.id, vida: [{ valor: t.vidaActual ?? "nueva", fecha: new Date().toISOString() }] }))} />;
                     case "inversion_mensual":
                       return (
-                        <CardWrap title={tr("Inversión Mensual", "Monthly tire spend")} description={tr("Total invertido en llantas por mes incluyendo compras nuevas, reencauches y reparaciones.", "Monthly tire spending, including new tires, retreads, and repairs.")}>
-                          <Bar key={`inv-${chartKey}`} data={makeBarData(inversionMensual, COLORS.accent)} options={makeBarOpts(inversionMensual, (v) => `${(v / 1e6).toFixed(1)}M`, (v) => money(v))} />
+                        <CardWrap helpLabel={tr("Cómo se calcula", "How it’s calculated")} title={tr("Inversión Mensual", "Monthly tire spend")} description={tr("Total invertido en llantas por mes incluyendo compras nuevas, reencauches y reparaciones.", "Monthly tire spending, including new tires, retreads, and repairs.")}>
+                          <Bar key={`inv-${chartKey}`} data={makeBarData(inversionMensual, COLORS.accent)} options={makeBarOpts(inversionMensual, moneyAxis, (v) => money(v))} />
                         </CardWrap>
                       );
                     case "por_marca":
                       return <PorMarca groupData={marcaData} />;
                     case "dinero_perdido":
                       return (
-                        <CardWrap title={tr("Dinero Perdido por Desecho", "Value lost on disposal")} description={tr("Dinero estimado perdido cuando llantas se desechan con profundidad remanente.", "Estimated value lost when tires are retired with usable tread remaining.")}>
-                          <Line key={`perdido-${chartKey}`} data={makeLineData(dineroPerdido, "#f97316")} options={makeLineOpts(dineroPerdido, (v) => `${(v / 1e6).toFixed(1)}M`, (v) => tr(`Perdida: ${money(v)}`, `Lost value: ${money(v)}`))} />
+                        <CardWrap helpLabel={tr("Cómo se calcula", "How it’s calculated")} title={tr("Dinero Perdido por Desecho", "Value lost on disposal")} description={tr("Dinero estimado perdido cuando llantas se desechan con profundidad remanente.", "Estimated value lost when tires are retired with usable tread remaining.")}>
+                          <Line key={`perdido-${chartKey}`} data={makeLineData(dineroPerdido, "#f97316")} options={makeLineOpts(dineroPerdido, moneyAxis, (v) => tr(`Perdida: ${money(v)}`, `Lost value: ${money(v)}`))} />
                         </CardWrap>
                       );
                     case "inversion_categoria":
@@ -1154,7 +1188,7 @@ export default function ResumenPage() {
                         <div className="bg-white rounded-2xl p-4 sm:p-5 transition-all duration-200" style={{ border: '1px solid rgba(10,24,58,0.08)', boxShadow: '0 2px 12px -4px rgba(10,24,58,0.08)' }}>
                           <div className="flex items-center gap-2 mb-4">
                             <div className="p-1.5 rounded-lg" style={{ background: 'rgba(163,116,255,0.08)' }}><Award className="w-3.5 h-3.5 text-[#A374FF]" /></div>
-                            <h3 className="text-sm font-bold text-[#0A183A]">{tr("Mejores Combinaciones CPK", "Best combinations by cost per km")}</h3>
+                            <h3 className="text-sm font-bold text-[#0A183A]">{usFleetDisplay ? tr("Mejores combinaciones por costo por milla", "Best combinations by cost per mile") : tr("Mejores Combinaciones CPK", "Best combinations by cost per km")}</h3>
                           </div>
                           <div className="flex flex-col gap-2">
                             {topCpkCombinations.map((combo, i) => (
@@ -1164,7 +1198,7 @@ export default function ResumenPage() {
                                   <p className="text-[13px] font-semibold text-[#0A183A] truncate">{combo.marca} {combo.diseno}</p>
                                   <p className="text-[11px] text-[#173D68]/40">{combo.dimension} · {combo.count} {combo.count === 1 ? tr("llanta", "tire") : tr("llantas", "tires")}</p>
                                 </div>
-                                <p className="text-sm font-bold text-[#0A183A] tabular-nums flex-shrink-0">{money(+combo.avgCpk.toFixed(1))}</p>
+                                <p className="text-sm font-bold text-[#0A183A] tabular-nums flex-shrink-0">{rate(combo.avgCpk)}</p>
                               </div>
                             ))}
                           </div>
@@ -1200,7 +1234,7 @@ export default function ResumenPage() {
                 return (
                   <div
                     key={id}
-                    className={`${def.fullWidth ? "lg:col-span-2" : ""} ${editMode ? "relative z-0" : ""}`}
+                    className={`${def.fullWidth ? styles.fullWidget : ""} ${editMode ? "relative z-0" : ""}`}
                     style={editMode ? { overflow: "visible" } : undefined}
                   >
                     {/* Edit controls */}
@@ -1258,28 +1292,8 @@ export default function ResumenPage() {
         )}
       </div>
 
-      {!loading && !loadFailed && (
-        <>
-          {isAdmin && <AnaFab />}
-          <FilterFab
-            filters={filterOptions}
-            values={filterValues}
-            onChange={(key, value) => setFilterValues((prev) => ({ ...prev, [key]: value }))}
-            search={filterSearch}
-            onSearchChange={setFilterSearch}
-            searchPlaceholder={tr("Buscar por placa o marca...", "Search by plate or brand…")}
-            advancedConditions={advancedConditions}
-            onAdvancedChange={setAdvancedConditions}
-            dateFrom={inspectionFrom}
-            dateTo={inspectionTo}
-            onDateRangeChange={(from, to) => { setInspectionFrom(from); setInspectionTo(to); }}
-            dateRangeLabel={tr("Rango de inspecciones", "Inspection date range")}
-          />
-        </>
-      )}
-
       <ExportModal
-        open={exportOpen && dataComplete && !loadFailed}
+        open={exportOpen && dataComplete && !loadFailed && displayProfileReady && !usFleetDisplay}
         onClose={() => setExportOpen(false)}
         buildData={buildExportData}
         defaultFilters={exportDefaultFilters}

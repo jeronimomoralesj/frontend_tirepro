@@ -1,19 +1,18 @@
 'use client';
 
-import { useTireProLocale } from "@/shared/useTireProLocale";
+import { getTireProLocale, useTireProLocale } from "@/shared/useTireProLocale";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, Plus, Settings, Search, Car, ChartPie,
-  LogOut, Glasses, LifeBuoy, User, Menu, X,
-  ChevronLeft, ChevronRight, Truck, User2, Trash2,
-  Trash, ClipboardList, Package, ShoppingCart, BookOpen, BarChart3,
-  Sparkles,
+  LayoutDashboard, Plus, Settings, Search, Car, LogOut, Menu, X,
+  ChevronLeft, ChevronRight, Truck, User2, Trash2, ClipboardList,
+  Package, ShoppingCart, BookOpen, BarChart3, Sparkles, TriangleAlert,
 } from "lucide-react";
 import logo from "../../../public/logo_full.png";
 import Image from "next/image";
+import styles from "./dashboard-workspace.module.css";
 
 // =============================================================================
 // Types
@@ -36,7 +35,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL
 // Helpers — build nav links based on plan + role
 // =============================================================================
 
-const EN_NAV: Record<string, string> = {"Agregar": "Add tires", "Catálogo": "Catalog", "Perfil": "Profile", "Pedidos": "Orders", "Productos": "Products", "Estadísticas": "Statistics", "Resumen": "Overview", "Desechos": "Disposals", "Gestión": "Management", "Vehículos": "Vehicles", "Buscar": "Search", "Modo IA": "Ana AI", "Analista": "Analytics", "Detalle": "Tire details", "Inventario": "Inventory"};
+const EN_NAV: Record<string, string> = {"Agregar": "Add tires", "Catálogo": "Catalog", "Perfil": "Profile", "Pedidos": "Orders", "Productos": "Products", "Estadísticas": "Statistics", "Resumen": "Overview", "Requiere atención": "Needs attention", "Desechos": "Disposals", "Gestión": "Management", "Vehículos": "Vehicles", "Buscar": "Search", "Asignaciones": "Assignments", "Modo IA": "Ana AI", "Detalle": "Tire details", "Inventario": "Inventory"};
 
 function buildLinks(plan: string, isAdmin: boolean, role?: string): NavLink[] {
   if (role === "viewer" || role === "regular") {
@@ -75,14 +74,17 @@ function buildLinks(plan: string, isAdmin: boolean, role?: string): NavLink[] {
   if (plan === "plus" || plan === "pro") {
     const links: NavLink[] = [
       { name: "Resumen",    path: "/dashboard/resumen",    icon: LayoutDashboard },
+      { name: "Requiere atención", path: "/dashboard/attention", icon: TriangleAlert },
     ];
+    if (process.env.NEXT_PUBLIC_FLEET_ASSIGNMENTS_ENABLED === "true" && plan === "pro" && (isAdmin || role === "technician")) {
+      links.push({ name: "Asignaciones", path: "/dashboard/assignments", icon: ClipboardList });
+    }
     if (isAdmin) {
       links.push(
         { name: "Modo IA",  path: "/chat",          icon: Sparkles },
       );
     }
     links.push(
-      { name: "Analista",   path: "/dashboard/analista",   icon: Glasses         },
       { name: "Detalle",    path: "/dashboard/detalle",    icon: ClipboardList   },
       { name: "Inventario", path: "/dashboard/inventario", icon: Package         },
       { name: "Vehículos",  path: "/dashboard/vehiculo",   icon: Car             },
@@ -101,103 +103,27 @@ function buildLinks(plan: string, isAdmin: boolean, role?: string): NavLink[] {
 // Avatar — company logo or initial
 // =============================================================================
 
-function CompanyAvatar({
-  company, size = "md",
-}: {
-  company: CompanyData; size?: "sm" | "md" | "lg";
-}) {
-  const dim = size === "sm" ? "w-8 h-8" : size === "lg" ? "w-16 h-16" : "w-10 h-10";
-  const text = size === "sm" ? "text-sm" : size === "lg" ? "text-2xl" : "text-base";
-
+function CompanyAvatar({ company }: { company: CompanyData }) {
   return (
-    <div
-      className={`${dim} rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center`}
-      style={{ background: "linear-gradient(135deg, #0A183A, #173D68)" }}
-    >
-      {company.profileImage ? (
-        <img
-          src={company.profileImage}
-          alt={company.name}
-          className="w-full h-full object-contain p-1"
-        />
-      ) : (
-        <span className={`${text} font-black text-white`}>
-          {company.name.charAt(0).toUpperCase()}
-        </span>
-      )}
-    </div>
+    <span className={styles.avatar} aria-hidden="true">
+      {company.profileImage ? <img src={company.profileImage} alt="" /> : company.name.trim().charAt(0).toUpperCase()}
+    </span>
   );
 }
 
-// =============================================================================
-// Nav item — shared between desktop + mobile
-// =============================================================================
-
 function NavItem({
-  link, active, collapsed, onClick, badge,
+  link, active, compact, onClick, badge,
 }: {
-  link: NavLink; active: boolean; collapsed: boolean; onClick?: () => void;
-  badge?: number;
+  link: NavLink; active: boolean; compact: boolean; onClick?: () => void; badge?: number;
 }) {
   const Icon = link.icon;
-  const showBadge = typeof badge === "number" && badge > 0;
-
   return (
-    <Link
-      href={link.path}
-      onClick={onClick}
-      className="group flex items-center gap-3 px-2.5 py-2 rounded-xl text-[13px] font-bold transition-all duration-200 active:scale-[0.98]"
-      style={
-        active
-          ? {
-              background: "linear-gradient(135deg, #0A183A 0%, #173D68 100%)",
-              color: "white",
-              boxShadow: "0 4px 16px -4px rgba(10,24,58,0.3)",
-            }
-          : {
-              color: "#173D68",
-              background: "transparent",
-            }
-      }
-      onMouseEnter={e => {
-        if (!active) {
-          (e.currentTarget as HTMLElement).style.background = "rgba(10,24,58,0.04)";
-        }
-      }}
-      onMouseLeave={e => {
-        if (!active) {
-          (e.currentTarget as HTMLElement).style.background = "transparent";
-        }
-      }}
-    >
-      <div
-        className="relative flex-shrink-0 p-1.5 rounded-lg transition-all duration-200"
-        style={{
-          background: active ? "rgba(255,255,255,0.15)" : "rgba(10,24,58,0.05)",
-        }}
-      >
-        <Icon className="w-4 h-4" />
-        {showBadge && (
-          <span
-            className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-black flex items-center justify-center text-white tabular-nums"
-            style={{ background: "#ef4444", boxShadow: "0 0 0 1.5px white" }}
-            aria-label={`${badge} notificaciones`}
-          >
-            {badge > 99 ? "99+" : badge}
-          </span>
-        )}
-      </div>
-      {!collapsed && (
-        <span className="leading-none truncate flex-1">{link.name}</span>
-      )}
-      {!collapsed && showBadge && (
-        <span
-          className="text-[9px] font-black px-1.5 py-0.5 rounded-full text-white tabular-nums"
-          style={{ background: "#ef4444" }}
-        >
-          {badge > 99 ? "99+" : badge}
-        </span>
-      )}
+    <Link href={link.path} onClick={onClick} className={styles.navItem}
+      aria-current={active ? "page" : undefined} aria-label={compact ? link.name : undefined}
+      title={compact ? link.name : undefined}>
+      <Icon className={styles.navIcon} aria-hidden="true" />
+      <span className={styles.navText}>{link.name}</span>
+      {badge != null && badge > 0 && <span className={styles.navBadge}>{badge > 99 ? "99+" : badge}</span>}
     </Link>
   );
 }
@@ -223,15 +149,17 @@ export default function Sidebar({
   const [user,          setUser]          = useState<UserData | null>(null);
   const [company,       setCompany]       = useState<CompanyData | null>(null);
   const [openBidsCount,      setOpenBidsCount]      = useState<number>(0);
-  const [pendingQuotesCount, setPendingQuotesCount] = useState<number>(0);
   const [pendingMarketplaceCount, setPendingMarketplaceCount] = useState<number>(0);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const mobileToggle = useRef<HTMLButtonElement>(null);
+  const mobileClose = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const raw   = localStorage.getItem("user");
     const token = localStorage.getItem("token");
     if (!raw || !token) {
       localStorage.clear();
-      window.location.href = en ? "/login?lang=en" : "/login";
+      window.location.href = getTireProLocale() === "en" ? "/login?lang=en" : "/login";
       return;
     }
     try { setUser(JSON.parse(raw)); } catch { /* fall through to server fetch */ }
@@ -274,11 +202,26 @@ export default function Sidebar({
   }, [user?.companyId]);
 
   useEffect(() => {
-    if (typeof document === "undefined" || !isMobileOpen) return;
-    const prev = document.body.style.overflow;
+    const el = drawer.current;
+    if (!el) return;
+    if (!isMobileOpen) {
+      if (el.open) el.close();
+      return;
+    }
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    if (desktop.matches) { setIsMobileOpen(false); return; }
+    if (!el.open) el.showModal();
+    mobileClose.current?.focus();
+    const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; };
-  }, [isMobileOpen]);
+    const closeAtDesktop = () => { if (desktop.matches) setIsMobileOpen(false); };
+    desktop.addEventListener("change", closeAtDesktop);
+    return () => {
+      desktop.removeEventListener("change", closeAtDesktop);
+      if (el.open) el.close();
+      document.body.style.overflow = previous;
+    };
+  }, [isMobileOpen, setIsMobileOpen]);
 
   useEffect(() => {
     if (!user?.companyId || company?.plan !== "distribuidor") {
@@ -296,52 +239,6 @@ export default function Sidebar({
         if (!res.ok) return;
         const data = await res.json();
         if (!cancelled) setOpenBidsCount(Array.isArray(data) ? data.length : 0);
-      } catch { /* silent */ }
-    }
-    tick();
-    const id = setInterval(tick, 60_000);
-    return () => { cancelled = true; clearInterval(id); };
-  }, [user?.companyId, company?.plan]);
-
-  useEffect(() => {
-    if (!user?.companyId || company?.plan === "distribuidor") {
-      setPendingQuotesCount(0);
-      return;
-    }
-    let cancelled = false;
-    async function tick() {
-      try {
-        const token = typeof window !== "undefined" ? (localStorage.getItem("token") ?? "") : "";
-        const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
-        const [ordersRes, bidsRes] = await Promise.all([
-          fetch(`${API_BASE}/purchase-orders/company?companyId=${user!.companyId}`, { headers }),
-          fetch(`${API_BASE}/marketplace/bid-requests/company?companyId=${user!.companyId}`, { headers }),
-        ]);
-        let count = 0;
-        if (ordersRes.ok) {
-          const data = await ordersRes.json();
-          if (Array.isArray(data)) {
-            for (const o of data as Array<{ status?: string; items?: Array<{ tipo?: string; status?: string }> }>) {
-              if (o.status === "cotizacion_recibida") count += 1;
-              for (const it of (o.items ?? [])) {
-                if (it.tipo === "reencauche"
-                    && (it.status === "en_reencauche_bucket" || it.status === "aprobada")) {
-                  count += 1;
-                }
-              }
-            }
-          }
-        }
-        if (bidsRes.ok) {
-          const bids = await bidsRes.json();
-          if (Array.isArray(bids)) {
-            for (const b of bids as Array<{ status?: string; responses?: Array<{ status?: string }> }>) {
-              if (b.status !== "abierta") continue;
-              if ((b.responses ?? []).some((r) => r.status === "cotizada")) count += 1;
-            }
-          }
-        }
-        if (!cancelled) setPendingQuotesCount(count);
       } catch { /* silent */ }
     }
     tick();
@@ -393,334 +290,92 @@ export default function Sidebar({
 
   function closeMobile() { setIsMobileOpen(false); }
 
-  // ==========================================================================
-  // Render
-  // ==========================================================================
+  const menuName = tr("Navegación del espacio de trabajo", "Workspace navigation");
+  const companyIdentity = (
+    <div className={styles.companyCard}>
+      <CompanyAvatar company={company} />
+      <div className={styles.companyText}>
+        <p className={styles.companyName} title={company.name}>{company.name}</p>
+        <p className={styles.userName} title={user.name}>{user.name}</p>
+      </div>
+    </div>
+  );
+
+  function renderNavigation(compact: boolean, mobile: boolean) {
+    return (
+      <nav className={styles.navGroup} aria-label={menuName}>
+        {links.map((link) => (
+          <NavItem key={link.path} link={link} compact={compact} active={pathname === link.path}
+            onClick={mobile ? closeMobile : undefined}
+            badge={link.path === "/dashboard/pedidosDist" ? openBidsCount + pendingMarketplaceCount
+              : link.path === "/dashboard/marketplace/pedidos" ? pendingMarketplaceCount : undefined} />
+        ))}
+      </nav>
+    );
+  }
+
+  function renderFooter(compact: boolean, mobile: boolean) {
+    const items: NavLink[] = [{ name: "Marketplace", path: "/marketplace", icon: ShoppingCart }];
+    if (canSeeSettings) items.push({ name: tr("Ajustes", "Settings"), path: "/settings", icon: Settings });
+    const label = tr("Cerrar sesión", "Sign out");
+    return (
+      <div className={styles.sidebarFoot}>
+        {items.map((link) => <NavItem key={link.path} link={link} compact={compact} active={pathname === link.path} onClick={mobile ? closeMobile : undefined} />)}
+        <button type="button" className={`${styles.navItem} ${styles.signout}`} aria-label={compact ? label : undefined}
+          title={compact ? label : undefined} onClick={handleLogout}>
+          <LogOut className={styles.navIcon} aria-hidden="true" /><span className={styles.navText}>{label}</span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <>
-      {/* -- Mobile backdrop ------------------------------------------------ */}
-      {isMobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
-          onClick={closeMobile}
-        />
-      )}
-
-      {/* -- Mobile top bar ------------------------------------------------- */}
-      <nav
-        className="fixed left-0 right-0 z-50 lg:hidden px-3"
-        style={{ top: "max(0.75rem, env(safe-area-inset-top))" }}
-      >
-        <div
-          className="flex items-center gap-2.5 pl-2 pr-1.5 rounded-2xl"
-          style={{
-            background: "rgba(255,255,255,0.85)",
-            backdropFilter: "saturate(180%) blur(12px)",
-            WebkitBackdropFilter: "saturate(180%) blur(12px)",
-            border: "1px solid rgba(10,24,58,0.08)",
-            boxShadow: "0 4px 24px -8px rgba(10,24,58,0.1)",
-            height: 50,
-          }}
-        >
-          <div className="w-8 h-8 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center"
-               style={{ background: "linear-gradient(135deg,#0A183A,#173D68)" }}>
-            {company.profileImage ? (
-              <img src={company.profileImage} alt={company.name} className="w-full h-full object-contain p-0.5" />
-            ) : (
-              <span className="text-xs font-black text-white">{company.name.charAt(0).toUpperCase()}</span>
-            )}
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-black text-[#0A183A] leading-tight truncate">{company.name}</p>
-            <p className="text-[10px] text-gray-500 leading-tight truncate">{user.name}</p>
-          </div>
-
-          <button
-            onClick={() => setIsMobileOpen(!isMobileOpen)}
-            aria-label={isMobileOpen ? tr("Cerrar menú", "Close menu") : tr("Abrir menú", "Open menu")}
-            className="flex-shrink-0 flex items-center justify-center rounded-xl transition-all active:scale-95"
-            style={{
-              width: 36,
-              height: 36,
-              background: "rgba(10,24,58,0.04)",
-              border: "1px solid rgba(10,24,58,0.08)",
-            }}
-          >
-            {isMobileOpen
-              ? <X className="w-4 h-4 text-[#173D68]" />
-              : <Menu className="w-4 h-4 text-[#173D68]" />
-            }
-          </button>
+      <header className={styles.mobileHeader}>
+        <CompanyAvatar company={company} />
+        <div className={styles.identity}>
+          <p className={styles.companyName} title={company.name}>{company.name}</p>
+          <p className={styles.userName} title={user.name}>{user.name}</p>
         </div>
-      </nav>
+        <button type="button" ref={mobileToggle} className={styles.menuButton} aria-controls="workspace-drawer"
+          aria-expanded={isMobileOpen} aria-label={tr("Abrir menú", "Open menu")} onClick={() => setIsMobileOpen(true)}>
+          <Menu size={17} aria-hidden="true" /><span>{tr("Menú", "Menu")}</span>
+        </button>
+      </header>
 
-      {/* -- Mobile slide-in panel ------------------------------------------ */}
-      <div
-        className="fixed inset-y-0 right-0 z-50 flex flex-col lg:hidden transition-transform duration-300 ease-out w-[88%] max-w-sm"
-        style={{
-          transform: isMobileOpen ? "translateX(0)" : "translateX(105%)",
-          background: "rgba(255,255,255,0.95)",
-          backdropFilter: "saturate(180%) blur(16px)",
-          WebkitBackdropFilter: "saturate(180%) blur(16px)",
-          borderLeft: "1px solid rgba(10,24,58,0.08)",
-          boxShadow: "-12px 0 48px rgba(10,24,58,0.15)",
-          paddingTop: "env(safe-area-inset-top)",
-          paddingBottom: "env(safe-area-inset-bottom)",
+      <dialog ref={drawer} id="workspace-drawer" className={styles.drawer} aria-label={menuName}
+        onCancel={closeMobile} onClose={() => {
+          setIsMobileOpen(false);
+          if (!window.matchMedia("(min-width: 1024px)").matches) mobileToggle.current?.focus({ preventScroll: true });
         }}
-      >
-        {/* Mobile panel header */}
-        <div
-          className="px-4 py-4"
-          style={{
-            background: "linear-gradient(135deg, #0A183A 0%, #173D68 60%, #1E76B6 100%)",
-          }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">{tr("Menú", "Menu")}</p>
-            <button
-              onClick={closeMobile}
-              aria-label={tr("Cerrar menú", "Close menu")}
-              className="p-1.5 rounded-lg active:scale-95"
-              style={{ background: "rgba(255,255,255,0.12)" }}
-            >
-              <X className="w-4 h-4 text-white" />
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          if (event.clientX < bounds.left || event.clientX > bounds.right) closeMobile();
+        }}>
+        <div className={styles.drawerHeader}>
+          <Image src={logo} alt="TirePro" className={styles.brand} />
+          <button type="button" className={styles.closeButton} ref={mobileClose} onClick={closeMobile}
+            aria-label={tr("Cerrar menú", "Close menu")}><X size={18} aria-hidden="true" /></button>
+        </div>
+        {companyIdentity}
+        {renderNavigation(false, true)}
+        {renderFooter(false, true)}
+      </dialog>
+
+      <aside className={styles.sidebar} data-collapsed={collapsed ? "" : undefined}>
+        <div className={styles.sidebarHeader}>
+          <div className={styles.brandRow}>
+            <Image src={logo} alt="TirePro" className={styles.brand} />
+            <button type="button" className={styles.collapseButton} onClick={() => setCollapsed(!collapsed)}
+              aria-label={collapsed ? tr("Expandir menú", "Expand menu") : tr("Contraer menú", "Collapse menu")}>
+              {collapsed ? <ChevronRight size={17} aria-hidden="true" /> : <ChevronLeft size={17} aria-hidden="true" />}
             </button>
           </div>
-          <div className="flex items-center gap-3">
-            <div
-              className="rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0"
-              style={{
-                width: 44,
-                height: 44,
-                background: "rgba(255,255,255,0.14)",
-                border: "1px solid rgba(255,255,255,0.22)",
-              }}
-            >
-              {company.profileImage ? (
-                <img src={company.profileImage} alt={company.name} className="w-full h-full object-contain p-1" />
-              ) : (
-                <span className="text-lg font-black text-white">
-                  {company.name.charAt(0).toUpperCase()}
-                </span>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="font-black text-white text-sm truncate">{company.name}</p>
-              <p className="text-[11px] text-white/60 truncate">{user.name}</p>
-            </div>
-          </div>
+          {companyIdentity}
         </div>
-
-        {/* Mobile nav links */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
-          {links.map(link => (
-            <NavItem
-              key={link.path}
-              link={link}
-              active={pathname === link.path}
-              collapsed={false}
-              onClick={closeMobile}
-              badge={
-                link.path === "/dashboard/pedidosDist"           ? openBidsCount + pendingMarketplaceCount
-                : link.path === "/dashboard/marketplace/pedidos" ? pendingMarketplaceCount
-                : link.path === "/dashboard/analista"            ? pendingQuotesCount
-                : undefined
-              }
-            />
-          ))}
-        </nav>
-
-        {/* Mobile footer */}
-        <div
-          className="px-3 pb-4 pt-3 space-y-1"
-          style={{ borderTop: "1px solid rgba(10,24,58,0.06)" }}
-        >
-          {company.plan !== "mini" && canSeeSettings && (
-            <Link
-              href="/settings"
-              onClick={closeMobile}
-              className="flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-bold text-[#173D68] transition-all hover:bg-[rgba(10,24,58,0.04)]"
-            >
-              <div className="p-1.5 rounded-lg" style={{ background: "rgba(10,24,58,0.05)" }}>
-                <Settings className="w-4 h-4 text-[#173D68]" />
-              </div>
-              {tr("Ajustes", "Settings")}
-            </Link>
-          )}
-          <a href="/marketplace" onClick={closeMobile}
-            className="flex items-center gap-3 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#173D68]/50 hover:bg-[rgba(10,24,58,0.03)]">
-            <div className="p-1 rounded-md" style={{ background: "rgba(10,24,58,0.04)" }}>
-              <ShoppingCart className="w-3.5 h-3.5 text-[#173D68]/40" />
-            </div>
-            Marketplace
-          </a>
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-bold text-red-400 transition-all hover:bg-red-50/60"
-          >
-            <div className="p-1.5 rounded-lg" style={{ background: "rgba(239,68,68,0.06)" }}>
-              <LogOut className="w-4 h-4" />
-            </div>
-            {tr("Cerrar sesión", "Sign out")}
-          </button>
-        </div>
-
-        {/* TirePro logo */}
-        <div
-          className="flex items-center justify-center px-4 py-3"
-          style={{ borderTop: "1px solid rgba(10,24,58,0.05)" }}
-        >
-          <Image src={logo} alt="TirePro" className="h-7 w-auto" />
-        </div>
-      </div>
-
-      {/* -- Desktop sidebar ------------------------------------------------ */}
-      <aside
-        className="fixed top-4 left-4 hidden lg:flex flex-col"
-        style={{
-          height: "calc(100vh - 2rem)",
-          width: collapsed ? 64 : 224,
-          background: "rgba(255,255,255,0.8)",
-          backdropFilter: "saturate(180%) blur(14px)",
-          WebkitBackdropFilter: "saturate(180%) blur(14px)",
-          border: "1px solid rgba(10,24,58,0.08)",
-          boxShadow: "0 4px 32px -8px rgba(10,24,58,0.1)",
-          borderRadius: 20,
-          transition: "width 300ms ease",
-          overflow: "hidden",
-        }}
-      >
-        {/* Desktop header */}
-        <div
-          className="flex-shrink-0 flex flex-col items-center justify-center"
-          style={{
-            background: "linear-gradient(135deg, #0A183A 0%, #173D68 60%, #1E76B6 100%)",
-            padding: collapsed ? "14px 8px" : "16px",
-          }}
-        >
-          {collapsed ? (
-            <CompanyAvatar company={company} size="sm" />
-          ) : (
-            <>
-              <div
-                className="w-full rounded-2xl overflow-hidden flex items-center justify-center mb-3"
-                style={{
-                  height: 80,
-                  background: "rgba(255,255,255,0.12)",
-                  border: "1.5px solid rgba(255,255,255,0.2)",
-                }}
-              >
-                {company.profileImage ? (
-                  <img
-                    src={company.profileImage}
-                    alt={company.name}
-                    className="w-full h-full object-contain p-2"
-                  />
-                ) : (
-                  <span className="text-4xl font-black text-white">
-                    {company.name.charAt(0).toUpperCase()}
-                  </span>
-                )}
-              </div>
-              <p className="font-black text-white text-sm leading-none truncate w-full text-center">
-                {company.name}
-              </p>
-              <p className="text-[11px] text-white/60 mt-1 truncate w-full text-center">
-                {user.name}
-              </p>
-            </>
-          )}
-        </div>
-
-        {/* Collapse toggle */}
-        <div
-          className="flex-shrink-0 flex px-2 py-2"
-          style={{ justifyContent: collapsed ? "center" : "flex-end" }}
-        >
-          <button
-            onClick={() => setCollapsed(!collapsed)}
-            className="p-1.5 rounded-lg transition-all hover:scale-105"
-            style={{
-              background: "rgba(10,24,58,0.04)",
-              border: "1px solid rgba(10,24,58,0.08)",
-            }}
-          >
-            {collapsed
-              ? <ChevronRight className="w-3.5 h-3.5 text-[#173D68]" />
-              : <ChevronLeft  className="w-3.5 h-3.5 text-[#173D68]" />
-            }
-          </button>
-        </div>
-
-        {/* Desktop nav */}
-        <nav className="flex-1 overflow-y-auto px-2 space-y-0.5">
-          {links.map(link => (
-            <NavItem
-              key={link.path}
-              link={link}
-              active={pathname === link.path}
-              collapsed={collapsed}
-              badge={
-                link.path === "/dashboard/pedidosDist"           ? openBidsCount + pendingMarketplaceCount
-                : link.path === "/dashboard/marketplace/pedidos" ? pendingMarketplaceCount
-                : link.path === "/dashboard/analista"            ? pendingQuotesCount
-                : undefined
-              }
-            />
-          ))}
-        </nav>
-
-        {/* Desktop footer */}
-        <div
-          className="flex-shrink-0 px-2 pb-3 pt-2 space-y-0.5"
-          style={{ borderTop: "1px solid rgba(10,24,58,0.06)" }}
-        >
-          <a
-            href="/marketplace"
-            className="group flex items-center gap-3 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#173D68]/50 transition-all hover:bg-[rgba(10,24,58,0.03)] hover:text-[#173D68]"
-          >
-            <div className="flex-shrink-0 p-1 rounded-md" style={{ background: "rgba(10,24,58,0.04)" }}>
-              <ShoppingCart className="w-3.5 h-3.5 text-[#173D68]/40" />
-            </div>
-            {!collapsed && <span className="truncate">Marketplace</span>}
-          </a>
-          {company.plan !== "mini" && canSeeSettings && (
-            <Link
-              href="/settings"
-              className="group flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-bold text-[#173D68] transition-all hover:bg-[rgba(10,24,58,0.04)]"
-            >
-              <div className="flex-shrink-0 p-1.5 rounded-lg" style={{ background: "rgba(10,24,58,0.05)" }}>
-                <Settings className="w-4 h-4 text-[#173D68]" />
-              </div>
-              {!collapsed && <span className="truncate">{tr("Ajustes", "Settings")}</span>}
-            </Link>
-          )}
-
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-bold text-red-400 transition-all hover:bg-red-50/60"
-          >
-            <div className="flex-shrink-0 p-1.5 rounded-lg" style={{ background: "rgba(239,68,68,0.06)" }}>
-              <LogOut className="w-4 h-4" />
-            </div>
-            {!collapsed && <span className="truncate">{tr("Cerrar sesión", "Sign out")}</span>}
-          </button>
-
-          {/* TirePro logo */}
-          <div
-            className="flex items-center justify-center pt-2 mt-1"
-            style={{ borderTop: "1px solid rgba(10,24,58,0.05)" }}
-          >
-            <Image
-              src={logo}
-              alt="TirePro"
-              className="w-auto transition-all duration-300"
-              style={{ height: collapsed ? 20 : 28 }}
-            />
-          </div>
-        </div>
+        {renderNavigation(collapsed, false)}
+        {renderFooter(collapsed, false)}
       </aside>
     </>
   );
