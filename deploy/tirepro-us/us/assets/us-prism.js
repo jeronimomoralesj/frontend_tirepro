@@ -245,3 +245,21 @@ const selectAutoView=target=>{
 for(const button of autoButtons) button.addEventListener('click',()=>selectAutoView(button));
 selectAutoView(autoButtons[0]);
 autoViews.hidden=false;
+
+// Loop only while visible; keep an explicit pause button and respect reduced motion.
+for(const zone of document.querySelectorAll('[data-motion-zone]')){
+ const button=zone.querySelector('.motion-toggle');
+ let visible=false,paused=false;
+ const update=()=>{
+  zone.toggleAttribute('data-running',visible&&!paused&&!reduced.matches&&!document.hidden);
+  button.hidden=reduced.matches;
+  button.textContent=paused?'Resume motion':'Pause motion';
+  button.setAttribute('aria-pressed',String(paused));
+ };
+ const watch=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update();},{threshold:0.12});
+ watch.observe(zone);
+ button.addEventListener('click',()=>{paused=!paused;update();});
+ reduced.addEventListener('change',update);
+ document.addEventListener('visibilitychange',update);
+ update();
+}
