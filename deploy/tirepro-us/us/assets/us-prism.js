@@ -1,6 +1,5 @@
 import {buildChart} from './anna-chart.mjs';
 import {buildAnnaBrief,weeks} from './anna-rules.mjs';
-import {interpretQuestion} from './anna-intent.mjs';
 const toggle=document.querySelector('.menu-toggle');
 const navigation=document.getElementById('main-nav');
 const smallNav=matchMedia('(max-width:940px)');
@@ -37,8 +36,6 @@ const make=(tag,value,cls)=>{
 const keys=['earlier','current'];
 const brief=Object.fromEntries(keys.map(key=>[key,buildAnnaBrief(weeks[key].rows,new Date(weeks[key].now))]));
 const current=brief.current;
-const observed=(k)=>weeks[k].rows.filter(r=>brief[k].sources.weeklyInspectionIds.includes(r.id)&&r.costCents!=null&&r.miles>0);
-const money=r=>'$'+(r.costCents/100/r.miles).toFixed(4);
 const all=weeks.current.rows;
 const byId=id=>all.find(row=>row.id===Number(id));
 const fmt=date=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
@@ -54,7 +51,7 @@ function makeChart(topic,scope){
  for(const key of selected){
   const {facts:f,dataGaps:g}=brief[key];
   if(topic==='cost'){
-    for(const r of observed(key))data.push({key,sourceId:r.id,label:r.unit,values:[r.costCents/100/r.miles]});
+    for(const r of weeks[key].rows.filter(row=>brief[key].sources.weeklyInspectionIds.includes(row.id)&&row.costCents!=null&&row.miles>0))data.push({key,sourceId:r.id,label:r.unit,values:[r.costCents/100/r.miles]});
   }else data.push({key,values:{
    activity:[f.inspectionsRecorded,f.findingsFlagged,f.closuresRecorded],
    backlog:[f.openBacklog,f.assignedBacklog],
@@ -106,108 +103,6 @@ for(const b of fleetButtons)b.addEventListener('click',()=>renderFleet(b.dataset
 renderFleet('overview');
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const example='Compare tire inspections this week and last week.';
-let lastAnswer=null;
-function answerText(topic,scope){
- const k=scope==='both'?'current':scope, f=brief[k].facts,g=brief[k].dataGaps;
- const time=k==='current'?'this sample week':'the prior sample week';
- if(topic==='activity')return scope==='both'
- ?`${f.inspectionsRecorded} inspections were recorded this week, compared with ${brief.earlier.facts.inspectionsRecorded} last week. ${f.findingsFlagged} were flagged and ${f.closuresRecorded} closure was recorded this week.`
- :`${f.inspectionsRecorded} inspections were recorded in ${time}, including ${f.findingsFlagged} flagged readings. Recorded closures: ${f.closuresRecorded}.`;
- if(topic==='backlog')return `${f.openBacklog} findings still need an owner and ${f.assignedBacklog} are assigned in ${time}.`+
- (scope==='both'?` Last week, ${brief.earlier.facts.openBacklog} needed an owner and ${brief.earlier.facts.assignedBacklog} were assigned.`:'');
- if(topic==='gaps')return `Pressure is missing on ${g.pressureNotRecorded} of ${g.inspectionDenominator} inspections in ${time}. Cost per mile is unavailable on ${g.observedCostPerMileUnavailable}.`+
- (scope==='both'?` Last week, ${brief.earlier.dataGaps.pressureNotRecorded} of ${brief.earlier.dataGaps.inspectionDenominator} inspections had no pressure reading.`:'');
- const row=observed(k)[0];
- return row?`${row.unit} recorded ${money(row)} per mile: $${row.costCents/100} over ${row.miles.toLocaleString('en-US')} miles.`+
- (scope==='both'?' The chart compares two separate tire records, not a change in fleet spending.':''):'There are no complete tire cost and mileage records in that sample week.';
-}
-function ask(question){
- const query=question.trim().slice(0,160);
- if(!query)return;
- $('ana-user').replaceChildren(make('span',query,'ana-reveal'));
- const found=interpretQuestion(query,lastAnswer);
- const out=$('ana-reply'), graph=$('ana-graph'), sources=$('ana-sources'); graph.replaceChildren();sources.replaceChildren();
- if(found.error){out.replaceChildren(make('p',found.error,'ana-reveal'));return;}
- const {topic,scope='current'}={...found,scope:found.scope||'current'};
- lastAnswer={topic,scope};
- out.replaceChildren(make('p',answerText(topic,scope),'ana-reveal'));
- graph.replaceChildren(makeChart(topic,scope));
- const selected=scope==='both'?keys:[scope];
- const dates=selected.flatMap(k=>brief[k].sources.weeklyInspectionIds.map(id=>byId(id).date)).sort();
- if(dates.length)sources.append(make('p','Latest inspection in view: '+fmt(dates.at(-1))+'.','ana-freshness'));
- const ids=[...new Set(selected.flatMap(k=>{
-  if(topic==='cost')return observed(k).map(x=>x.id);
-  if(topic==='backlog')return brief[k].priorities.map(x=>x.inspectionId);
-  return [...brief[k].sources.weeklyInspectionIds,...(topic==='activity'?brief[k].sources.weeklyClosureInspectionIds:[])];
- }))];
- for(const id of ids){
-  const row=byId(id),link=make('a',row.unit+' · #'+id);
-  link.href='#sample-record-'+id;
-  link.addEventListener('click',()=>{
-   $('full-workspace').open=true;
-   renderFleet('inspections',true);
-   const target=$('sample-record-'+id);
-   target.open=true;target.querySelector('summary').focus({preventScroll:true});
-  });
-  sources.append(link);
- }
-}
-
-const thread=$('ana-thread'),draft=thread.querySelector('.ana-draft'),response=$('ana-response'),think=$('ana-thinking'),question=$('ana-user');
-let sequence=0;
-function restoreChat(){
- sequence++;
- for(const item of [question,response])item.hidden=false;
- draft.hidden=think.hidden=true;
-}
-function pause(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
-async function playChat(){
- restoreChat();
- const run=sequence;
- if(reduced.matches){ask(example);return;}
- question.hidden=response.hidden=true;
- draft.hidden=false; $('ana-draft-text').textContent='';
- const start=performance.now();
- await new Promise(resolve=>{
-  function animate(now){
-   if(run!==sequence){resolve();return;}
-   const count=Math.max(1,Math.floor((now-start)/24));
-   $('ana-draft-text').textContent=example.slice(0,count);
-   if(count>=example.length)resolve();else requestAnimationFrame(animate);
-  }
-  requestAnimationFrame(animate);
- });
- if(run!==sequence)return;
- await pause(260);
- if(run!==sequence)return;
- draft.hidden=true;question.hidden=think.hidden=false;
- question.textContent=example;
- await pause(460);
- if(run!==sequence)return;
- think.hidden=true;response.hidden=false;
- lastAnswer=null;
- ask(example);
-}
-$('ana-inline-question').addEventListener('submit',event=>{
- event.preventDefault();
- const field=$('ana-question');
- restoreChat();
- ask(field.value);field.value='';
-});
-$('ana-replay').addEventListener('click',playChat);
-const intro=new IntersectionObserver(entries=>{
- if(entries.some(e=>e.isIntersecting)){
-  intro.disconnect();
-  if(sequence===0 && !reduced.matches && !document.documentElement.hasAttribute("data-motion-paused"))playChat();
- }
-},{threshold:.2});
-intro.observe(thread);
-reduced.addEventListener('change',()=>{
- if(reduced.matches){restoreChat();if(!lastAnswer)ask(example);}
-});
-ask(example);
-
 const rail=$('fleet-tour'),cards=[...rail.querySelectorAll('.fleet-scene')],back=$('tour-back'),next=$('tour-next');
 const stops=()=>cards.map(c=>Math.min(c.offsetLeft-cards[0].offsetLeft,rail.scrollWidth-rail.clientWidth));
 let tourIndex=0;
@@ -263,7 +158,6 @@ motionControl.addEventListener('click',()=>{
  if(landingPaused){
   resumeMap=map?.dataset.playing==='true';
   if(resumeMap)mapButton?.click();
-  if(response.hidden){restoreChat();if(!lastAnswer)ask(example);}
  }else if(resumeMap&&map?.dataset.playing!=='true'){
   mapButton?.click();resumeMap=false;
  }

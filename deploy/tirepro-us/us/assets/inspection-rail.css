@@ -14,3 +14,44 @@
 .tp-home .tp-map-motion{display:none}
 [data-motion-paused] .prism-art i{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.builder-example .work-node:not(:last-child)::after{animation:none!important}}
+
+/* Give each sample workflow the same product controls and reading cells as the inspection. */
+.tire-story #fleet-tour .scene-copy { padding-inline:15px; }
+.workflow-record { display:grid; gap:9px; max-width:none; align-content:start; }
+.workflow-record .phone-top { min-width:0; flex-wrap:wrap; gap:4px 9px; }
+.workflow-record .phone-top b { overflow-wrap:anywhere; }
+.workflow-record .phone-top span { text-align:left; white-space:normal; }
+.record-state { display:flex; align-items:center; justify-content:space-between; gap:7px; min-width:0; min-height:44px; padding:7px 9px; border-radius:6px; background:#eee9fb; color:#392d70; font-size:.76rem; }
+.record-state > b { text-align:right; overflow-wrap:anywhere; }
+.record-readings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:0; }
+.record-readings > div { min-width:0; border:1px solid #dbe4f7; border-radius:6px; padding:7px 8px; background:#f5f8ff; }
+.record-readings dt { color:#405074; font-size:.69rem; font-weight:650; }
+.record-readings dd { margin:2px 0 0; color:#1f3151; font-size:.84rem; font-weight:750; overflow-wrap:anywhere; }
+.workflow-record .record-note { margin:0; padding:7px 8px; color:#37486a; background:#eef3fa; border-radius:6px; font-size:.75rem; line-height:1.45; }
+.workflow-record .record-label { color:#405074; font-size:.69rem; font-weight:710; }
+.workflow-record select { width:100%; min-height:44px; padding:5px 8px; border:1px solid #b8c6e1; border-radius:5px; color:#172740; background:#f8faff; font:600 16px/1 system-ui,sans-serif; }
+.workflow-record .record-action { min-height:44px; border:1px solid transparent; border-radius:6px; padding:6px 8px; background:#4837ab; color:#fff; font:750 .74rem/1.25 system-ui,sans-serif; cursor:pointer; }
+.workflow-record .record-action:enabled:hover { background:#342580; }
+.workflow-record .record-action:disabled { background:#eee9fb; color:#392d70; cursor:default; }
+.workflow-record :is(button,select):focus-visible { outline:2px solid #5643cb; outline-offset:2px; }
+
+.ana-short { display:grid; gap:14px; }
+.ana-short .ana-console-head { padding-bottom:10px; }
+.ana-short .ana-console-head > small { margin-inline-start:auto; }
+.ana-short .ana-short-user { min-height:0; margin:0 0 0 auto; }
+.ana-short-reply { color:#28355c; font-size:.91rem; line-height:1.55; }
+.ana-short-reply p { margin:0; }
+.ana-short-chart { display:grid; gap:8px; margin:0; padding:12px; border:1px solid #e3e6f7; background:#f5f7fd; border-radius:9px; }
+.ana-short-chart figcaption { color:#27315f; font-size:.82rem; font-weight:750; }
+.ana-short-row { display:grid; align-items:center; grid-template-columns:70px minmax(0,1fr) 16px; gap:8px; color:#405074; font-size:.75rem; }
+.ana-short-row meter { display:block; width:100%; height:13px; appearance:none; background:#e7ebf8; border-radius:4px; overflow:hidden; }
+.ana-short-row meter::-webkit-meter-bar { background:#e7ebf8; border:0; }
+.ana-short-row meter::-webkit-meter-optimum-value { background:#8264d0; border-radius:4px; }
+.ana-short-row:last-child meter::-webkit-meter-optimum-value { background:#4848c4; }
+.ana-short-row meter::-moz-meter-bar { background:#8264d0; border-radius:4px; }
+.ana-short-row:last-child meter::-moz-meter-bar { background:#4848c4; }
+.ana-short[data-running] .ana-short-user { animation:ana-enter .32s ease-out both; }
+.ana-short[data-running] .ana-short-reply { animation:ana-enter .45s .28s ease-out both; }
+.ana-short[data-running] .ana-short-chart { animation:ana-enter .52s .52s ease-out both; }
+@keyframes ana-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce){ .ana-short[data-running] :is(.ana-short-user,.ana-short-reply,.ana-short-chart) { animation:none; } }
