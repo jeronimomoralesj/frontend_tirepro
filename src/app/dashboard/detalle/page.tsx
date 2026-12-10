@@ -257,6 +257,7 @@ export default function DetallePage() {
   const [tires, setTires]         = useState<Tire[]>([]);
   const [vehicles, setVehicles]   = useState<Vehicle[]>([]);
   const [loading, setLoading]     = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [streaming, setStreaming] = useState(false);
   const [loadedTires, setLoadedTires]     = useState(0);
   const [expectedTires, setExpectedTires] = useState(0);
@@ -281,6 +282,8 @@ export default function DetallePage() {
     try { user = JSON.parse(stored); } catch { router.push("/login"); return; }
     if (!user.companyId) return;
 
+    const controller = new AbortController();
+    setLoadError(false);
     setLoading(true);
     setStreaming(true);
     setLoadedTires(0);
@@ -290,6 +293,7 @@ export default function DetallePage() {
     import("@/shared/fetchCompany")
       .then(({ fetchCompany }) => fetchCompany(user.companyId!))
       .then((c) => {
+        if (controller.signal.aborted) return;
         const total = c?._count?.tires ?? c?.stats?.tires ?? 0;
         if (typeof total === "number" && total > 0) setExpectedTires(total);
       })
@@ -302,7 +306,7 @@ export default function DetallePage() {
         // fire-and-forget against the incoming tire stream.
         const vehiclesPromise = authFetch(`${API_BASE}/vehicles?companyId=${user.companyId}`)
           .then((r) => r.ok ? r.json() : [])
-          .then((v) => setVehicles(v))
+          .then((v) => { if (!controller.signal.aborted) setVehicles(v); })
           .catch(() => {});
 
         // Incremental normalisation: only normalise the NEW tires in each
@@ -311,10 +315,12 @@ export default function DetallePage() {
         let lastIdx = 0;
 
         await fetchTiresProgressive<any>(user.companyId!, {
+          signal: controller.signal,
           // Unthrottled — keeps the progress bar smooth.
           onProgress: (loaded) => setLoadedTires(loaded),
           // Throttled (750ms default).
           onChunk: (soFar) => {
+            if (controller.signal.aborted) return;
             const arr = soFar as any[];
             for (let i = lastIdx; i < arr.length; i++) {
               normalisedAcc.push(normaliseTire(arr[i]));
@@ -328,10 +334,17 @@ export default function DetallePage() {
           },
         });
         await vehiclesPromise;
-      } catch {/* silent */}
+      } catch {
+        if (controller.signal.aborted) return;
+        setAllTires([]);
+        setTires([]);
+        setLoadError(true);
+      }
+      if (controller.signal.aborted) return;
       setLoading(false);
       setStreaming(false);
     })();
+    return () => controller.abort();
   }, [router]);
 
   /* -- Chart data snapshot (first chunk + stream end only) ---------------- */
@@ -587,7 +600,7 @@ export default function DetallePage() {
         }}
       >
         {/* Summary badges */}
-        {!loading && (
+        {!loading && !loadError && (
           <div className="mb-6">
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
             {(["ok", "watch", "warning", "critical", "none"] as const).map((key) => {
@@ -633,6 +646,8 @@ export default function DetallePage() {
               )}
             </div>
           </div>
+        ) : loadError ? (
+          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{tr("No se pudieron cargar todas las llantas. Recarga la página para ver los indicadores completos.", "Couldn’t load all tires. Refresh to see the complete dashboard.")}</div>
         ) : (
           <>
             {/* Hidden widgets restore panel */}
@@ -703,7 +718,7 @@ export default function DetallePage() {
         )}
       </div>
 
-      {!loading && (
+      {!loading && !loadError && (
         <FilterFab
           filters={filterOptions}
           values={filterValues}

@@ -36,7 +36,7 @@ import {
   Truck,
   ArrowUpRight,
 } from "lucide-react";
-import CambiarContrasena from "./CambiarContraseña";
+import CambiarContrasena from "./CambiarContrasena";
 
 // =============================================================================
 // Types

@@ -1757,7 +1757,7 @@ export default function InspeccionPage({ language }: { language?: string }) {
         y += 8;
         doc.text(`CPK: ${tire.cpk}`,           18,  y);
         doc.text(`CPK Proy.: ${tire.cpkProyectado}`, 58,  y);
-        if (tire.projectedKm > 0) doc.text(`Km restantes: ${tire.projectedKm.toLocaleString()}`, 110, y);
+        if (tire.projectedKm > 0) doc.text(tr(`Km totales proyectados: ${tire.projectedKm.toLocaleString()}`, `Projected total km: ${tire.projectedKm.toLocaleString("en-US")}`), 110, y);
 
         if (hasPressure) {
           y += 8;
