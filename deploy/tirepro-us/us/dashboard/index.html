@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>TirePro US | Fleet dashboard preview</title>
+  <link rel="stylesheet" href="../assets/fleet-dashboard.css">
+  <script defer src="../assets/fleet-dashboard.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-logo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 3 1.9 3.4m5.9.9-3.9.1m4 9.9-3.9-.2m-4 3.9 2-3.4m-11.9-.3 3.9-.1m-3.9-10 3.9.1"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 5H6a2 2 0 0 0-2 2v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7a2 2 0 0 0-2-2h-3"/><rect x="8" y="3" width="8" height="5" rx="1.5"/><path d="m8 15 2.5 2.5L16 12"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-meter" viewBox="0 0 24 24"><path d="M4 19a9 9 0 1 1 16 0H4Zm8-5 4-4m-5 4h2"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 5h13v12H2zm13 4h4l3 4v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3 1.7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5m5 5-5-5 5-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.01"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-yards" viewBox="0 0 24 24"><path d="m3 10 9-6 9 6v9H3zM8 19v-6h8v6"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside class="sidebar" aria-label="Preview navigation">
+    <a class="brand" href="/us/" aria-label="TirePro United States home">
+      <span class="brand-icon"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
+      <span>TirePro<span class="brand-region">US</span></span>
+    </a>
+    <div class="workspace"><span class="workspace-initial">NY</span><span><strong>North Yard</strong><small>Sample workspace</small></span></div>
+    <p class="rail-label">WORKSPACE</p>
+    <nav class="nav" aria-label="Dashboard views">
+      <button type="button" data-view="overview" aria-current="page"><svg aria-hidden="true"><use href="#i-home"/></svg>Overview</button>
+      <button type="button" data-view="inspections"><svg aria-hidden="true"><use href="#i-clipboard"/></svg>Inspections</button>
+      <button type="button" data-view="queue"><svg aria-hidden="true"><use href="#i-list"/></svg>Work queue</button>
+      <button type="button" data-view="cost"><svg aria-hidden="true"><use href="#i-meter"/></svg>Cost per mile</button>
+    </nav>
+    <div class="rail-bottom">
+      <div class="rail-note"><span class="dot"></span>Interactive sample</div>
+      <a class="back-link" href="/us/"><svg aria-hidden="true"><use href="#i-left"/></svg>Back to TirePro US</a>
+    </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <div class="chrome"><a class="mobile-brand" href="/us/" aria-label="TirePro United States home">TirePro <b>US</b></a><span class="breadcrumbs">Workspace <span>/</span> <b id="breadcrumb">Overview</b></span><span class="sample-tag"><span class="dot"></span>Sample data</span></div>
+    <header class="header">
+      <div><p class="eyebrow"><span></span> TIRE OPERATIONS</p><h1 id="page-title" tabindex="-1">Fleet overview</h1><p id="page-subtitle">See what needs attention, who owns it, and what your tires are costing you.</p></div>
+      <div class="period" aria-label="Sample snapshot date"><svg aria-hidden="true"><use href="#i-calendar"/></svg>Dec 10, 2026 sample</div>
+    </header>
+
+    <section id="filter-bar" class="filters" aria-label="Dashboard filters">
+      <label for="unit"><svg aria-hidden="true"><use href="#i-truck"/></svg><span>Units</span><select id="unit"><option value="all">All units</option><option value="TRK">Trucks</option><option value="TRL">Trailers</option></select></label>
+      <label for="range"><svg aria-hidden="true"><use href="#i-calendar"/></svg><span>Period</span><select id="range"><option value="current">Current week</option><option value="earlier">Earlier week</option></select></label>
+      <p>Filters apply to inspection and work data.</p>
+    </section>
+
+    <div id="content" aria-labelledby="page-title"></div>
+    <noscript><p class="notice">This preview needs JavaScript to change views and filters. No external services are used.</p></noscript>
+    <footer class="footer"><span>TirePro US · Interactive product preview · <a href="/us/anna/">Explore Anna</a></span><span>All assets, people and results shown here are fictional.</span></footer>
+  </main>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="dialog-head"><div><p class="eyebrow">SAMPLE WORK ITEM</p><h2 id="detail-title"></h2></div><button id="close-detail" type="button" class="icon-button" aria-label="Close work item"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div id="detail-body"></div>
+    <div class="dialog-actions"><button type="button" id="mark-reviewed" class="primary">Mark reviewed</button><button type="button" id="close-detail-secondary" class="secondary">Close</button></div>
+  </dialog>
+  <div id="status" class="sr-only" role="status"></div>
+</body>
+</html>
