@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Sparkles } from "lucide-react";
-import mark from "../../../public/logo_tire.png";
+import wordmark from "../../../public/logo_full.png";
 import styles from "./english-sign-in.module.css";
 
 export default function EnglishSignIn({ login }: { login: (email: string, password: string) => Promise<void> }) {
@@ -33,7 +33,7 @@ export default function EnglishSignIn({ login }: { login: (email: string, passwo
     <main lang="en" className={styles.page}>
       <header className={styles.header}>
         <a href="/us/" className={styles.brand}>
-          <Image src={mark} width={28} height={28} alt="" priority /> TirePro
+          <Image src={wordmark} width={139} height={55} alt="TirePro" priority />
         </a>
         <a href="/login?lang=es">Español</a>
       </header>
@@ -78,7 +78,7 @@ export default function EnglishSignIn({ login }: { login: (email: string, passwo
           </div>
         </aside>
       </div>
-      <footer className={styles.footer}>TirePro</footer>
+      <footer className={styles.footer}><a href="/us/legal/">Legal</a><a href="/us/legal/privacy/">Privacy</a></footer>
     </main>
   );
 }
