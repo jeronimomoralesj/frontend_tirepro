@@ -177,7 +177,6 @@ body.nav-open{overflow:hidden}
 .auto-frame figcaption{padding:11px 15px;font-size:.82rem;color:#405073;border-top:1px solid #e4e8f2}
 .programs-band{padding:38px 0;border-top:1px solid var(--hair);background:#fff}
 .programs-row{display:flex;align-items:center;justify-content:space-between;gap:16px 40px}
-.programs-row h2{font-size:.88rem;line-height:1.35;letter-spacing:0;margin:0;color:#536281}
 .programs-row ul{display:flex;flex-wrap:wrap;gap:4px 28px;padding:0;margin:0;list-style:none}
 .programs-row a{display:inline-flex;align-items:center;min-height:44px;color:#1c3157;font-size:.95rem;font-weight:750;text-underline-offset:4px;text-decoration-thickness:1px}
 @media(max-width:760px){.auto-showcase{grid-template-columns:minmax(0,1fr)}.programs-row{align-items:flex-start;flex-direction:column}.programs-row ul{gap:1px 19px}}
@@ -185,7 +184,6 @@ body.nav-open{overflow:hidden}
 /* Proof links: genuine program references, not an endorsement logo wall. */
 .programs-band{padding:17px 0;border-block:1px solid var(--hair)}
 .programs-row{gap:0 28px}
-.programs-row h2{flex:none;color:#445370}
 .programs-row .programs-carousel{min-width:0;width:100%;display:flex;flex-wrap:nowrap;align-items:stretch;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#b5bfda transparent;padding-block:4px;gap:10px}
 .programs-carousel li{flex:1 0 auto;scroll-snap-align:start}
 .programs-carousel a{display:flex;align-items:center;gap:9px;line-height:1.2;text-decoration:none;font-size:.81rem;padding:8px 13px;border-radius:7px}
