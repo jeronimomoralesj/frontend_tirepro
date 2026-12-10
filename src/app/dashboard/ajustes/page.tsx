@@ -1,7 +1,7 @@
 "use client";
 
 import WorkspaceSummary from "../components/WorkspaceSummary";
-import { useTireProCopy } from "@/shared/useTireProLocale";
+import { getTireProLocale, useTireProCopy, useTireProLocale } from "@/shared/useTireProLocale";
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -1044,6 +1044,7 @@ type TabId = "profile" | "orders" | "planes" | "company" | "users" | "addUser" |
 
 const AjustesPage: React.FC = () => {
   const tr = useTireProCopy();
+  const en = useTireProLocale() === "en";
   const router = useRouter();
 
   const [user,    setUser]    = useState<UserData | null>(null);
@@ -1271,8 +1272,8 @@ const AjustesPage: React.FC = () => {
         }
       })
       .catch(() => {});
-    // Fetch marketplace orders
-    if (parsed.id) {
+    // Marketplace orders are only part of the Colombia experience.
+    if (parsed.id && getTireProLocale() !== "en") {
       const token = localStorage.getItem("token") ?? "";
       authFetch(`${API_BASE}/marketplace/orders/user?userId=${parsed.id}`)
         .then((r) => r.ok ? r.json() : [])
@@ -1533,6 +1534,7 @@ const AjustesPage: React.FC = () => {
     { id: "addUser",      label: tr("Nuevo Usuario", "New user"),   icon: UserPlus, adminOnly: true, requiresCompany: true },
     { id: "distributors", label: tr("Distribuidores", "Dealers"),  icon: Link2,    adminOnly: true, hideForDistributor: true, requiresCompany: true },
   ];
+  const visibleTabs = tabs.filter((tab) => !en || (tab.id !== "orders" && tab.id !== "planes"));
 
   // ==========================================================================
   // Render
@@ -1576,8 +1578,8 @@ const AjustesPage: React.FC = () => {
 
         {/* -- Tab nav -- */}
         <Card className="p-1.5">
-          <nav className="grid gap-1" style={{ gridTemplateColumns: `repeat(${tabs.filter((t) => (!t.adminOnly || user?.role === "admin") && (!t.hideForDistributor || company?.plan !== "distribuidor") && (!t.requiresCompany || hasCompanyId) && (!t.hideForCatalogo || !isCatalogoOnly)).length}, minmax(0,1fr))` }}>
-            {tabs
+          <nav className="grid gap-1" style={{ gridTemplateColumns: `repeat(${visibleTabs.filter((t) => (!t.adminOnly || user?.role === "admin") && (!t.hideForDistributor || company?.plan !== "distribuidor") && (!t.requiresCompany || hasCompanyId) && (!t.hideForCatalogo || !isCatalogoOnly)).length}, minmax(0,1fr))` }}>
+            {visibleTabs
               .filter((t) => (!t.adminOnly || user?.role === "admin") && (!t.hideForDistributor || company?.plan !== "distribuidor") && (!t.requiresCompany || hasCompanyId) && (!t.hideForCatalogo || !isCatalogoOnly))
               .map((tab) => {
                 const active = activeTab === tab.id;
@@ -1603,7 +1605,7 @@ const AjustesPage: React.FC = () => {
         {/* ================================================================ */}
         {/* PROFILE TAB                                                       */}
         {/* ================================================================ */}
-        {activeTab === "profile" && user && (
+        {(activeTab === "profile" || (en && (activeTab === "orders" || activeTab === "planes"))) && user && (
           <div className="space-y-4">
             {/* User info card */}
             <Card className="p-5 sm:p-6">
@@ -1671,7 +1673,7 @@ const AjustesPage: React.FC = () => {
             </Card>
 
             {/* Spending summary for marketplace-only users */}
-            {!hasCompanyId && marketplaceOrders.length > 0 && (
+            {!en && !hasCompanyId && marketplaceOrders.length > 0 && (
               <Card className="p-5 sm:p-6">
                 <SectionTitle icon={ShoppingCart} title={tr("Tu actividad en TirePro", "Your TirePro activity")} />
                 <div className="grid grid-cols-2 gap-4">
@@ -2082,7 +2084,7 @@ const AjustesPage: React.FC = () => {
         {/* ================================================================ */}
         {/* ORDERS TAB                                                        */}
         {/* ================================================================ */}
-        {activeTab === "orders" && (
+        {!en && activeTab === "orders" && (
           <div className="space-y-4">
             <Card className="p-5 sm:p-6">
               <SectionTitle icon={ShoppingCart} title="Historial de Pedidos" />
@@ -2190,7 +2192,7 @@ const AjustesPage: React.FC = () => {
         )}
 
         {/* Return-request modal */}
-        {returnModal && (
+        {!en && returnModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.5)", backdropFilter: "blur(6px)" }}>
             <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
               <div className="px-5 py-4" style={{ background: "linear-gradient(135deg,#0A183A,#1E76B6)" }}>
@@ -2268,7 +2270,7 @@ const AjustesPage: React.FC = () => {
         {/* ================================================================ */}
         {/* PLANES TAB                                                        */}
         {/* ================================================================ */}
-        {activeTab === "planes" && user && (() => {
+        {!en && activeTab === "planes" && user && (() => {
           const currentPlan = company?.plan ?? "marketplace";
           const isDistributor = currentPlan === "distribuidor";
           const isMarketplaceOnly = !user.companyId;

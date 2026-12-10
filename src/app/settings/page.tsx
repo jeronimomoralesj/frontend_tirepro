@@ -1,6 +1,6 @@
 "use client";
 
-import { useTireProCopy } from "@/shared/useTireProLocale";
+import { useTireProCopy, useTireProLocale } from "@/shared/useTireProLocale";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -12,6 +12,7 @@ const AjustesPage = React.lazy(() => import("../dashboard/ajustes/page"));
 
 export default function SettingsPage() {
   const tr = useTireProCopy();
+  const en = useTireProLocale() === "en";
   const [hasCompany, setHasCompany] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -30,9 +31,9 @@ export default function SettingsPage() {
       {/* Standalone nav — no sidebar */}
       <header className="sticky top-0 z-50 bg-white" style={{ boxShadow: "0 1px 0 rgba(0,0,0,0.06)" }}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-4">
-          <Link href={hasCompany ? "/dashboard/resumen" : "/marketplace"} className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-[#0A183A] transition-colors">
+          <Link href={hasCompany ? (en ? "/dashboard/resumen?lang=en" : "/dashboard/resumen") : en ? "/us/" : "/marketplace"} className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-[#0A183A] transition-colors">
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">{hasCompany ? tr("Plataforma", "Workspace") : "Marketplace"}</span>
+            <span className="hidden sm:inline">{hasCompany ? tr("Plataforma", "Workspace") : en ? "TirePro home" : "Marketplace"}</span>
           </Link>
 
           <div className="flex-1 flex justify-center">
@@ -47,9 +48,9 @@ export default function SettingsPage() {
                 <BarChart3 className="w-3 h-3" /> {tr("Plataforma", "Workspace")}
               </Link>
             )}
-            <Link href="/marketplace" className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#0A183A] border border-gray-200 hover:bg-[#f0f7ff] transition-colors">
+            {!en && <Link href="/marketplace" className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#0A183A] border border-gray-200 hover:bg-[#f0f7ff] transition-colors">
               <ShoppingCart className="w-3 h-3" /> Marketplace
-            </Link>
+            </Link>}
           </div>
         </div>
       </header>

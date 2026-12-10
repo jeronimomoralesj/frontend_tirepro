@@ -22,7 +22,7 @@ import Link from "next/link";
 import logo from "../../../public/logo_text.png";
 import logoTire from "../../../public/logo_tire.png";
 import EnglishSignIn from "./EnglishSignIn";
-import { useTireProLocale } from "@/shared/useTireProLocale";
+import { getTireProLocale, useTireProLocale } from "@/shared/useTireProLocale";
 import PublicNav from "../../components/PublicNav";
 
 const NAV_ITEMS = [
@@ -65,10 +65,11 @@ export default function LoginPage() {
   useEffect(() => {
     if (auth.user) {
       const user = auth.user as any;
+      const english = getTireProLocale() === "en";
       if (user.companyId) {
-        router.push("/dashboard");
+        router.push(english ? "/dashboard?lang=en" : "/dashboard");
       } else {
-        router.push("/marketplace");
+        router.push(english ? "/us/" : "/marketplace");
       }
     }
   }, [auth.user, router]);

@@ -1,5 +1,7 @@
 'use client';
 
+import { getTireProLocale } from '@/shared/useTireProLocale';
+
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -57,6 +59,7 @@ export default function DashboardPage() {
   useEffect(() => {
     async function bootstrap() {
       const lang = new URLSearchParams(window.location.search).get('lang');
+      const english = getTireProLocale() === 'en';
       const loginPath = lang === 'en' || lang === 'es' ? '/login?lang=' + lang : '/login';
       // 1) Get the user from localStorage
       const stored = localStorage.getItem('user');
@@ -90,7 +93,7 @@ export default function DashboardPage() {
         return router.replace('/dashboard/catalogoSku');
       }
       if (role === 'marketplace_tracker') {
-        return router.replace('/dashboard/marketplace/perfil');
+        return router.replace(english ? '/us/' : '/dashboard/marketplace/perfil');
       }
       // Regular users (viewer / legacy regular) are drivers — their entire
       // surface is the inspection capture flow, on any plan.
@@ -114,7 +117,7 @@ export default function DashboardPage() {
         if (plan === 'distribuidor') {
           router.replace('/dashboard/distribuidor');
         } else if (plan === 'marketplace') {
-          router.replace('/marketplace');
+          router.replace(english ? '/us/' : '/marketplace');
         } else {
           router.replace('/dashboard/resumen');
         }

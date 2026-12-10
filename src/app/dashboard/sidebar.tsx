@@ -225,7 +225,7 @@ export default function Sidebar({
   }, [isMobileOpen, setIsMobileOpen]);
 
   useEffect(() => {
-    if (!user?.companyId || company?.plan !== "distribuidor") {
+    if (en || getTireProLocale() === "en" || !user?.companyId || company?.plan !== "distribuidor") {
       setOpenBidsCount(0);
       return;
     }
@@ -245,10 +245,10 @@ export default function Sidebar({
     tick();
     const id = setInterval(tick, 60_000);
     return () => { cancelled = true; clearInterval(id); };
-  }, [user?.companyId, company?.plan]);
+  }, [user?.companyId, company?.plan, en]);
 
   useEffect(() => {
-    if (!user?.companyId || company?.plan !== "distribuidor") {
+    if (en || getTireProLocale() === "en" || !user?.companyId || company?.plan !== "distribuidor") {
       setPendingMarketplaceCount(0);
       return;
     }
@@ -272,7 +272,7 @@ export default function Sidebar({
     tick();
     const id = setInterval(tick, 60_000);
     return () => { cancelled = true; clearInterval(id); };
-  }, [user?.companyId, company?.plan]);
+  }, [user?.companyId, company?.plan, en]);
 
   if (!user || !company) return null;
 
@@ -282,7 +282,9 @@ export default function Sidebar({
     user.role === "catalogo" ||
     user.role === "catalogo_admin" ||
     user.role === "marketplace_tracker";
-  const links = buildLinks(company.plan, isAdmin, user.role).map(link => en ? { ...link, name: (EN_NAV[link.name] ?? link.name) } : link);
+  const links = buildLinks(company.plan, isAdmin, user.role)
+    .filter((link) => !en || !link.path.startsWith("/dashboard/marketplace"))
+    .map(link => en ? { ...link, name: (EN_NAV[link.name] ?? link.name) } : link);
 
   function handleLogout() {
     localStorage.clear();
@@ -316,7 +318,7 @@ export default function Sidebar({
   }
 
   function renderFooter(compact: boolean, mobile: boolean) {
-    const items: NavLink[] = [{ name: "Marketplace", path: "/marketplace", icon: ShoppingCart }];
+    const items: NavLink[] = en ? [] : [{ name: "Marketplace", path: "/marketplace", icon: ShoppingCart }];
     if (canSeeSettings) items.push({ name: tr("Ajustes", "Settings"), path: "/settings", icon: Settings });
     const label = tr("Cerrar sesión", "Sign out");
     return (
