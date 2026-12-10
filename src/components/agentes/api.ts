@@ -33,7 +33,8 @@ async function readError(res: Response): Promise<string> {
 
 export async function listFlows(): Promise<ApiFlow[]> {
   const res = await authFetch('/automation/flows');
-  return res.ok ? res.json() : [];
+  if (!res.ok) throw new ApiError(res.status, "Could not load workflows");
+  return res.json();
 }
 
 export async function getFlow(id: string): Promise<ApiFlow | null> {

@@ -35,7 +35,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL
 // Helpers — build nav links based on plan + role
 // =============================================================================
 
-const EN_NAV: Record<string, string> = {"Agregar": "Add tires", "Catálogo": "Catalog", "Perfil": "Profile", "Pedidos": "Orders", "Productos": "Products", "Estadísticas": "Statistics", "Resumen": "Overview", "Requiere atención": "Needs attention", "Desechos": "Disposals", "Gestión": "Management", "Vehículos": "Vehicles", "Buscar": "Search", "Asignaciones": "Assignments", "Modo IA": "Ana AI", "Detalle": "Tire details", "Inventario": "Inventory"};
+const EN_NAV: Record<string, string> = {"Agregar": "Add tires", "Catálogo": "Catalog", "Perfil": "Profile", "Pedidos": "Orders", "Productos": "Products", "Estadísticas": "Statistics", "Resumen": "Overview", "Requiere atención": "Needs attention", "Desechos": "Disposals", "Gestión": "Management", "Vehículos": "Vehicles", "Buscar": "Search", "Asignaciones": "Assignments", "Modo IA": "Ana AI", "Agentes": "Automations", "Detalle": "Tire details", "Inventario": "Inventory"};
 
 function buildLinks(plan: string, isAdmin: boolean, role?: string): NavLink[] {
   if (role === "viewer" || role === "regular") {
@@ -82,6 +82,7 @@ function buildLinks(plan: string, isAdmin: boolean, role?: string): NavLink[] {
     if (isAdmin) {
       links.push(
         { name: "Modo IA",  path: "/chat",          icon: Sparkles },
+        { name: "Agentes", path: "/chat/agentes", icon: Sparkles },
       );
     }
     links.push(

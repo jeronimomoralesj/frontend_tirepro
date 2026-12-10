@@ -1,10 +1,11 @@
 'use client';
 
-import { useTireProCopy } from "@/shared/useTireProLocale";
+import { useTireProCopy, useTireProLocale } from "@/shared/useTireProLocale";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Sparkle, Plus, Close, Chart, PanelLeft,
@@ -66,6 +67,7 @@ const cn = (...a: (string | boolean | undefined | null)[]) => a.filter(Boolean).
 
 export function ChatShell({ children }: { children: React.ReactNode }) {
   const tr = useTireProCopy();
+  const locale = useTireProLocale();
   const router = useRouter();
   const pathname = usePathname();
   const [allowed, setAllowed] = useState<boolean | null>(null);
@@ -196,9 +198,13 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
                 <Sparkle className="h-3.5 w-3.5 text-[#A374FF]" /> Ana
               </div>
             </div>
-            <div className="flex items-center gap-1">
-              <button type="button" onClick={() => router.push('/chat')} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-[#0A183A]/65 hover:bg-[#F8FAFC] hover:text-[#0A183A]"><Plus className="h-3.5 w-3.5" /> {tr("Nueva", "New")}</button>
-              <button type="button" onClick={() => router.push('/dashboard/resumen')} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-[#0A183A]/65 hover:bg-[#F8FAFC] hover:text-[#0A183A]"><Chart className="h-3.5 w-3.5" /> Dashboard</button>
+            <div className="flex min-w-0 items-center gap-1">
+              <Link href={`/chat/agentes?lang=${locale}`} aria-current={isAgentes ? 'page' : undefined}
+                className="inline-flex min-h-10 items-center rounded-lg bg-[#eeebff] px-2.5 text-xs font-semibold text-[#4734aa] hover:bg-[#e4deff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513cc2]">
+                {tr("Agentes", "Automations")}
+              </Link>
+              <button type="button" aria-label={tr("Nueva conversación", "New conversation")} onClick={() => router.push(`/chat?lang=${locale}`)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-[#0A183A]/65 hover:bg-[#F8FAFC] hover:text-[#0A183A]"><Plus className="h-3.5 w-3.5" /> {tr("Nueva", "New")}</button>
+              <button type="button" aria-label={tr("Panel", "Dashboard")} onClick={() => router.push(`/dashboard/resumen?lang=${locale}`)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-[#0A183A]/65 hover:bg-[#F8FAFC] hover:text-[#0A183A]"><Chart className="h-3.5 w-3.5" /><span className="hidden sm:inline">{tr("Panel", "Dashboard")}</span></button>
             </div>
           </header>
 
@@ -217,6 +223,7 @@ function SidebarContent({ collapsed, grouped, activeId, isAgentes, onToggle, onN
   onDeleteChat: (id: string) => void; onRenameChat: (id: string, title: string) => void; onGoBack: () => void; isMobile?: boolean;
 }) {
   const tr = useTireProCopy();
+  const locale = useTireProLocale();
   const [userData, setUserData] = useState<{ name: string; role: string; companyId: string } | null>(null);
   const [companyData, setCompanyData] = useState<{ name: string; profileImage?: string; plan: string } | null>(null);
 
@@ -260,9 +267,9 @@ function SidebarContent({ collapsed, grouped, activeId, isAgentes, onToggle, onN
       </div>
 
       <div className="px-3">
-        <a href="/chat/agentes" className={cn('flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium hover:bg-[#F8FAFC]', isAgentes ? 'bg-[#F8FAFC] text-[#0A183A]' : 'text-[#0A183A]/80', collapsed && 'justify-center px-0')}>
+        <Link href={`/chat/agentes?lang=${locale}`} aria-label={tr("Agentes", "Automations")} className={cn('flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium hover:bg-[#F8FAFC]', isAgentes ? 'bg-[#F8FAFC] text-[#0A183A]' : 'text-[#0A183A]/80', collapsed && 'justify-center px-0')}>
           <Sparkle className="h-4 w-4 text-[#A374FF]" /> {!collapsed && <span>{tr("Agentes", "Automations")}</span>}
-        </a>
+        </Link>
       </div>
 
       <div className="px-3">
@@ -338,6 +345,7 @@ function ConversationItem({ conv, isActive, onOpen, onDelete, onRename }: {
   onOpen: () => void; onDelete: () => void; onRename: (title: string) => void;
 }) {
   const tr = useTireProCopy();
+  const locale = useTireProLocale();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(conv.title);
   const inputRef = useRef<HTMLInputElement>(null);

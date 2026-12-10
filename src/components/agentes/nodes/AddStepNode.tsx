@@ -1,8 +1,10 @@
+import { useTireProCopy } from "@/shared/useTireProLocale";
 import { memo, useState } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import type { AddStepNodeData } from '../types';
 
 function AddStepNode(props: NodeProps) {
+  const tr = useTireProCopy();
   const [hover, setHover] = useState(false);
   const data = props.data as AddStepNodeData;
   const disabled = !!data?.disabled;
@@ -19,7 +21,7 @@ function AddStepNode(props: NodeProps) {
         type="button"
         onClick={handleClick}
         disabled={disabled}
-        title={disabled ? 'Maximo 3 acciones' : 'Agregar otra accion'}
+        title={disabled ? tr('Máximo 3 acciones','Up to 3 actions') : tr('Agregar otra acción','Add another action')}
         style={{
           display: 'flex', width: 40, height: 40, alignItems: 'center', justifyContent: 'center',
           borderRadius: '50%',
@@ -40,7 +42,7 @@ function AddStepNode(props: NodeProps) {
           fontSize: 11, fontWeight: 500, color: '#fff', boxShadow: '0 4px 12px rgba(0,0,0,0.15)', zIndex: 10,
           pointerEvents: 'none',
         }}>
-          Agregar accion
+          {tr("Agregar acción","Add action")}
           <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', top: -4, width: 8, height: 8, background: '#0A183A', rotate: '45deg' }} />
         </div>
       )}

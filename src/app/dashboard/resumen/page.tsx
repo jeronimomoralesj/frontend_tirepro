@@ -290,7 +290,8 @@ export default function ResumenPage() {
     process.env.NEXT_PUBLIC_US_FLEET_DISPLAY_ENABLED !== "true",
   );
   const usd = useMemo(() => createUsdFormatters(locale), [locale]);
-  const money = (n: number) => usFleetDisplay ? usd.money.format(n) : en ? new Intl.NumberFormat("en-US", { style: "currency", currency: "COP", currencyDisplay: "code", maximumFractionDigits: 2 }).format(n) : fmtCOP(n);
+  const canShowFinancials = displayProfileReady && (!en || usFleetDisplay);
+  const money = (n: number) => usFleetDisplay ? usd.money.format(n) : en ? "—" : fmtCOP(n);
   const compactMoney = (n: number) => usFleetDisplay ? usd.compactMoney.format(n) : en ? money(n) : fmtCOPCompact(n);
   const rate = (n: number) => usFleetDisplay ? usd.rate.format(costPerKilometerToCostPerMile(n)) : money(+n.toFixed(1));
   const distanceRate = usFleetDisplay ? tr("por milla", "per mile") : tr("por km", "per km");
@@ -949,8 +950,8 @@ export default function ResumenPage() {
               search={filterSearch}
               onSearchChange={setFilterSearch}
               searchPlaceholder={tr("Buscar por placa o marca...", "Search by plate or brand…")}
-              advancedConditions={displayProfileReady && !usFleetDisplay ? advancedConditions : undefined}
-              onAdvancedChange={displayProfileReady && !usFleetDisplay ? setAdvancedConditions : undefined}
+              advancedConditions={canShowFinancials && !usFleetDisplay ? advancedConditions : undefined}
+              onAdvancedChange={canShowFinancials && !usFleetDisplay ? setAdvancedConditions : undefined}
               dateFrom={inspectionFrom}
               dateTo={inspectionTo}
               onDateRangeChange={(from, to) => { setInspectionFrom(from); setInspectionTo(to); }}
@@ -961,7 +962,7 @@ export default function ResumenPage() {
             disabled={loading || loadFailed} aria-pressed={editMode}>
             <Pencil size={15} aria-hidden="true" />{editMode ? tr("Listo", "Done") : tr("Editar", "Edit")}
           </button>
-          <button type="button" onClick={() => setExportOpen(true)} disabled={loading || streaming || !dataComplete || !displayProfileReady || usFleetDisplay}
+          <button type="button" onClick={() => setExportOpen(true)} disabled={loading || streaming || !dataComplete || !canShowFinancials || usFleetDisplay}
             aria-label={tr("Exportar", "Export")} className={styles.overviewAction}>
             <Download size={15} aria-hidden="true" />{tr("Exportar", "Export")}
           </button>
@@ -1018,11 +1019,12 @@ export default function ResumenPage() {
             {/* KPI Cards — always visible, not part of widget system */}
             <div className={`${styles.overviewMetrics} ${cards.metrics}`}>
               <MetricCard label={tr("Total Llantas", "Total tires")} value={filtered.length.toLocaleString(locale)} subtitle={filtered.length !== tires.length ? tr(`de ${tires.length} totales`, `of ${tires.length} total`) : undefined} />
-              <MetricCard label={tr("Inversion del Mes", "Tire spend this month")} value={displayProfileReady ? compactMoney(inversionMes) : "—"} subtitle={displayProfileReady && inversionMes >= 1000 ? money(inversionMes) : undefined} />
-              <MetricCard label={usFleetDisplay ? tr("Costo proyectado de flota por milla", "Projected fleet cost per mile") : tr("CPK Proyectado Flota", "Projected fleet cost per km")} value={displayProfileReady && cpkProyectado > 0 ? rate(cpkProyectado) : "—"} />
+              <MetricCard label={tr("Inversion del Mes", "Tire spend this month")} value={canShowFinancials ? compactMoney(inversionMes) : "—"} subtitle={canShowFinancials && inversionMes >= 1000 ? money(inversionMes) : undefined} />
+              <MetricCard label={en ? "Projected cost per mile" : usFleetDisplay ? "Costo proyectado por milla" : "CPK Proyectado Flota"} value={canShowFinancials && cpkProyectado > 0 ? rate(cpkProyectado) : "—"} />
               <MetricCard label={tr("Llantas Analizadas", "Tires analyzed")} value={llantasAnalizadas.toLocaleString(locale)} subtitle={tr(`de ${filtered.length.toLocaleString(locale)} filtradas`, `of ${filtered.length.toLocaleString(locale)} filtered`)} />
             </div>
 
+            {en && displayProfileReady && !usFleetDisplay && <p role="status" className="text-sm text-[#53617b]">USD cost reporting isn’t available for this fleet yet. Tire counts and condition are still shown.</p>}
             {!displayProfileReady && <p role="status">{displayProfileFailed
               ? tr("No se pudo confirmar la moneda de la flota. Recarga la página para volver a intentar.", "Could not verify your fleet’s currency. Reload the page to try again.")
               : tr("Verificando la moneda de la flota.", "Verifying your fleet’s currency.")}</p>}
@@ -1073,7 +1075,7 @@ export default function ResumenPage() {
                 const isLast = idx === visibleWidgets.length - 1;
 
                 const financialWidget = ["cpk_evolution", "inversion_mensual", "dinero_perdido", "inversion_categoria", "mejores_cpk"].includes(id);
-                if ((!displayProfileReady && financialWidget) || (usFleetDisplay && id === "inspecciones_dia")) return null;
+                if ((!canShowFinancials && financialWidget) || (usFleetDisplay && id === "inspecciones_dia")) return null;
 
                 const widgetContent = (() => {
                   switch (id) {
@@ -1249,7 +1251,7 @@ export default function ResumenPage() {
       </div>
 
       <ExportModal
-        open={exportOpen && dataComplete && !loadFailed && displayProfileReady && !usFleetDisplay}
+        open={exportOpen && dataComplete && !loadFailed && canShowFinancials && !usFleetDisplay}
         onClose={() => setExportOpen(false)}
         buildData={buildExportData}
         defaultFilters={exportDefaultFilters}

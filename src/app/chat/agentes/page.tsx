@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Plus } from '@/components/chat/icons';
+import { displayTemplate } from '@/components/agentes/copy';
 import FlowListView from '@/components/agentes/FlowListView';
 import TemplatePicker from '@/components/agentes/TemplatePicker';
 import { listFlows, toggleFlow, deleteFlow, listIntegrations, authFetch } from '@/components/agentes/api';
@@ -47,21 +48,25 @@ function AgentsPage() {
 
   const [flows, setFlows] = useState<ApiFlow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [integrations, setIntegrations] = useState(INTEGRATIONS);
   const [connectToast, setConnectToast] = useState<string | null>(null);
 
   useEffect(() => {
     const connected = searchParams.get('connected');
     if (connected === 'google_calendar') {
-      setConnectToast('Google Calendar conectado');
+      setConnectToast(en ? 'Google Calendar connected' : 'Google Calendar conectado');
       setTimeout(() => setConnectToast(null), 4000);
-      window.history.replaceState({}, '', '/chat/agentes');
+      const url = new URL(window.location.href);
+      url.searchParams.delete('connected');
+      window.history.replaceState({}, '', url.toString());
     }
-  }, [searchParams]);
+  }, [searchParams, en]);
 
   const loadFlows = useCallback(async () => {
-    try { setFlows(await listFlows()); } catch {}
-    setLoading(false);
+    setLoading(true);
+    setFailed(false);
+    try { setFlows(await listFlows()); } catch { setFailed(true); } finally { setLoading(false); }
   }, []);
 
   const loadIntegrations = useCallback(async () => {
@@ -89,7 +94,7 @@ function AgentsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Eliminar este flujo?')) return;
+    if (!confirm(en ? 'Delete this workflow?' : '¿Eliminar este flujo?')) return;
     if (await deleteFlow(id)) setFlows(prev => prev.filter(f => f.id !== id));
   };
 
@@ -101,7 +106,7 @@ function AgentsPage() {
 
   const handlePickerSelect = (t: FlowTemplate | null) => {
     setShowPicker(false);
-    setEditorTemplate(t && en && t.id === "weekly-email" ? { ...t, name: "Weekly fleet report", actionConfig: { ...t.actionConfig, subject: "TirePro weekly fleet report" } } : t);
+    setEditorTemplate(t ? displayTemplate(t, en) : null);
     setEditorFlowId('new');
   };
 
@@ -109,7 +114,7 @@ function AgentsPage() {
     if (id === 'calendar') {
       try {
         const res = await authFetch('/integrations/google/disconnect', { method: 'DELETE' });
-        if (res.ok) { setIntegrations(prev => prev.map(i => i.id === id ? { ...i, connected: false } : i)); setConnectToast('Google Calendar desconectado'); setTimeout(() => setConnectToast(null), 3000); }
+        if (res.ok) { setIntegrations(prev => prev.map(i => i.id === id ? { ...i, connected: false } : i)); setConnectToast(en ? 'Google Calendar disconnected' : 'Google Calendar desconectado'); setTimeout(() => setConnectToast(null), 3000); }
       } catch {}
     }
   };
@@ -119,35 +124,35 @@ function AgentsPage() {
   }
 
   return (
-    <>
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f7f9fe] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#5048ac]">
       {/* Sub-header with tabs */}
-      <div className="shrink-0 border-b border-[#0A183A]/6 bg-white">
-        <div className="flex items-center justify-between px-4 pt-3 sm:px-6">
+      <div className="shrink-0 border-b border-[#dce5f5] bg-white">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-start justify-between gap-3 px-4 pt-5 sm:px-7 sm:pt-7">
           <div className="flex items-center gap-2">
             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-[#A374FF]"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <span className="text-[14px] font-semibold text-[#0A183A]">{en ? "Automations" : "Agentes"}</span>
+            <h1 className="text-[25px] font-semibold tracking-tight text-[#0A183A]">{en ? "Automations" : "Agentes"}</h1>
           </div>
           {view === 'flows' && (
-            <button type="button" onClick={() => setShowPicker(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A183A] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#173D68] transition-colors">
+            <button type="button" onClick={() => setShowPicker(true)} className="inline-flex items-center min-h-11 gap-2 rounded-lg bg-[#5048ac] px-3.5 text-sm font-semibold text-white hover:bg-[#173D68] transition-colors">
               <Plus className="h-3.5 w-3.5" /> {en ? "New workflow" : "Nuevo flujo"}
             </button>
           )}
         </div>
-        <div className="flex gap-0 px-4 pt-2 sm:px-6">
-          <button type="button" onClick={() => setView('flows')} className={cn('relative px-3 pb-2 text-[13px] font-medium transition-colors', view === 'flows' ? 'text-[#0A183A]' : 'text-[#0A183A]/40 hover:text-[#0A183A]/70')}>
+        <div className="mx-auto flex max-w-5xl gap-1 px-4 pt-2 sm:px-7">
+          <button type="button" aria-pressed={view === 'flows'} onClick={() => setView('flows')} className={cn('relative min-h-11 px-3 text-sm font-medium transition-colors', view === 'flows' ? 'text-[#0A183A]' : 'text-slate-600 hover:text-[#5048ac]')}>
             {en ? "Workflows" : "Flujos"} <span className="ml-1 text-[11px] text-[#0A183A]/20">{flows.length}</span>
-            {view === 'flows' && <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#0A183A]" />}
+            {view === 'flows' && <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#5048ac]" />}
           </button>
-          <button type="button" onClick={() => setView('manage')} className={cn('relative px-3 pb-2 text-[13px] font-medium transition-colors', view === 'manage' ? 'text-[#0A183A]' : 'text-[#0A183A]/40 hover:text-[#0A183A]/70')}>
+          <button type="button" aria-pressed={view === 'manage'} onClick={() => setView('manage')} className={cn('relative min-h-11 px-3 text-sm font-medium transition-colors', view === 'manage' ? 'text-[#0A183A]' : 'text-slate-600 hover:text-[#5048ac]')}>
             {en ? "Connections" : "Gestionar"}
-            {view === 'manage' && <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#0A183A]" />}
+            {view === 'manage' && <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#5048ac]" />}
           </button>
         </div>
       </div>
 
       {view === 'manage' ? (
-        <div className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-5xl px-4 py-7 sm:px-7">
             <h2 className="text-[16px] font-bold text-[#0A183A] mb-1">{en ? "Integrations" : "Integraciones"}</h2>
             <p className="text-[13px] text-[#0A183A]/45 mb-5">{en ? "Connect and manage your external services." : "Conecta y administra tus servicios externos."}</p>
             <div className="space-y-3">
@@ -156,12 +161,12 @@ function AgentsPage() {
                 const isSystem = !!integ.system;
                 return (
                   <div key={integ.id} className={cn('rounded-xl border bg-white p-4', integ.connected ? 'border-[#0A183A]/8' : 'border-[#0A183A]/6')}>
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `${integ.color}12` }}>
                         <Icon className="h-5 w-5" style={{ color: integ.color }} />
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
+                      <div className="min-w-[115px] flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
                           <p className="text-[14px] font-semibold text-[#0A183A]">{integ.name}</p>
                           {integ.connected && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-600">
@@ -177,10 +182,10 @@ function AgentsPage() {
                         {isSystem ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-600"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> {en ? "Active" : "Activo"}</span>
                         ) : integ.connected ? (
-                          <button type="button" onClick={() => disconnectIntegration(integ.id)} className="rounded-lg border border-red-200 px-3 py-1.5 text-[12px] font-medium text-red-500 hover:bg-red-50">{en ? "Disconnect" : "Desconectar"}</button>
+                          <button type="button" onClick={() => disconnectIntegration(integ.id)} className="min-h-11 rounded-lg border border-red-200 px-3 text-[12px] font-medium text-red-500 hover:bg-red-50">{en ? "Disconnect" : "Desconectar"}</button>
                         ) : (
                           <button type="button" onClick={async () => { if (integ.id === 'calendar') { try { const res = await authFetch('/integrations/google/auth'); if (res.ok) { const { url } = await res.json(); window.location.href = url; } } catch {} } }}
-                            className={cn('rounded-lg px-3 py-1.5 text-[12px] font-medium', integ.id === 'calendar' ? 'bg-[#0A183A] text-white hover:bg-[#173D68]' : 'border border-[#0A183A]/10 text-[#0A183A]/35 cursor-not-allowed')}
+                            className={cn('min-h-11 rounded-lg px-3 text-[12px] font-medium', integ.id === 'calendar' ? 'bg-[#5048ac] text-white hover:bg-[#413994]' : 'border border-[#0A183A]/10 text-[#0A183A]/35 cursor-not-allowed')}
                             disabled={integ.id !== 'calendar'}>
                             {integ.id === 'calendar' ? (en ? 'Connect' : 'Conectar') : (en ? 'Coming soon' : 'Proximamente')}
                           </button>
@@ -201,13 +206,13 @@ function AgentsPage() {
                       </div>
                     )}
                     {integ.connected && !isSystem && !integ.accountEmail && (
-                      <div className="mt-3 flex items-center gap-3 rounded-lg bg-amber-50 px-3.5 py-2.5">
+                      <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3.5 py-2.5">
                         <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 shrink-0 text-amber-500"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" /><path d="M12 8v4M12 16h.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-                        <p className="min-w-0 flex-1 text-[11px] text-amber-700">No se pudo verificar la cuenta. Reconecta para vincular tu email.</p>
+                        <p className="min-w-0 flex-1 text-[11px] text-amber-700">{en ? "We could not verify this account. Reconnect to link your email." : "No se pudo verificar la cuenta. Reconecta para vincular tu email."}</p>
                         <button type="button" onClick={async () => {
                           try { const res = await authFetch('/integrations/google/auth'); if (res.ok) { const { url } = await res.json(); window.location.href = url; } } catch {}
                         }} className="shrink-0 rounded-lg bg-amber-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-amber-700 transition-colors">
-                          Reconectar
+                          {en ? "Reconnect" : "Reconectar"}
                         </button>
                       </div>
                     )}
@@ -221,9 +226,11 @@ function AgentsPage() {
         <FlowListView
           flows={flows}
           loading={loading}
+          failed={failed}
+          onRetry={loadFlows}
           onOpenFlow={(id) => setEditorFlowId(id)}
           onNewFlow={() => setShowPicker(true)}
-          onNewFromTemplate={(t) => { setEditorTemplate(t && en && t.id === "weekly-email" ? { ...t, name: "Weekly fleet report", actionConfig: { ...t.actionConfig, subject: "TirePro weekly fleet report" } } : t); setEditorFlowId('new'); }}
+          onNewFromTemplate={(t) => { setEditorTemplate(t ? displayTemplate(t, en) : null); setEditorFlowId('new'); }}
           onToggle={handleToggle}
           onDelete={handleDelete}
         />
@@ -240,6 +247,6 @@ function AgentsPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-emerald-600 px-4 py-2 text-[13px] font-medium text-white shadow-lg">{connectToast}</motion.div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 }
