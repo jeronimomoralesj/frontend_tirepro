@@ -1,5 +1,6 @@
 import {buildChart} from './anna-chart.mjs';
 import {buildAnnaBrief,weeks} from './anna-rules.mjs';
+import {interpretQuestion} from './anna-intent.mjs';
 const toggle=document.querySelector('.menu-toggle');
 const navigation=document.getElementById('main-nav');
 const smallNav=matchMedia('(max-width:940px)');
@@ -26,39 +27,135 @@ document.addEventListener('keydown',event=>{
 });
 smallNav.addEventListener('change',()=>navOpen(false));
 
-const brief={};
-for(const key of ['earlier','current']){
- const {rows,now}=weeks[key];brief[key]=buildAnnaBrief(rows,new Date(now));
-}
-const f=brief.current.facts,p=brief.earlier.facts;
-const records=weeks.current.rows.filter(r=>brief.current.sources.weeklyInspectionIds.includes(r.id)&&r.costCents!=null&&r.miles>0);
-const sections={
- activity:{
-  question:'How did inspections change?',
-  reply:`${f.inspectionsRecorded} inspections were recorded this week, compared with ${p.inspectionsRecorded} last week.`,
-  data:[{key:'earlier',values:[p.inspectionsRecorded,p.findingsFlagged,p.closuresRecorded]},{key:'current',values:[f.inspectionsRecorded,f.findingsFlagged,f.closuresRecorded]}],
-  cfg:{categories:['Inspections','Flagged','Closures'],note:'Closures are counted by their recorded closure date.'},scope:'both'},
- work:{
-  question:'Which findings need an owner?',
-  reply:`${f.openBacklog} findings are unassigned, and ${f.assignedBacklog} already have an owner. An assignment is not a repair.`,
-  data:[{key:'current',values:[f.openBacklog,f.assignedBacklog]}],
-  cfg:{categories:['Unassigned','Assigned'],note:'Includes findings still open from previous weeks.'},scope:'current'},
- cost:{
-  question:'What did this tire cost per mile?',
-  reply:`The ${records[0].unit} record logs $${records[0].costCents/100} over ${records[0].miles.toLocaleString('en-US')} miles.`,
-  data:records.map(r=>({key:'current',sourceId:r.id,label:r.unit,values:[r.costCents/100/r.miles]})),
-  cfg:{categories:['Observed USD / mile'],note:'A recorded observation, not a fleet average or forecast.',money:true},scope:'current'}
+const $=id=>document.getElementById(id);
+const make=(tag,value,cls)=>{
+ const el=document.createElement(tag);
+ if(value!=null)el.textContent=value;
+ if(cls)el.className=cls;
+ return el;
 };
-const buttons=document.querySelectorAll('[data-preview]');
-function show(key){
- const {question,reply,data,cfg,scope}=sections[key];
- const target=document.getElementById('ana-reply');
- const heading=document.createElement('h3');heading.textContent=question;
- const answer=document.createElement('p');answer.textContent=reply;
- heading.classList.add('ana-reveal');answer.classList.add('ana-reveal');
- target.replaceChildren(heading,answer);
- document.getElementById('ana-graph').replaceChildren(buildChart(data,cfg,scope));
- for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.preview===key));
+const keys=['earlier','current'];
+const brief=Object.fromEntries(keys.map(key=>[key,buildAnnaBrief(weeks[key].rows,new Date(weeks[key].now))]));
+const current=brief.current;
+const observed=(k)=>weeks[k].rows.filter(r=>brief[k].sources.weeklyInspectionIds.includes(r.id)&&r.costCents!=null&&r.miles>0);
+const money=r=>'$'+(r.costCents/100/r.miles).toFixed(4);
+const all=weeks.current.rows;
+const byId=id=>all.find(row=>row.id===Number(id));
+const fmt=date=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
+const owner=r=>({assigned:'Shop lead',open:'Unassigned',closed:'Recorded closure',monitor:'No work item'})[r.state];
+const cfg={
+ activity:{categories:['Inspections','Flagged','Closures'],note:'Closures use the recorded closure date.'},
+ backlog:{categories:['Unassigned','Assigned'],note:'Includes findings still open from previous weeks.'},
+ gaps:{categories:['Missing pressure','Missing cost / mile'],note:'An inspection may count in both categories.'},
+ cost:{categories:['Observed USD / mile'],money:true,note:'Recorded cost divided by observed miles, not a forecast or a fleet average.'}
+};
+function makeChart(topic,scope){
+ const selected=scope==='both'?keys:[scope], data=[];
+ for(const key of selected){
+  const {facts:f,dataGaps:g}=brief[key];
+  if(topic==='cost'){
+    for(const r of observed(key))data.push({key,sourceId:r.id,label:r.unit,values:[r.costCents/100/r.miles]});
+  }else data.push({key,values:{
+   activity:[f.inspectionsRecorded,f.findingsFlagged,f.closuresRecorded],
+   backlog:[f.openBacklog,f.assignedBacklog],
+   gaps:[g.pressureNotRecorded,g.observedCostPerMileUnavailable]
+  }[topic]});
+ }
+ return data.length?buildChart(data,cfg[topic],scope):make('p','No complete cost-and-mile records for this week.');
 }
-for(const button of buttons)button.addEventListener('click',()=>show(button.dataset.preview));
-show('activity');
+function tile(label,value){
+ const box=make('div',null,'fleet-metric');box.append(make('span',label),make('strong',value));return box;
+}
+function record(row){
+ const item=make('details',null,'inline-record');item.id='sample-record-'+row.id;
+ const label=make('summary');
+ const itemName=make('span');
+ itemName.append(make('strong',row.unit),make('small',row.position+' · '+fmt(row.date)));
+ label.append(itemName,make('span',owner(row),'record-owner'));
+ item.append(label);
+ const body=make('p',`Tread: ${row.tread}/32 in. Pressure: ${row.psi==null?'not recorded':row.psi+' PSI'}.`);
+ const context=make('p',row.state==='open'?'Review the finding and assign an owner.':row.state==='assigned'?'Assigned to the shop lead; no closure recorded.':row.state==='closed'?'Closure date: '+fmt(row.closedAt.slice(0,10))+'.':'Inspection record only.');
+ item.append(body,context);return item;
+}
+function list(rows){
+ const panel=make('div',null,'inline-records');
+ for(const row of rows)panel.append(record(row));
+ return panel;
+}
+const fleetButtons=document.querySelectorAll('[data-fleet-view]');
+function renderFleet(view,source){
+ const frame=$('fleet-panel');frame.replaceChildren();
+ for(const button of fleetButtons)button.setAttribute('aria-pressed',String(button.dataset.fleetView===view));
+ if(view==='overview'){
+  const f=current.facts, cards=make('div',null,'fleet-metrics');
+  cards.append(tile('Inspections',f.inspectionsRecorded),tile('Flagged',f.findingsFlagged),tile('Unassigned',f.openBacklog),tile('Recorded closures',f.closuresRecorded));
+  const cols=make('div',null,'fleet-columns'), activity=make('div'), findings=make('div');
+  activity.append(make('h3','Inspection activity'),makeChart('activity','both'));
+  findings.append(make('h3','Needs attention'),list(current.priorities.map(x=>byId(x.inspectionId))));
+  cols.append(activity,findings);frame.append(cards,cols);
+ }else if(view==='inspections'){
+  frame.append(make('h3',source?'Source inspections':'Inspection records'),list(source?all:current.sources.weeklyInspectionIds.map(byId)));
+ }else if(view==='queue'){
+  frame.append(make('h3','Open tire work'),list(current.priorities.map(x=>byId(x.inspectionId))));
+ }else if(view==='cost'){
+  const chart=make('div',null,'inline-cost-chart');
+  chart.append(make('h3','Observed tire cost per mile'),makeChart('cost','both'));frame.append(chart);
+ }
+}
+for(const b of fleetButtons)b.addEventListener('click',()=>renderFleet(b.dataset.fleetView));
+renderFleet('overview');
+
+const prompts=document.querySelectorAll('[data-question]');
+let lastAnswer=null;
+function answerText(topic,scope){
+ const k=scope==='both'?'current':scope, f=brief[k].facts,g=brief[k].dataGaps;
+ const time=k==='current'?'this sample week':'the prior sample week';
+ if(topic==='activity')return scope==='both'
+ ?`${f.inspectionsRecorded} inspections were recorded this week, compared with ${brief.earlier.facts.inspectionsRecorded} last week. ${f.findingsFlagged} were flagged and ${f.closuresRecorded} closure was recorded this week.`
+ :`${f.inspectionsRecorded} inspections were recorded in ${time}, including ${f.findingsFlagged} flagged readings. Recorded closures: ${f.closuresRecorded}.`;
+ if(topic==='backlog')return `${f.openBacklog} findings still need an owner and ${f.assignedBacklog} are assigned in ${time}.`+
+ (scope==='both'?` Last week, ${brief.earlier.facts.openBacklog} needed an owner and ${brief.earlier.facts.assignedBacklog} were assigned.`:'');
+ if(topic==='gaps')return `Pressure is missing on ${g.pressureNotRecorded} of ${g.inspectionDenominator} inspections in ${time}. Cost per mile is unavailable on ${g.observedCostPerMileUnavailable}.`+
+ (scope==='both'?` Last week, ${brief.earlier.dataGaps.pressureNotRecorded} of ${brief.earlier.dataGaps.inspectionDenominator} inspections had no pressure reading.`:'');
+ const row=observed(k)[0];
+ return row?`${row.unit} recorded ${money(row)} per mile: $${row.costCents/100} over ${row.miles.toLocaleString('en-US')} miles.`+
+ (scope==='both'?' The chart compares two separate tire records, not a change in fleet spending.':''):'There are no complete tire cost and mileage records in that sample week.';
+}
+function ask(question){
+ const query=question.trim().slice(0,160);
+ if(!query)return;
+ $('ana-user').replaceChildren(make('span',query,'ana-reveal'));
+ const found=interpretQuestion(query,lastAnswer);
+ for(const b of prompts)b.setAttribute('aria-pressed',String(b.dataset.question===query));
+ const out=$('ana-reply'), graph=$('ana-graph'), sources=$('ana-sources'); graph.replaceChildren();sources.replaceChildren();
+ if(found.error){out.replaceChildren(make('p',found.error,'ana-reveal'));return;}
+ const {topic,scope='current'}={...found,scope:found.scope||'current'};
+ lastAnswer={topic,scope};
+ out.replaceChildren(make('p',answerText(topic,scope),'ana-reveal'));
+ graph.replaceChildren(makeChart(topic,scope));
+ const selected=scope==='both'?keys:[scope];
+ const dates=selected.flatMap(k=>brief[k].sources.weeklyInspectionIds.map(id=>byId(id).date)).sort();
+ if(dates.length)sources.append(make('p','Latest inspection in view: '+fmt(dates.at(-1))+'.','ana-freshness'));
+ const ids=[...new Set(selected.flatMap(k=>{
+  if(topic==='cost')return observed(k).map(x=>x.id);
+  if(topic==='backlog')return brief[k].priorities.map(x=>x.inspectionId);
+  return [...brief[k].sources.weeklyInspectionIds,...(topic==='activity'?brief[k].sources.weeklyClosureInspectionIds:[])];
+ }))];
+ for(const id of ids){
+  const row=byId(id),link=make('a',row.unit+' · #'+id);
+  link.href='#sample-record-'+id;
+  link.addEventListener('click',()=>{
+   renderFleet('inspections',true);
+   const target=$('sample-record-'+id);
+   target.open=true;target.querySelector('summary').focus({preventScroll:true});
+  });
+  sources.append(link);
+ }
+}
+$('ana-inline-question').addEventListener('submit',event=>{
+ event.preventDefault();
+ const field=$('ana-question');
+ ask(field.value);field.value='';
+});
+for(const b of prompts)b.addEventListener('click',()=>ask(b.dataset.question));
+ask(prompts[0].dataset.question);

@@ -9,7 +9,7 @@ export function interpretQuestion(q,last=null){
  if(!t)return {error:'Ask about inspections, unresolved findings, missing data, or observed cost per mile.'};
  const blocked=/\b(safe to drive|safe to run|safe|unsafe|roadworth\w*|compliance|legal|dot limit|recommended psi|inflate|deflate|minimum depth|replacement threshold|should i replace|should we replace|must i replace|give me a safety|seguro|seguridad|legalidad)\b/;
  if(blocked.test(t))return {error:'This demo does not assess safety, tire condition, or compliance. Have a qualified person verify the source inspection and your fleet policy.'};
- if(/^(?:please )?(?:send|email|assign|close|delete|remove|edit|upload|log|create|export|enviar|asigna|cierra|borra|sube)\b/.test(t))return {error:'The sample is read-only. Ask what’s unassigned or already recorded; Anna cannot make changes or send messages.'};
+ if(/^(?:please )?(?:send|email|assign|close|delete|remove|edit|upload|log|create|export|enviar|asigna|cierra|borra|sube)\b/.test(t))return {error:'The sample is read-only. Ask what’s unassigned or already recorded; Ana cannot make changes or send messages.'};
  if(/\b(?:q[1-4]|month|year|ytd|tomorrow|yesterday|daily|today|quarter|\d{4} \d{2} \d{2}|january|february|march|april|june|july|august|september|october|november|december|enero|junio|mes|ano|ayer|manana|last 30|last 90)\b/.test(t))return {error:'This demo has two fixed sample weeks only. Ask about the current sample week, the earlier sample week, or both.'};
  const earlier=/\b(earlier|previous|prior|last week|week before|older|pasada|anterior)\b/.test(t);
  const current=/\b(current|this week|latest|esta semana|actual)\b/.test(t);
