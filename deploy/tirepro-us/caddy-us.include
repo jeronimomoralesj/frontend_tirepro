@@ -1,0 +1,16 @@
+@tireproUSBase path /us
+redir @tireproUSBase /us/?{http.request.uri.query} 308
+
+@tireproUS path /us/*
+handle @tireproUS {
+	root * {$TIREPRO_US_ROOT:/srv/tirepro-us-current}
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		X-Robots-Tag "noindex, nofollow"
+	}
+	file_server
+}
