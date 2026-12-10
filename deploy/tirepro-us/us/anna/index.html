@@ -1,22 +1,49 @@
 <!doctype html>
-<html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"><meta name="description" content="Explore a sample weekly tire briefing in TirePro."><title>Anna demo | TirePro US</title><link rel="icon" href="/us/assets/favicon.ico"><link rel="stylesheet" href="/us/assets/tirepro-us-v1.css"><link rel="stylesheet" href="/us/assets/anna.css"><script type="module" src="/us/assets/anna-demo.mjs"></script></head>
-<body><a href="#main" class="skip">Skip to content</a><header><div class="wrap top"><a class="brand" href="/us/"><img src="/us/assets/logo_full.png" width="154" height="61" alt="TirePro"></a><nav aria-label="Main"><a href="/us/">U.S. fleet overview</a><a href="/us/tire-cost-per-mile/">CPM calculator</a><a class="button compact primary" href="mailto:info@tirepro.com.co?subject=TirePro%20US%20pilot">Ask about a pilot</a></nav></div></header>
-<main id="main" class="wrap">
-<section class="anna-intro"><p class="eyebrow"><span></span> ANNA · INTERACTIVE DEMO</p><h1>Anna’s weekly yard briefing</h1><p class="intro">Ask about inspections, follow-ups, missing readings, or tire spend. Anna turns the sample records into a clear, source-linked answer.</p><p class="micro">Fictional records only. An on-device rule-based demo, not a connected model. No uploads, account access, or write actions.</p></section>
-<div class="anna-switch" role="group" aria-label="Demo week"><button type="button" class="button secondary" data-week="current" aria-pressed="true">Sample current week</button><button type="button" class="button secondary" data-week="earlier" aria-pressed="false">Earlier sample week</button></div>
-<p id="period" class="micro" aria-live="polite"></p>
-<section class="ask-anna" aria-labelledby="ask-heading">
-<div class="ask-top"><span class="anna-mark" aria-hidden="true">✧</span><div><p class="ask-kicker">SAMPLE WORKSPACE</p><h2 id="ask-heading">Ask Anna</h2></div></div>
-<form id="anna-question"><label for="question">Your question about the sample fleet</label><div class="ask-input"><input id="question" maxlength="160" required autocomplete="off" placeholder="Try “Compare inspections across both weeks”"><button class="button primary" type="submit">Ask</button></div></form>
-<div class="ask-suggestions" role="group" aria-label="Sample questions">
-<button type="button" data-question="Compare inspection activity">Compare inspections</button>
-<button type="button" data-question="Show unresolved findings">Open findings</button>
-<button type="button" data-question="Where is pressure or cost per mile missing?">Missing data</button>
-<button type="button" data-question="Show observed cost per mile">Cost per mile</button></div>
-<p id="anna-feedback" class="ask-feedback" role="status"></p>
-<div id="anna-answer"></div>
-</section>
-<div class="anna-grid"><section class="panel" aria-labelledby="recorded"><h2 id="recorded">Recorded activity</h2><div id="facts"></div></section><section class="panel" aria-labelledby="missing"><h2 id="missing">Missing data</h2><div id="gaps"></div></section></div>
-<section class="panel anna-panel" aria-labelledby="followup"><h2 id="followup">Suggested human follow-up</h2><p class="micro">Unassigned items first, then assigned items, oldest first within each group. This is workflow order, not a severity ranking.</p><ul id="priorities"></ul></section>
-<section class="panel anna-panel" aria-labelledby="source-heading"><h2 id="source-heading">Source inspections</h2><p class="micro">Sample activity, recorded closures, and unresolved carryover through the selected week.</p><div id="source"></div><div id="comparison-sources" hidden><h3>Sources from the other sample week</h3><div id="comparison-records"></div></div></section>
-<noscript><p>Enable JavaScript to explore the sample briefing.</p></noscript></main><footer class="wrap footer"><a href="/us/">Back to TirePro US</a><a href="/us/tire-cost-per-mile/">Open cost-per-mile calculator</a></footer></body></html>
+<html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"><meta name="description" content="Explore a sample weekly tire briefing in TirePro."><title>Anna demo | TirePro US</title><link rel="icon" href="/us/assets/favicon.ico"><link rel="stylesheet" href="/us/assets/tirepro-us-v1.css"><link rel="stylesheet" href="/us/assets/anna.css"><script type="module" src="/us/assets/anna-demo.mjs"></script><link rel="stylesheet" href="/us/assets/experience-shell.css"></head>
+<body class="experience-surface"><a href="#main" class="skip">Skip to content</a>
+<header class="experience-header"><div class="wrap experience-top">
+  <a class="brand experience-brand" href="/us/" aria-label="TirePro US home"><img src="/us/assets/logo_full.png" width="154" height="61" alt="TirePro"><span>US</span></a>
+  <nav class="experience-nav" aria-label="Main">
+    <a href="/us/">Overview</a><a href="/us/anna/" aria-current="page">Anna demo</a><a href="/us/tire-cost-per-mile/">Calculator</a>
+  </nav>
+  <a class="button compact primary experience-pilot" href="mailto:info@tirepro.com.co?subject=TirePro%20US%20fleet%20pilot&amp;body=Fleet%20name%3A%0ANumber%20of%20trucks%3A%0AWhat%20we%20want%20to%20track%3A">Request a pilot</a>
+</div></header>
+<main id="main" class="wrap experience-main">
+  <section class="experience-hero experience-anna">
+    <p class="eyebrow"><span></span> Anna · Interactive demo</p>
+    <h1>Anna’s weekly yard briefing</h1>
+    <p class="intro">See what was inspected, what’s missing, and what needs a human follow-up. Ask a question to trace the answer back to sample records.</p>
+    <p class="experience-note"><strong>Sample data only.</strong> An on-device rule-based demo, not a connected model. No uploads, account access, or write actions.</p>
+  </section>
+  <div class="experience-workspace">
+    <div class="experience-workspace-bar">
+      <div><p class="experience-kicker">Yard workspace</p><p id="period" class="micro" aria-live="polite"></p></div>
+      <div class="anna-switch" role="group" aria-label="Demo week"><button type="button" class="button secondary" data-week="current" aria-pressed="true">Sample current week</button><button type="button" class="button secondary" data-week="earlier" aria-pressed="false">Earlier sample week</button></div>
+    </div>
+    <div class="experience-board">
+      <section class="ask-anna" aria-labelledby="ask-heading">
+        <div class="ask-top"><span class="anna-mark" aria-hidden="true">✧</span><div><p class="ask-kicker">Briefing assistant</p><h2 id="ask-heading">Ask Anna</h2></div></div>
+        <form id="anna-question"><label for="question">Your question about the sample fleet</label><div class="ask-input"><input id="question" maxlength="160" required autocomplete="off" placeholder="Try “Compare inspections across both weeks”"><button class="button primary" type="submit">Ask</button></div></form>
+        <div class="ask-suggestions" role="group" aria-label="Sample questions">
+          <button type="button" data-question="Compare inspection activity">Compare inspections</button>
+          <button type="button" data-question="Show unresolved findings">Open findings</button>
+          <button type="button" data-question="Where is pressure or cost per mile missing?">Missing data</button>
+          <button type="button" data-question="Show observed cost per mile">Cost per mile</button>
+        </div>
+        <p id="anna-feedback" class="ask-feedback" role="status"></p>
+        <div id="anna-answer"></div>
+      </section>
+      <div class="experience-briefs">
+        <section class="panel" aria-labelledby="recorded"><p class="experience-kicker">Activity</p><h2 id="recorded">Recorded activity</h2><div id="facts"></div></section>
+        <section class="panel" aria-labelledby="missing"><p class="experience-kicker">Coverage</p><h2 id="missing">Missing data</h2><div id="gaps"></div></section>
+      </div>
+    </div>
+    <div class="experience-records">
+      <section class="panel anna-panel" aria-labelledby="followup"><p class="experience-kicker">Work queue</p><h2 id="followup">Suggested human follow-up</h2><p class="micro">Unassigned items first, then assigned items, oldest first within each group. This is workflow order, not a severity ranking.</p><ul id="priorities"></ul></section>
+      <section class="panel anna-panel" aria-labelledby="source-heading"><p class="experience-kicker">Record trail</p><h2 id="source-heading">Source inspections</h2><p class="micro">Sample activity, recorded closures, and unresolved carryover through the selected week.</p><div id="source"></div><div id="comparison-sources" hidden><h3>Sources from the other sample week</h3><div id="comparison-records"></div></div></section>
+    </div>
+  </div>
+  <noscript><p>Enable JavaScript to explore the sample briefing.</p></noscript>
+</main>
+<footer class="wrap experience-footer"><a class="brand experience-brand" href="/us/" aria-label="TirePro US home"><img src="/us/assets/logo_full.png" width="154" height="61" alt="TirePro"><span>US</span></a><nav aria-label="Footer"><a href="/us/#demo">Fleet demo</a><a href="/us/anna/">Anna demo</a><a href="/us/tire-cost-per-mile/">Calculator</a><a lang="es-CO" href="/">Colombia · Español</a></nav></footer>
+</body></html>
