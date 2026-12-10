@@ -223,10 +223,16 @@ function move(step){
  const index=Math.max(0,Math.min(cards.length-1,tourIndex+step));
  rail.scrollTo({left:stops()[index],behavior:reduced.matches?'instant':'smooth'});
 }
+for(const button of rail.querySelectorAll('[data-story-step]')) button.addEventListener('click',()=>{
+ const index=Number(button.dataset.storyStep);
+ rail.scrollTo({left:stops()[index],behavior:reduced.matches?'instant':'smooth'});
+ cards[index].querySelector('h3').setAttribute('tabindex','-1');
+ cards[index].querySelector('h3').focus({preventScroll:true});
+});
 back.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
 rail.addEventListener('scroll',detectSlide,{passive:true});
 rail.addEventListener('keydown',event=>{
- if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();move(event.key==='ArrowLeft'?-1:1);}
+ if((event.target===rail||event.target.tagName==='H3')&&(event.key==='ArrowLeft'||event.key==='ArrowRight')){event.preventDefault();move(event.key==='ArrowLeft'?-1:1);}
 });
 window.addEventListener('resize',detectSlide);
 detectSlide();
