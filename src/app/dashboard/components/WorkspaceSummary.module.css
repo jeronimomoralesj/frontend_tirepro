@@ -1,0 +1,12 @@
+.summary {
+  --tp-ink: #142447;
+  --tp-muted: #53617b;
+  margin-block-end: 16px;
+  isolation: isolate;
+}
+.summary > div { min-width: 0; }
+.summary h1 { overflow-wrap: anywhere; }
+
+@media (max-width: 480px) {
+  .summary { margin-block-end: 12px; }
+}

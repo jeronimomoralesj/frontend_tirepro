@@ -1,5 +1,6 @@
 "use client";
 
+import WorkspaceSummary from "../components/WorkspaceSummary";
 import { useTireProCopy } from "@/shared/useTireProLocale";
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
@@ -1311,19 +1312,8 @@ export default function InventarioPage() {
 
   return (
     <div className="min-h-screen" style={{ background: "#F8FAFC" }}>
-      {/* Header */}
-      <div
-        className="sticky top-0 z-40 px-4 sm:px-6 py-4"
-        style={{
-          background: "rgba(248,250,252,0.85)",
-          backdropFilter: "saturate(180%) blur(14px)",
-          WebkitBackdropFilter: "saturate(180%) blur(14px)",
-          borderBottom: "1px solid rgba(10,24,58,0.06)",
-        }}
-      >
-        <h1 className="font-black text-[#0A183A] text-lg leading-none tracking-tight">{tr("Inventario", "Inventory")}</h1>
-        <p className="text-xs text-[#173D68]/50 mt-1">{tr("Grupos y disponibilidad de llantas", "Tire groups and availability")}</p>
-      </div>
+      <WorkspaceSummary title={tr("Inventario", "Inventory")}
+        description={tr("Grupos y disponibilidad de llantas", "Tire groups and availability")} />
 
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 space-y-5">
         {loading ? (

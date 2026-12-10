@@ -1,5 +1,6 @@
 "use client";
 
+import WorkspaceSummary from "../components/WorkspaceSummary";
 import { useTireProCopy } from "@/shared/useTireProLocale";
 
 import React, {
@@ -10,7 +11,7 @@ import React, {
   FormEvent,
 } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Edit, Trash2, Link2, X, ChevronDown, Unlink, User, Phone, Loader2, Calendar, Truck } from "lucide-react";
+import { Plus, Edit, Trash2, Link2, X, ChevronDown, Unlink, User, Phone, Loader2, Truck } from "lucide-react";
 import FilterFab from "../components/FilterFab";
 import type { FilterOption } from "../components/FilterFab";
 import { AxleConfigPicker } from "@/components/AxleConfigPicker";
@@ -1204,33 +1205,23 @@ export default function VehiculoPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Header */}
-      <div
-        className="sticky top-0 z-40 px-4 sm:px-6 py-4 flex items-center justify-between gap-3"
-        style={{
-          background: "rgba(255,255,255,0.92)",
-          backdropFilter: "blur(12px)",
-          borderBottom: "1px solid rgba(52,140,203,0.15)",
-        }}
-      >
-        <div>
-          <h1 className="font-black text-[#0A183A] text-lg leading-none tracking-tight">
-            {tr("Mis Vehiculos", "Vehicles")}
-          </h1>
-          <p className="text-xs text-[#348CCB] mt-0.5 flex items-center gap-1">
-            <Calendar className="w-3 h-3" />
-            {vehicles.length} {tr("vehiculo", "vehicle")}{vehicles.length !== 1 ? "s" : ""}
-            {vehicles.reduce((s, v) => s + tireCount(v), 0) > 0 && ` · ${vehicles.reduce((s, v) => s + tireCount(v), 0)} llantas`}
-          </p>
-        </div>
-        <button
-          onClick={() => { setCreateForm(BLANK_FORM); setCreateDrivers([]); setShowCreate(true); }}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
-          style={{ background: "linear-gradient(135deg, #1E76B6, #173D68)" }}
-        >
-          <Plus className="w-4 h-4" /> {tr("Nuevo", "New")}
-        </button>
-      </div>
+      <WorkspaceSummary
+        title={tr("Mis Vehículos", "Vehicles")}
+        description={
+          <>
+            <span>{vehicles.length} {vehicles.length === 1 ? tr("vehículo", "vehicle") : tr("vehículos", "vehicles")}</span>
+            {vehicles.some((v) => tireCount(v) > 0) && (
+              <span>· {vehicles.reduce((sum, v) => sum + tireCount(v), 0)} {tr("llantas", "tires")}</span>
+            )}
+          </>
+        }
+        actions={
+          <button type="button" onClick={() => { setCreateForm(BLANK_FORM); setCreateDrivers([]); setShowCreate(true); }}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#513cc2] px-3 text-sm font-semibold text-white hover:bg-[#4532ad]">
+            <Plus className="h-4 w-4" aria-hidden="true" /> {tr("Nuevo vehículo", "New vehicle")}
+          </button>
+        }
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
         {/* Error */}

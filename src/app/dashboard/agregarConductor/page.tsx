@@ -1,5 +1,6 @@
 "use client";
 
+import WorkspaceSummary from "../components/WorkspaceSummary";
 import { useTireProCopy } from "@/shared/useTireProLocale";
 
 import React, { useEffect, useState } from "react";
@@ -541,11 +542,8 @@ const UserPlateInspection: React.FC = () => {
 
         {!selectedPlate ? (
           <>
-            {/* Header */}
-            <div className="mb-2">
-              <h1 className="text-xl sm:text-2xl font-bold text-[#0A183A]">{tr("Inspección por Conductor", "Driver inspections")}</h1>
-              <p className="text-sm text-[#348CCB] mt-1">{tr("Seleccione una placa para registrar inspección", "Select a vehicle plate to start an inspection")}</p>
-            </div>
+            <WorkspaceSummary title={tr("Inspección por Conductor", "Driver inspections")}
+              description={tr("Seleccione una placa para registrar inspección", "Select a vehicle plate to start an inspection")} />
 
             {/* Search */}
             <div className="relative">

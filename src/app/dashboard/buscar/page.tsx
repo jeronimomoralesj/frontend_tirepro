@@ -1,5 +1,7 @@
 "use client";
 
+import WorkspaceSummary from "../components/WorkspaceSummary";
+import { useTireProCopy } from "@/shared/useTireProLocale";
 import React, { useState, useMemo } from "react";
 import {
   Search, Car, X, Info, ChevronDown, Circle, BarChart3,
@@ -1600,6 +1602,7 @@ function TireDetailModal({
 // MAIN PAGE
 // =============================================================================
 const BuscarPage: React.FC = () => {
+  const headingCopy = useTireProCopy();
   const [searchMode, setSearchMode] = useState<"vehicle" | "tire">("vehicle");
   const [searchTerm, setSearchTerm] = useState("");
   const [tires,   setTires]   = useState<Tire[]>([]);
@@ -1753,19 +1756,8 @@ const BuscarPage: React.FC = () => {
 
   return (
     <div className="min-h-screen" style={{ background: "#F8FAFC" }}>
-      {/* Header */}
-      <div
-        className="sticky top-0 z-40 px-4 sm:px-6 py-4"
-        style={{
-          background: "rgba(248,250,252,0.85)",
-          backdropFilter: "saturate(180%) blur(14px)",
-          WebkitBackdropFilter: "saturate(180%) blur(14px)",
-          borderBottom: "1px solid rgba(10,24,58,0.06)",
-        }}
-      >
-        <h1 className="font-black text-[#0A183A] text-lg leading-none tracking-tight">Buscar Llanta</h1>
-        <p className="text-xs text-[#173D68]/50 mt-1">Análisis por placa de vehículo o ID de llanta</p>
-      </div>
+      <WorkspaceSummary title={headingCopy("Buscar llanta", "Search tires")}
+        description={headingCopy("Consulta por placa de vehículo o número de serie", "Look up tires by vehicle plate or tire serial")} />
 
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 space-y-5">
         {/* Search */}

@@ -1,5 +1,6 @@
 "use client";
 
+import WorkspaceSummary from "../components/WorkspaceSummary";
 import { useTireProCopy } from "@/shared/useTireProLocale";
 
 import React, { useState, useRef } from "react";
@@ -37,11 +38,8 @@ export default function AgregarPage() {
   return (
     <div className="min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8" ref={contentRef}>
-        {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-xl sm:text-2xl font-bold text-[#0A183A]">{tr("Agregar Información", "Add tire data")}</h1>
-          <p className="text-sm text-[#348CCB] mt-1">{tr("Seleccione una opción para comenzar", "Choose an action to get started")}</p>
-        </div>
+        <WorkspaceSummary title={tr("Agregar Información", "Add tire data")}
+          description={tr("Seleccione una opción para comenzar", "Choose an action to get started")} />
 
         {/* Option pills */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-6 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap scrollbar-none">

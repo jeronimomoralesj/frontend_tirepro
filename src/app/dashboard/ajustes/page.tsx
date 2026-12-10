@@ -1,5 +1,6 @@
 "use client";
 
+import WorkspaceSummary from "../components/WorkspaceSummary";
 import { useTireProCopy } from "@/shared/useTireProLocale";
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
@@ -1551,31 +1552,16 @@ const AjustesPage: React.FC = () => {
     <div className="min-h-screen" style={{ background: "#ffffff" }}>
       <ToastContainer toasts={toasts} onDismiss={(id) => setToasts((p) => p.filter((t) => t.id !== id))} />
 
-      {/* -- Sticky header -- */}
-      <div
-        className="sticky top-0 z-40 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3"
-        style={{ background: "rgba(255,255,255,0.92)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(52,140,203,0.15)" }}
-      >
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div className="p-2 rounded-xl flex-shrink-0" style={{ background: "linear-gradient(135deg, #1E76B6, #173D68)" }}>
-            <Settings className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="font-black text-[#0A183A] text-base sm:text-lg leading-none tracking-tight">{tr("Ajustes", "Settings")}</h1>
-            <p className="text-xs text-[#348CCB] mt-0.5">
-              {user?.name ?? ""} · {company?.name ?? ""}
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold transition-all hover:bg-red-50"
-          style={{ border: "1px solid rgba(220,38,38,0.2)", color: "#DC2626" }}
-        >
-          <LogOut className="w-4 h-4" />
-          <span className="hidden sm:inline">{tr("Cerrar Sesión", "Sign out")}</span>
-        </button>
-      </div>
+      <WorkspaceSummary className="mx-3 mt-4 sm:mx-6"
+        title={tr("Ajustes", "Settings")}
+        description={[user?.name, company?.name].filter(Boolean).join(" · ") || undefined}
+        actions={
+          <button type="button" onClick={handleLogout}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-red-200 bg-white px-3 text-sm font-semibold text-red-700 hover:bg-red-50">
+            <LogOut className="h-4 w-4" aria-hidden="true" /> {tr("Cerrar sesión", "Sign out")}
+          </button>
+        }
+      />
 
       <div className="max-w-5xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8 space-y-4 sm:space-y-6">
 
@@ -1598,6 +1584,7 @@ const AjustesPage: React.FC = () => {
                 return (
                   <button
                     key={tab.id}
+                    aria-label={tab.label} aria-pressed={active}
                     onClick={() => setActiveTab(tab.id)}
                     className="flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all"
                     style={{

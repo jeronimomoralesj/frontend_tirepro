@@ -1,10 +1,11 @@
 "use client";
 
+import WorkspaceSummary from "../components/WorkspaceSummary";
 import { useTireProCopy, useTireProLocale } from "@/shared/useTireProLocale";
 
 import { useState, useEffect, useMemo, useRef, useDeferredValue, startTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Calendar, Pencil, ChevronUp, ChevronDown, EyeOff, Eye, RotateCcw } from "lucide-react";
+import { Loader2, Pencil, ChevronUp, ChevronDown, EyeOff, Eye, RotateCcw } from "lucide-react";
 import FilterFab from "../components/FilterFab";
 import type { FilterOption } from "../components/FilterFab";
 import LazyMount from "@/shared/LazyMount";
@@ -557,36 +558,16 @@ export default function DetallePage() {
 
   return (
     <div className="min-h-screen" style={{ background: '#F8FAFC' }}>
-      {/* -- Header ---------------------------------------------------------- */}
-      <div
-        className="sticky top-0 z-40 px-4 sm:px-6 py-4"
-        style={{
-          background: "rgba(248,250,252,0.85)",
-          backdropFilter: "saturate(180%) blur(14px)",
-          WebkitBackdropFilter: "saturate(180%) blur(14px)",
-          borderBottom: "1px solid rgba(10,24,58,0.06)",
-        }}
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <div>
-            <h1 className="font-black text-[#0A183A] text-lg leading-none tracking-tight">{tr("Detalle", "Tire details")}</h1>
-            <p className="text-xs text-[#173D68]/50 mt-0.5 flex items-center gap-1">
-              <Calendar className="w-3 h-3" />
-              {new Date().toLocaleDateString("es-CO")}
-            </p>
-          </div>
-          <button
-            onClick={() => setEditMode((v) => !v)}
-            className={[
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors",
-              editMode ? "bg-[#0A183A] text-white" : "text-[#173D68]/60 hover:bg-[#0A183A]/[0.04] hover:text-[#173D68]",
-            ].join(" ")}
-          >
-            <Pencil className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{editMode ? tr("Listo", "Done") : tr("Editar", "Edit")}</span>
+      <WorkspaceSummary
+        title={tr("Detalle", "Tire details")}
+        description={tr("Estado, desgaste e historial de tu flota", "Condition, wear, and history across your fleet")}
+        actions={
+          <button type="button" onClick={() => setEditMode((v) => !v)} aria-pressed={editMode}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#d5dbef] bg-white px-3 text-sm font-semibold text-[#3d3679] hover:bg-[#f1efff]">
+            <Pencil className="h-4 w-4" aria-hidden="true" /> {editMode ? tr("Listo", "Done") : tr("Editar", "Edit")}
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Streaming progress bar — sticky under the header while tires load */}
       <LoadProgressBar streaming={streaming} loaded={loadedTires} expected={expectedTires} />

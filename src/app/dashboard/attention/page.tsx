@@ -1,5 +1,6 @@
 "use client";
 
+import WorkspaceSummary from "../components/WorkspaceSummary";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CircleAlert, RefreshCw } from "lucide-react";
@@ -83,15 +84,14 @@ export default function AttentionPage() {
 
   return (
     <section className={styles.attention} aria-labelledby="attention-heading">
-      <header className={styles.header}>
-        <div>
-          <h1 id="attention-heading">{tr("Requiere atención", "Needs attention")}</h1>
-          <p>{tr("Alertas críticas y advertencias registradas en tus llantas montadas.", "Recorded critical and warning flags on your mounted tires.")}</p>
-        </div>
-        <button className={styles.control} type="button" onClick={refresh} disabled={state.type === "loading"}>
-          <RefreshCw size={17} aria-hidden /> {tr("Actualizar", "Refresh")}
-        </button>
-      </header>
+      <WorkspaceSummary title={tr("Requiere atención", "Needs attention")} titleId="attention-heading"
+        description={tr("Alertas críticas y advertencias registradas en tus llantas montadas.", "Recorded critical and warning flags on your mounted tires.")}
+        actions={
+          <button className={styles.control} type="button" onClick={refresh} disabled={state.type === "loading"}>
+            <RefreshCw size={17} aria-hidden /> {tr("Actualizar", "Refresh")}
+          </button>
+        }
+      />
 
       {state.type === "loading" && <div className={styles.empty} role="status">{tr("Cargando alertas…", "Loading flags…")}</div>}
       {state.type === "denied" && <div className={styles.empty} role="status">{tr("No tienes acceso a las alertas de flota con esta cuenta.", "This account does not have access to fleet flags.")}</div>}

@@ -7,6 +7,7 @@ import { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue, st
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import styles from "../dashboard-workspace.module.css";
+import cards from "./overview-cards.module.css";
 import {
   Download,
   Loader2,
@@ -39,7 +40,6 @@ import type { ChartData, ChartOptions } from "chart.js";
 
 import MetricCard from "../components/MetricCard";
 import {
-  COLORS,
   createGradient,
   fmtCOP,
   fmtCOPCompact,
@@ -148,59 +148,42 @@ function toMonthKey(fecha: string | Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-// -- Card wrapper (matches existing card components: blue header + body) -------
-
-function CardWrap({
-  title,
-  description,
-  helpLabel,
-  children,
-}: {
+// The plotted data is also available to keyboard and screen-reader users.
+function CardWrap({ title, description, helpLabel, data, months, value, en, children }: {
   title: string;
   description?: string;
   helpLabel: string;
+  data: (number | null)[];
+  months: { key: string; label: string }[];
+  value: (n: number) => string;
+  en: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative w-full">
-      <div
-        className="relative z-10 bg-white rounded-2xl overflow-hidden w-full transition-all duration-200"
-        style={{
-          border: '1px solid rgba(10,24,58,0.08)',
-          boxShadow: '0 2px 12px -4px rgba(10,24,58,0.08)',
-        }}
-      >
-        <div
-          className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2"
-          style={{ borderBottom: '1px solid rgba(10,24,58,0.06)' }}
-        >
-          <h2 className="text-sm font-bold text-[#0A183A] truncate">{title}</h2>
-        </div>
-        {description && (
-          <details className={styles.chartHelp}>
-            <summary>{helpLabel}</summary>
-            <p>{description}</p>
-          </details>
-        )}
-        <div className="p-4 sm:p-6">
-          <div className="h-64 sm:h-72">{children}</div>
-        </div>
-      </div>
-    </div>
+    <section className={cards.card}>
+      <header className={cards.heading}><h2>{title}</h2></header>
+      {description && (
+        <details className={cards.help}>
+          <summary>{helpLabel}</summary>
+          <p>{description}</p>
+        </details>
+      )}
+      <div className={cards.body}><div className={cards.plot}>{children}</div></div>
+      <details className={cards.values}>
+        <summary>{en ? "View monthly values" : "Ver valores mensuales"}</summary>
+        <table aria-label={title}>
+          <thead><tr><th scope="col">{en ? "Month" : "Mes"}</th><th scope="col">{en ? "Value" : "Valor"}</th></tr></thead>
+          <tbody>{months.map((month, index) => (
+            <tr key={month.key}><th scope="row">{month.label}</th><td>{data[index] == null ? "—" : value(data[index]!)}</td></tr>
+          ))}</tbody>
+        </table>
+      </details>
+    </section>
   );
 }
 
-// -- Datalabels helper: show label at first, mid, last non-null points --------
-
-function keyPointLabels(data: (number | null)[]) {
-  const indices: number[] = [];
-  data.forEach((v, i) => { if (v !== null && v !== 0) indices.push(i); });
-  if (indices.length === 0) return new Set<number>();
-  const first = indices[0];
-  const last = indices[indices.length - 1];
-  const mid = indices[Math.floor(indices.length / 2)];
-  return new Set([first, mid, last]);
-}
+const overviewAnimation = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ? false as const : { duration: 380, easing: "easeOutQuart" as const };
 
 // =============================================================================
 // Page
@@ -311,7 +294,8 @@ export default function ResumenPage() {
   const compactMoney = (n: number) => usFleetDisplay ? usd.compactMoney.format(n) : en ? money(n) : fmtCOPCompact(n);
   const rate = (n: number) => usFleetDisplay ? usd.rate.format(costPerKilometerToCostPerMile(n)) : money(+n.toFixed(1));
   const distanceRate = usFleetDisplay ? tr("por milla", "per mile") : tr("por km", "per km");
-  const moneyAxis = (n: number) => usFleetDisplay ? usd.compactMoney.format(n) : `${(n / 1e6).toFixed(1)}M`;
+  const compactAxis = useMemo(() => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }), [locale]);
+  const moneyAxis = (n: number) => usFleetDisplay ? usd.compactMoney.format(n) : compactAxis.format(n);
   const router = useRouter();
   // Raw tires as they stream in (unthrottled counter source — drives the
   // progress bar). `tires` below is the frozen snapshot used by charts.
@@ -728,43 +712,24 @@ export default function ResumenPage() {
   // -- Shared line chart builder ----------------------------------------------
 
   function makeLineOpts(
-    data: (number | null)[],
     yFmt: (v: number) => string,
     tooltipLabel: (v: number) => string,
   ): ChartOptions<"line"> {
-    const kp = keyPointLabels(data);
-    const lastIdx = data.length - 1;
-    const firstIdx = data.findIndex((v) => v !== null);
     return {
       responsive: true,
       maintainAspectRatio: false,
-      layout: { padding: { top: 28, right: 55, left: 5 } },
-      animation: { duration: 800, easing: "easeOutQuart" as const },
-      elements: { line: { tension: 0.4, borderWidth: 2.5 }, point: { radius: 0, hoverRadius: 5 } },
+      layout: { padding: { top: 8, right: 6, left: 2 } },
+      animation: overviewAnimation(),
+      interaction: { mode: "index", intersect: false },
+      elements: { line: { tension: 0.2, cubicInterpolationMode: "monotone", borderWidth: 2.5 }, point: { radius: 2, hoverRadius: 5 } },
       scales: {
-        x: { grid: { display: false }, border: { display: false }, ticks: { color: "#94a3b8", font: { size: 10 }, maxRotation: 0 } },
-        y: { grid: { color: "rgba(52,140,203,0.06)" }, border: { display: false }, ticks: { color: "#94a3b8", font: { size: 10 }, callback: (v) => yFmt(v as number) } },
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: "#536782", font: { size: 10 }, maxRotation: 0, maxTicksLimit: 6, padding: 8 } },
+        y: { grid: { color: "#e8edf8", drawTicks: false }, border: { display: false, dash: [3, 3] }, ticks: { color: "#536782", font: { size: 10 }, maxTicksLimit: 5, padding: 8, callback: (v) => yFmt(v as number) } },
       },
       plugins: {
         legend: { display: false },
         tooltip: { backgroundColor: "#0A183A", padding: 12, cornerRadius: 8, borderWidth: 0, titleFont: { size: 12, weight: "bold" }, bodyFont: { size: 12 }, callbacks: { label: (ctx) => (ctx.parsed.y === null ? "" : tooltipLabel(ctx.parsed.y)) } },
-        datalabels: {
-          display: (ctx) => kp.has(ctx.dataIndex) ? (en ? "auto" : true) : false,
-          align: (ctx) => {
-            if (ctx.dataIndex >= lastIdx) return "left" as const;
-            if (ctx.dataIndex <= firstIdx) return "right" as const;
-            return "top" as const;
-          },
-          anchor: (ctx) => ctx.dataIndex >= lastIdx ? "center" as const : "end" as const,
-          offset: 6,
-          clamp: true,
-          color: "#1E76B6",
-          font: { size: 11, weight: "bold" as const },
-          backgroundColor: "rgba(30,118,182,0.1)",
-          borderRadius: 4,
-          padding: { top: 3, bottom: 3, left: 6, right: 6 },
-          formatter: (v: number | null) => (v !== null && v !== 0) ? yFmt(v) : "",
-        },
+        datalabels: { display: false },
       },
     };
   }
@@ -797,7 +762,11 @@ export default function ResumenPage() {
       labels: months.map((m) => m.label),
       datasets: [{
         data,
-        backgroundColor: data.map((_, i) => i === data.length - 1 ? color : hexToRgba(color, 0.55)),
+        backgroundColor: ({ chart, dataIndex }) => dataIndex === data.length - 1
+          ? createGradient(chart.ctx, color, hexToRgba(color, .69))
+          : createGradient(chart.ctx, hexToRgba(color, .64), hexToRgba(color, .27)),
+        hoverBackgroundColor: color,
+        maxBarThickness: 29,
         borderRadius: 6,
         borderSkipped: false,
         barPercentage: 0.65,
@@ -807,36 +776,23 @@ export default function ResumenPage() {
   }
 
   function makeBarOpts(
-    data: (number | null)[],
     yFmt: (v: number) => string,
     tooltipLabel: (v: number) => string,
   ): ChartOptions<"bar"> {
-    const kp = keyPointLabels(data);
     return {
       responsive: true,
       maintainAspectRatio: false,
-      layout: { padding: { top: 28, right: 10, left: 5 } },
-      animation: { duration: 800, easing: "easeOutQuart" as const },
+      layout: { padding: { top: 8, right: 6, left: 2 } },
+      animation: overviewAnimation(),
+      interaction: { mode: "index", intersect: false },
       scales: {
-        x: { grid: { display: false }, border: { display: false }, ticks: { color: "#94a3b8", font: { size: 10 }, maxRotation: 0 } },
-        y: { grid: { color: "rgba(52,140,203,0.06)" }, border: { display: false }, ticks: { color: "#94a3b8", font: { size: 10 }, callback: (v) => yFmt(v as number) } },
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: "#536782", font: { size: 10 }, maxRotation: 0, maxTicksLimit: 6, padding: 8 } },
+        y: { grid: { color: "#e8edf8", drawTicks: false }, border: { display: false, dash: [3, 3] }, ticks: { color: "#536782", font: { size: 10 }, maxTicksLimit: 5, padding: 8, callback: (v) => yFmt(v as number) } },
       },
       plugins: {
         legend: { display: false },
         tooltip: { backgroundColor: "#0A183A", padding: 12, cornerRadius: 8, borderWidth: 0, titleFont: { size: 12, weight: "bold" }, bodyFont: { size: 12 }, callbacks: { label: (ctx) => (ctx.parsed.y === null ? "" : tooltipLabel(ctx.parsed.y)) } },
-        datalabels: {
-          display: (ctx) => kp.has(ctx.dataIndex) ? (en ? "auto" : true) : false,
-          anchor: "end" as const,
-          align: "top" as const,
-          offset: 4,
-          clamp: true,
-          color: "#1E76B6",
-          font: { size: 10, weight: "bold" as const },
-          backgroundColor: "rgba(30,118,182,0.1)",
-          borderRadius: 4,
-          padding: { top: 2, bottom: 2, left: 5, right: 5 },
-          formatter: (v: number | null) => (v !== null && v !== 0) ? yFmt(v) : "",
-        },
+        datalabels: { display: false },
       },
     };
   }
@@ -1060,7 +1016,7 @@ export default function ResumenPage() {
         ) : (
           <>
             {/* KPI Cards — always visible, not part of widget system */}
-            <div className={styles.overviewMetrics}>
+            <div className={`${styles.overviewMetrics} ${cards.metrics}`}>
               <MetricCard label={tr("Total Llantas", "Total tires")} value={filtered.length.toLocaleString(locale)} subtitle={filtered.length !== tires.length ? tr(`de ${tires.length} totales`, `of ${tires.length} total`) : undefined} />
               <MetricCard label={tr("Inversion del Mes", "Tire spend this month")} value={displayProfileReady ? compactMoney(inversionMes) : "—"} subtitle={displayProfileReady && inversionMes >= 1000 ? money(inversionMes) : undefined} />
               <MetricCard label={usFleetDisplay ? tr("Costo proyectado de flota por milla", "Projected fleet cost per mile") : tr("CPK Proyectado Flota", "Projected fleet cost per km")} value={displayProfileReady && cpkProyectado > 0 ? rate(cpkProyectado) : "—"} />
@@ -1109,7 +1065,7 @@ export default function ResumenPage() {
             )}
 
             {/* Customizable widget grid */}
-            <div className={`${styles.overviewWidgets} ${editMode ? "pt-3" : ""}`} style={editMode ? { overflow: 'visible' } : undefined}>
+            <div className={`${styles.overviewWidgets} ${cards.widgets} ${editMode ? "pt-3" : ""}`} style={editMode ? { overflow: 'visible' } : undefined}>
               {visibleWidgets.map((id, idx) => {
                 const def = ALL_WIDGETS.find((w) => w.id === id);
                 if (!def) return null;
@@ -1123,24 +1079,24 @@ export default function ResumenPage() {
                   switch (id) {
                     case "cpk_evolution":
                       return (
-                        <CardWrap helpLabel={tr("Cómo se calcula", "How it’s calculated")} title={usFleetDisplay ? tr("Costo proyectado por milla", "Projected cost per mile") : tr("CPK Proyectado", "Projected cost per km")} description={tr(`Promedio ponderado por distancia del costo proyectado ${distanceRate} durante los últimos 12 meses.`, `Distance-weighted average projected fleet cost ${distanceRate} over the last 12 months.`)}>
-                          <Bar key={`cpk-${chartKey}`} data={makeBarData(cpkEvolution, COLORS.accent)} options={makeBarOpts(cpkEvolution, (v) => usFleetDisplay ? rate(v) : money(v), (v) => usFleetDisplay ? tr(`Costo proyectado por milla: ${rate(v)}`, `Projected cost per mile: ${rate(v)}`) : tr(`CPK Proy: ${money(v)}`, `Projected cost per km: ${money(v)}`))} />
+                        <CardWrap en={en} data={cpkEvolution} months={months} value={(v) => usFleetDisplay ? rate(v) : money(v)} helpLabel={tr("Cómo se calcula", "How it’s calculated")} title={usFleetDisplay ? tr("Costo proyectado por milla", "Projected cost per mile") : tr("CPK Proyectado", "Projected cost per km")} description={tr(`Promedio ponderado por distancia del costo proyectado ${distanceRate} durante los últimos 12 meses.`, `Distance-weighted average projected fleet cost ${distanceRate} over the last 12 months.`)}>
+                          <Bar role="img" aria-label={tr("Tendencia mensual del costo proyectado", "Projected cost trend")} key={`cpk-${chartKey}`} data={makeBarData(cpkEvolution, "#6554d8")} options={makeBarOpts((v) => usFleetDisplay ? rate(v) : money(v), (v) => usFleetDisplay ? tr(`Costo proyectado por milla: ${rate(v)}`, `Projected cost per mile: ${rate(v)}`) : tr(`CPK Proy: ${money(v)}`, `Projected cost per km: ${money(v)}`))} />
                         </CardWrap>
                       );
                     case "por_vida":
                       return <PorVida tires={filtered.map((t) => ({ id: t.id, vida: [{ valor: t.vidaActual ?? "nueva", fecha: new Date().toISOString() }] }))} />;
                     case "inversion_mensual":
                       return (
-                        <CardWrap helpLabel={tr("Cómo se calcula", "How it’s calculated")} title={tr("Inversión Mensual", "Monthly tire spend")} description={tr("Total invertido en llantas por mes incluyendo compras nuevas, reencauches y reparaciones.", "Monthly tire spending, including new tires, retreads, and repairs.")}>
-                          <Bar key={`inv-${chartKey}`} data={makeBarData(inversionMensual, COLORS.accent)} options={makeBarOpts(inversionMensual, moneyAxis, (v) => money(v))} />
+                        <CardWrap en={en} data={inversionMensual} months={months} value={money} helpLabel={tr("Cómo se calcula", "How it’s calculated")} title={tr("Inversión Mensual", "Monthly tire spend")} description={tr("Total invertido en llantas por mes incluyendo compras nuevas, reencauches y reparaciones.", "Monthly tire spending, including new tires, retreads, and repairs.")}>
+                          <Bar role="img" aria-label={tr("Inversión mensual en llantas", "Monthly tire spending")} key={`inv-${chartKey}`} data={makeBarData(inversionMensual, "#287acf")} options={makeBarOpts(moneyAxis, (v) => money(v))} />
                         </CardWrap>
                       );
                     case "por_marca":
                       return <PorMarca groupData={marcaData} />;
                     case "dinero_perdido":
                       return (
-                        <CardWrap helpLabel={tr("Cómo se calcula", "How it’s calculated")} title={tr("Dinero Perdido por Desecho", "Value lost on disposal")} description={tr("Dinero estimado perdido cuando llantas se desechan con profundidad remanente.", "Estimated value lost when tires are retired with usable tread remaining.")}>
-                          <Line key={`perdido-${chartKey}`} data={makeLineData(dineroPerdido, "#f97316")} options={makeLineOpts(dineroPerdido, moneyAxis, (v) => tr(`Perdida: ${money(v)}`, `Lost value: ${money(v)}`))} />
+                        <CardWrap en={en} data={dineroPerdido} months={months} value={money} helpLabel={tr("Cómo se calcula", "How it’s calculated")} title={tr("Dinero Perdido por Desecho", "Value lost on disposal")} description={tr("Dinero estimado perdido cuando llantas se desechan con profundidad remanente.", "Estimated value lost when tires are retired with usable tread remaining.")}>
+                          <Line role="img" aria-label={tr("Pérdida por desecho por mes", "Disposal value by month")} key={`perdido-${chartKey}`} data={makeLineData(dineroPerdido, "#f97316")} options={makeLineOpts(moneyAxis, (v) => tr(`Perdida: ${money(v)}`, `Lost value: ${money(v)}`))} />
                         </CardWrap>
                       );
                     case "inversion_categoria":
@@ -1185,12 +1141,12 @@ export default function ResumenPage() {
                       );
                     case "mejores_cpk":
                       return topCpkCombinations.length > 0 ? (
-                        <div className="bg-white rounded-2xl p-4 sm:p-5 transition-all duration-200" style={{ border: '1px solid rgba(10,24,58,0.08)', boxShadow: '0 2px 12px -4px rgba(10,24,58,0.08)' }}>
-                          <div className="flex items-center gap-2 mb-4">
+                        <section className={cards.card}>
+                          <header className={`${cards.heading} flex items-center gap-2`}>
                             <div className="p-1.5 rounded-lg" style={{ background: 'rgba(163,116,255,0.08)' }}><Award className="w-3.5 h-3.5 text-[#A374FF]" /></div>
-                            <h3 className="text-sm font-bold text-[#0A183A]">{usFleetDisplay ? tr("Mejores combinaciones por costo por milla", "Best combinations by cost per mile") : tr("Mejores Combinaciones CPK", "Best combinations by cost per km")}</h3>
-                          </div>
-                          <div className="flex flex-col gap-2">
+                            <h2 className="text-sm font-bold text-[#0A183A]">{usFleetDisplay ? tr("Mejores combinaciones por costo por milla", "Best combinations by cost per mile") : tr("Mejores Combinaciones CPK", "Best combinations by cost per km")}</h2>
+                          </header>
+                          <div className={`${cards.body} flex flex-col gap-2`}>
                             {topCpkCombinations.map((combo, i) => (
                               <div key={`${combo.marca}-${combo.diseno}-${combo.dimension}`} className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors hover:bg-[#F8FAFC]" style={{ border: '1px solid rgba(10,24,58,0.05)' }}>
                                 <span className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white" style={{ background: rankColors[i] }}>{i + 1}</span>
@@ -1202,7 +1158,7 @@ export default function ResumenPage() {
                               </div>
                             ))}
                           </div>
-                        </div>
+                        </section>
                       ) : null;
                     case "inspecciones_dia":
                       return <InspectionsDayReportCard companyId={companyId} />;
@@ -1234,7 +1190,7 @@ export default function ResumenPage() {
                 return (
                   <div
                     key={id}
-                    className={`${def.fullWidth ? styles.fullWidget : ""} ${editMode ? "relative z-0" : ""}`}
+                    className={`${cards.widget} ${def.fullWidth ? styles.fullWidget : ""} ${editMode ? "relative z-0" : ""}`}
                     style={editMode ? { overflow: "visible" } : undefined}
                   >
                     {/* Edit controls */}
