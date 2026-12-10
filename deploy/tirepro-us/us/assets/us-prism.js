@@ -105,7 +105,8 @@ function renderFleet(view,source){
 for(const b of fleetButtons)b.addEventListener('click',()=>renderFleet(b.dataset.fleetView));
 renderFleet('overview');
 
-const prompts=document.querySelectorAll('[data-question]');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const example='Compare tire inspections this week and last week.';
 let lastAnswer=null;
 function answerText(topic,scope){
  const k=scope==='both'?'current':scope, f=brief[k].facts,g=brief[k].dataGaps;
@@ -126,7 +127,6 @@ function ask(question){
  if(!query)return;
  $('ana-user').replaceChildren(make('span',query,'ana-reveal'));
  const found=interpretQuestion(query,lastAnswer);
- for(const b of prompts)b.setAttribute('aria-pressed',String(b.dataset.question===query));
  const out=$('ana-reply'), graph=$('ana-graph'), sources=$('ana-sources'); graph.replaceChildren();sources.replaceChildren();
  if(found.error){out.replaceChildren(make('p',found.error,'ana-reveal'));return;}
  const {topic,scope='current'}={...found,scope:found.scope||'current'};
@@ -145,6 +145,7 @@ function ask(question){
   const row=byId(id),link=make('a',row.unit+' · #'+id);
   link.href='#sample-record-'+id;
   link.addEventListener('click',()=>{
+   $('full-workspace').open=true;
    renderFleet('inspections',true);
    const target=$('sample-record-'+id);
    target.open=true;target.querySelector('summary').focus({preventScroll:true});
@@ -152,10 +153,92 @@ function ask(question){
   sources.append(link);
  }
 }
+
+const thread=$('ana-thread'),draft=thread.querySelector('.ana-draft'),response=$('ana-response'),think=$('ana-thinking'),question=$('ana-user');
+let sequence=0;
+function restoreChat(){
+ sequence++;
+ for(const item of [question,response])item.hidden=false;
+ draft.hidden=think.hidden=true;
+}
+function pause(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+async function playChat(){
+ restoreChat();
+ const run=sequence;
+ if(reduced.matches){ask(example);return;}
+ question.hidden=response.hidden=true;
+ draft.hidden=false; $('ana-draft-text').textContent='';
+ const start=performance.now();
+ await new Promise(resolve=>{
+  function animate(now){
+   if(run!==sequence){resolve();return;}
+   const count=Math.max(1,Math.floor((now-start)/24));
+   $('ana-draft-text').textContent=example.slice(0,count);
+   if(count>=example.length)resolve();else requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+ });
+ if(run!==sequence)return;
+ await pause(260);
+ if(run!==sequence)return;
+ draft.hidden=true;question.hidden=think.hidden=false;
+ question.textContent=example;
+ await pause(460);
+ if(run!==sequence)return;
+ think.hidden=true;response.hidden=false;
+ lastAnswer=null;
+ ask(example);
+}
 $('ana-inline-question').addEventListener('submit',event=>{
  event.preventDefault();
  const field=$('ana-question');
+ restoreChat();
  ask(field.value);field.value='';
 });
-for(const b of prompts)b.addEventListener('click',()=>ask(b.dataset.question));
-ask(prompts[0].dataset.question);
+$('ana-replay').addEventListener('click',playChat);
+const intro=new IntersectionObserver(entries=>{
+ if(entries.some(e=>e.isIntersecting)){
+  intro.disconnect();
+  if(sequence===0 && !reduced.matches)playChat();
+ }
+},{threshold:.2});
+intro.observe(thread);
+reduced.addEventListener('change',()=>{
+ if(reduced.matches){restoreChat();if(!lastAnswer)ask(example);}
+});
+ask(example);
+
+const rail=$('fleet-tour'),cards=[...rail.querySelectorAll('.fleet-scene')],back=$('tour-back'),next=$('tour-next');
+const stops=()=>cards.map(c=>Math.min(c.offsetLeft-cards[0].offsetLeft,rail.scrollWidth-rail.clientWidth));
+let tourIndex=0;
+function detectSlide(){
+ const pos=rail.scrollLeft,start=stops();
+ const best=start.reduce((index,x,i)=>Math.abs(x-pos)<Math.abs(start[index]-pos)+.02?i:index,0);
+ tourIndex=best;
+ $('tour-status').textContent=String(1+best).padStart(2,'0');
+ back.disabled=pos<=2;next.disabled=pos>=rail.scrollWidth-rail.clientWidth-2;
+ cards.forEach((card,i)=>card.classList.toggle('scene-active',i===best));
+}
+function move(step){
+ const index=Math.max(0,Math.min(cards.length-1,tourIndex+step));
+ rail.scrollTo({left:stops()[index],behavior:reduced.matches?'instant':'smooth'});
+}
+back.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
+rail.addEventListener('scroll',detectSlide,{passive:true});
+rail.addEventListener('keydown',event=>{
+ if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();move(event.key==='ArrowLeft'?-1:1);}
+});
+window.addEventListener('resize',detectSlide);
+detectSlide();
+
+const runFlow=$('flow-play'),steps=[...$('flow-lane').children],status=$('flow-status');
+runFlow.addEventListener('click',async()=>{
+ runFlow.disabled=true;steps.forEach(s=>s.removeAttribute('data-active'));
+ status.textContent='Playing sample flow. No email is sent.';
+ for(const step of steps){
+  step.setAttribute('data-active','');
+  if(!reduced.matches)await pause(390);
+ }
+ status.textContent='Preview complete. No email was sent.';
+ runFlow.disabled=false;runFlow.textContent='Replay preview';
+});
