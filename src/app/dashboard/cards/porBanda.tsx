@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProLocale } from "@/shared/useTireProLocale";
+
 import React, { useMemo, useState } from "react";
 import {
   HelpCircle, ArrowDownUp, ArrowUpDown, ArrowUpAZ, Layers, ChevronDown,
@@ -8,6 +10,18 @@ import {
 type SortMode = "desc" | "asc" | "alpha";
 
 const translations = {
+  en: {
+    title: "Tires by tread pattern",
+    tooltip: "Tire distribution by tread pattern. Sort by count or name.",
+    totalBands: "patterns",
+    sortDesc: "Highest",
+    sortAsc: "Lowest",
+    sortAlpha: "A–Z",
+    showAll: "Show all",
+    showLess: "Show less",
+    noData: "No tread pattern data"
+
+  },
   es: {
     title:     "Llantas por Banda",
     tooltip:   "Distribución de tus llantas por diseño de banda. Ordena por cantidad o alfabéticamente.",
@@ -30,7 +44,8 @@ const INITIAL_VISIBLE = 10;
 const PorBanda: React.FC<PorBandaProps> = ({ groupData }) => {
   const [sortMode, setSortMode] = useState<SortMode>("desc");
   const [expanded, setExpanded] = useState(false);
-  const t = translations.es;
+  const lang = useTireProLocale();
+  const t = translations[lang];
 
   const sorted = useMemo(() => {
     const entries = Object.entries(groupData);
@@ -134,7 +149,7 @@ const PorBanda: React.FC<PorBandaProps> = ({ groupData }) => {
                       </div>
                       <div className="flex items-baseline gap-2 flex-shrink-0 tabular-nums">
                         <span className="text-sm font-black text-[#173D68]">
-                          {value.toLocaleString("es-CO")}
+                          {value.toLocaleString(lang === "en" ? "en-US" : "es-CO")}
                         </span>
                         <span className="text-[10px] text-gray-400 w-10 text-right">
                           {pct.toFixed(1)}%
@@ -148,7 +163,7 @@ const PorBanda: React.FC<PorBandaProps> = ({ groupData }) => {
                       aria-valuenow={value}
                       aria-valuemin={0}
                       aria-valuemax={total}
-                      aria-label={`${label}: ${value} llantas`}
+                      aria-label={`${label}: ${value} ${lang === "en" ? "tires" : "llantas"}`}
                     >
                       <div
                         className="h-full rounded-full transition-all duration-300 ease-out"
@@ -174,7 +189,7 @@ const PorBanda: React.FC<PorBandaProps> = ({ groupData }) => {
                   size={13}
                   className={expanded ? "rotate-180 transition-transform" : "transition-transform"}
                 />
-                {expanded ? t.showLess : `${t.showAll} (${sorted.length - INITIAL_VISIBLE} más)`}
+                {expanded ? t.showLess : `${t.showAll} (${sorted.length - INITIAL_VISIBLE} ${lang === "en" ? "more" : "más"})`}
               </button>
             )}
           </>

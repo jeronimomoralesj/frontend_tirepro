@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProLocale } from "@/shared/useTireProLocale";
+
 import React, { useMemo, useState } from "react";
 import { Doughnut } from "react-chartjs-2";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
@@ -20,6 +22,16 @@ interface PorVidaProps {
 }
 
 const translations = {
+  en: {
+    title: "Tires by lifecycle",
+    tooltip: "How your tires are distributed across new tires, retreads, and end of life.",
+    noDataAvailable: "No lifecycle data available",
+    inspectedTires: "tires",
+    totalLifeTypes: "Lifecycle stages:",
+    currentTireStatus: "Current status",
+    tiresLabel: "tires"
+
+  },
   es: {
     title: "Llantas por Vida",
     tooltip: "Este gráfico muestra cómo están distribuidas las llantas según su vida útil, por ejemplo: nueva, reencauche1, reencauche2, etc.",
@@ -36,7 +48,8 @@ const PorVida: React.FC<PorVidaProps> = ({
   onSelectVida = () => {},
   selectedVida = null,
 }) => {
-  const t = translations["es"];
+  const lang = useTireProLocale();
+  const t = translations[lang];
 
   const grouping = useMemo(() => {
     return tires.reduce((acc: { [key: string]: number }, tire) => {
@@ -50,7 +63,7 @@ const PorVida: React.FC<PorVidaProps> = ({
 
   const vidaTypes = Object.keys(grouping);
   const vidaLabels = vidaTypes.map(
-    (v) => v.charAt(0).toUpperCase() + v.slice(1).replace(/(\d+)/, " $1")
+    (v) => (lang === "en" ? ({ nueva: "New", reencauche1: "Retread 1", reencauche2: "Retread 2", reencauche3: "Retread 3", fin: "End of life" } as Record<string, string>)[v] : undefined) ?? v.charAt(0).toUpperCase() + v.slice(1).replace(/(\d+)/, " $1")
   );
 
   const values = vidaTypes.map((vida) =>

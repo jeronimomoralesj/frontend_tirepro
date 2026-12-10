@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProLocale } from "@/shared/useTireProLocale";
+
 import { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -122,18 +124,18 @@ function authFetch(url: string, opts: RequestInit = {}): Promise<Response> {
 
 // -- Helpers ------------------------------------------------------------------
 
-function monthLabel(d: Date): string {
-  return d.toLocaleDateString("es-CO", { month: "short", year: "2-digit" });
+function monthLabel(d: Date, locale: string): string {
+  return d.toLocaleDateString(locale, { month: "short", year: "2-digit" });
 }
 
-function getLast12Months(): { key: string; label: string }[] {
+function getLast12Months(locale: string): { key: string; label: string }[] {
   const now = new Date();
   const months: { key: string; label: string }[] = [];
   for (let i = 11; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     months.push({
       key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
-      label: monthLabel(d),
+      label: monthLabel(d, locale),
     });
   }
   return months;
@@ -224,6 +226,8 @@ function LoadProgressBar({
 }: {
   streaming: boolean; loaded: number; expected: number;
 }) {
+  const en = useTireProLocale() === "en";
+  const locale = en ? "en-US" : "es-CO";
   const [visible, setVisible] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -276,10 +280,10 @@ function LoadProgressBar({
           <Loader2 className={`w-3.5 h-3.5 text-[#1E76B6] ${streaming ? "animate-spin" : ""}`} />
           <span className="font-bold text-[#0A183A]">
             {isDone
-              ? "Listo"
+              ? ((en ? "Done" : "Listo"))
               : hasExpected
-                ? `Cargando ${loaded.toLocaleString("es-CO")} de ${expected.toLocaleString("es-CO")} llantas`
-                : `Cargando ${loaded.toLocaleString("es-CO")} llantas…`}
+                ? (en ? `Loading ${loaded.toLocaleString(locale)} of ${expected.toLocaleString(locale)} tires` : `Cargando ${loaded.toLocaleString(locale)} de ${expected.toLocaleString(locale)} llantas`)
+                : (en ? `Loading ${loaded.toLocaleString(locale)} tires…` : `Cargando ${loaded.toLocaleString(locale)} llantas…`)}
           </span>
           {hasExpected && (
             <span className="ml-auto text-[#1E76B6] font-black tabular-nums">
@@ -293,6 +297,12 @@ function LoadProgressBar({
 }
 
 export default function ResumenPage() {
+  const en = useTireProLocale() === "en";
+  const locale = en ? "en-US" : "es-CO";
+  const tr = (es: string, english: string) => en ? english : es;
+  // Display units reflect the existing source data; locale is not a currency conversion.
+  const money = (n: number) => en ? new Intl.NumberFormat("en-US", { style: "currency", currency: "COP", currencyDisplay: "code", maximumFractionDigits: 2 }).format(n) : fmtCOP(n);
+  const compactMoney = (n: number) => en ? money(n) : fmtCOPCompact(n);
   const router = useRouter();
   // Raw tires as they stream in (unthrottled counter source — drives the
   // progress bar). `tires` below is the frozen snapshot used by charts.
@@ -402,7 +412,7 @@ export default function ResumenPage() {
 
   // -- Derived data -----------------------------------------------------------
 
-  const months = useMemo(() => getLast12Months(), []);
+  const months = useMemo(() => getLast12Months(locale), [locale]);
   const now = new Date();
   const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
@@ -422,10 +432,10 @@ export default function ResumenPage() {
     || inspectionTo    !== deferredInspectionTo;
 
   const filterOptions: FilterOption[] = useMemo(() => [
-    { key: "marca", label: "Marca", options: ["Todos", ...Array.from(new Set(tires.map((t) => t.marca))).sort()] },
-    { key: "eje", label: "Eje", options: ["Todos", ...Array.from(new Set(tires.map((t) => t.eje))).sort()] },
-    { key: "vida", label: "Vida", options: ["Todos", "nueva", "reencauche1", "reencauche2", "reencauche3", "fin"] },
-  ], [tires]);
+    { key: "marca", label: tr("Marca", "Brand"), options: ["Todos", ...Array.from(new Set(tires.map((t) => t.marca))).sort()] },
+    { key: "eje", label: tr("Eje", "Axle"), options: ["Todos", ...Array.from(new Set(tires.map((t) => t.eje))).sort()] },
+    { key: "vida", label: tr("Vida", "Tire life"), options: ["Todos", "nueva", "reencauche1", "reencauche2", "reencauche3", "fin"] },
+  ], [tires, en]);
 
   const filtered = useMemo(() => {
     let result: RawTire[] = tires;
@@ -510,8 +520,8 @@ export default function ResumenPage() {
   // made users think scrap losses were being counted as investment.
   const inversionByVida = useMemo(() => {
     const CONCEPT_LABELS: Record<string, string> = {
-      compra_nueva: "Llanta Nueva",
-      reencauche:   "Reencauche",
+      compra_nueva: tr("Llanta Nueva", "New tire"),
+      reencauche:   tr("Reencauche", "Retread"),
       "":           "Llanta Nueva", // legacy rows without explicit concepto
     };
     const CONCEPT_COLORS: Record<string, string> = {
@@ -541,7 +551,7 @@ export default function ResumenPage() {
       .sort((a, b) => b.total - a.total);
     const grandTotal = entries.reduce((s, e) => s + e.total, 0);
     return { entries, grandTotal };
-  }, [filtered, currentMonth]);
+  }, [filtered, currentMonth, en]);
 
   // Chart data: CPK evolution (km-weighted per month).
   // Prefers lifetimeCpk (sum-of-costs-across-all-vidas / total km) so the
@@ -691,9 +701,9 @@ export default function ResumenPage() {
       },
       plugins: {
         legend: { display: false },
-        tooltip: { backgroundColor: "#0A183A", padding: 12, cornerRadius: 8, borderWidth: 0, titleFont: { size: 12, weight: "bold" }, bodyFont: { size: 12 }, callbacks: { label: (ctx) => tooltipLabel(ctx.parsed.y) } },
+        tooltip: { backgroundColor: "#0A183A", padding: 12, cornerRadius: 8, borderWidth: 0, titleFont: { size: 12, weight: "bold" }, bodyFont: { size: 12 }, callbacks: { label: (ctx) => (ctx.parsed.y === null ? "" : tooltipLabel(ctx.parsed.y)) } },
         datalabels: {
-          display: (ctx) => kp.has(ctx.dataIndex),
+          display: (ctx) => kp.has(ctx.dataIndex) ? (en ? "auto" : true) : false,
           align: (ctx) => {
             if (ctx.dataIndex >= lastIdx) return "left" as const;
             if (ctx.dataIndex <= firstIdx) return "right" as const;
@@ -767,9 +777,9 @@ export default function ResumenPage() {
       },
       plugins: {
         legend: { display: false },
-        tooltip: { backgroundColor: "#0A183A", padding: 12, cornerRadius: 8, borderWidth: 0, titleFont: { size: 12, weight: "bold" }, bodyFont: { size: 12 }, callbacks: { label: (ctx) => tooltipLabel(ctx.parsed.y) } },
+        tooltip: { backgroundColor: "#0A183A", padding: 12, cornerRadius: 8, borderWidth: 0, titleFont: { size: 12, weight: "bold" }, bodyFont: { size: 12 }, callbacks: { label: (ctx) => (ctx.parsed.y === null ? "" : tooltipLabel(ctx.parsed.y)) } },
         datalabels: {
-          display: (ctx) => kp.has(ctx.dataIndex),
+          display: (ctx) => kp.has(ctx.dataIndex) ? (en ? "auto" : true) : false,
           anchor: "end" as const,
           align: "top" as const,
           offset: 4,
@@ -831,24 +841,24 @@ export default function ResumenPage() {
 
   const ALL_WIDGETS: WidgetDef[] = [
     // -- Resumen native --
-    { id: "cpk_evolution",       label: "CPK Proyectado" },
-    { id: "por_vida",            label: "Llantas por Vida" },
-    { id: "inversion_mensual",   label: "Inversión Mensual" },
-    { id: "por_marca",           label: "Llantas por Marca" },
-    { id: "dinero_perdido",      label: "Dinero Perdido" },
-    { id: "inversion_categoria", label: "Inversión por Categoría" },
-    { id: "mejores_cpk",         label: "Mejores Combinaciones CPK", fullWidth: true },
-    { id: "inspecciones_dia",    label: "Reporte de Inspecciones",   fullWidth: true },
+    { id: "cpk_evolution",       label: tr("CPK Proyectado", "Projected cost per km") },
+    { id: "por_vida",            label: tr("Llantas por Vida", "Tires by lifecycle") },
+    { id: "inversion_mensual",   label: tr("Inversión Mensual", "Monthly tire spend") },
+    { id: "por_marca",           label: tr("Llantas por Marca", "Tires by brand") },
+    { id: "dinero_perdido",      label: tr("Dinero Perdido", "Lost tire value") },
+    { id: "inversion_categoria", label: tr("Inversión por Categoría", "Spend by category") },
+    { id: "mejores_cpk",         label: tr("Mejores Combinaciones CPK", "Best combinations by cost per km"), fullWidth: true },
+    { id: "inspecciones_dia",    label: tr("Reporte de Inspecciones", "Inspection report"),   fullWidth: true },
     // -- From Detalle (hidden by default) --
-    { id: "semaforo_pie",        label: "Semáforo" },
-    { id: "por_banda",           label: "Llantas por Banda" },
-    { id: "por_dimension",       label: "Llantas por Dimensión" },
-    { id: "promedio_eje",        label: "Profundidad por Eje" },
-    { id: "tipo_vehiculo",       label: "Tipo de Vehículo" },
-    { id: "historic_chart",      label: "Histórico Inspecciones" },
-    { id: "reencauche_hist",     label: "Reencauche Histórico" },
-    { id: "tanque_milimetro",    label: "Tanque Milimétrico" },
-    { id: "proyeccion_vida",     label: "Proyección de Vida" },
+    { id: "semaforo_pie",        label: tr("Semáforo", "Tire condition") },
+    { id: "por_banda",           label: tr("Llantas por Banda", "Tires by tread pattern") },
+    { id: "por_dimension",       label: tr("Llantas por Dimensión", "Tires by size") },
+    { id: "promedio_eje",        label: tr("Profundidad por Eje", "Tread depth by axle") },
+    { id: "tipo_vehiculo",       label: tr("Tipo de Vehículo", "Vehicle type") },
+    { id: "historic_chart",      label: tr("Histórico Inspecciones", "Inspection history") },
+    { id: "reencauche_hist",     label: tr("Reencauche Histórico", "Retread history") },
+    { id: "tanque_milimetro",    label: tr("Tanque Milimétrico", "Remaining tread life") },
+    { id: "proyeccion_vida",     label: tr("Proyección de Vida", "Tire life forecast") },
   ];
 
   const STORAGE_KEY = "tirepro_dashboard_layout";
@@ -925,11 +935,11 @@ export default function ResumenPage() {
       >
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="font-black text-[#0A183A] text-lg leading-none tracking-tight">Mi Resumen</h1>
+            <h1 className="font-black text-[#0A183A] text-lg leading-none tracking-tight">{tr("Mi Resumen", "Fleet overview")}</h1>
             <p className="text-xs text-[#173D68]/50 mt-0.5 flex items-center gap-1">
               <Calendar className="w-3 h-3" />
-              Actualizado: {new Date().toLocaleDateString("es-CO")}
-              {userName && <> &middot; Bienvenido, {userName}</>}
+              {tr("Actualizado:", "Updated:")} {new Date().toLocaleDateString(locale)}
+              {userName && <> &middot; {tr("Bienvenido,", "Welcome,")} {userName}</>}
             </p>
           </div>
         </div>
@@ -944,7 +954,7 @@ export default function ResumenPage() {
             ].join(" ")}
           >
             <Pencil className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{editMode ? "Listo" : "Editar"}</span>
+            <span className="hidden sm:inline">{editMode ? ((en ? "Done" : "Listo")) : tr("Editar", "Edit")}</span>
           </button>
           <button
             onClick={() => setExportOpen(true)}
@@ -952,7 +962,7 @@ export default function ResumenPage() {
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium text-[#173D68]/60 hover:bg-[#0A183A]/[0.04] hover:text-[#173D68] transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
           >
             <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Exportar</span>
+            <span className="hidden sm:inline">{tr("Exportar", "Export")}</span>
           </button>
         </div>
       </div>
@@ -990,12 +1000,12 @@ export default function ResumenPage() {
             <div className="text-center">
               <p className="text-sm font-black text-[#0A183A]">
                 {loadedTires > 0
-                  ? `Cargando ${loadedTires.toLocaleString("es-CO")} llantas…`
-                  : "Preparando tu panel…"}
+                  ? (en ? `Loading ${loadedTires.toLocaleString(locale)} tires…` : `Cargando ${loadedTires.toLocaleString(locale)} llantas…`)
+                  : tr("Preparando tu panel…", "Loading your dashboard…")}
               </p>
               {expectedTires > 0 && (
                 <p className="text-[11px] text-gray-500 mt-1 tabular-nums">
-                  {Math.min(100, Math.round((loadedTires / expectedTires) * 100))}% de {expectedTires.toLocaleString("es-CO")}
+                  {Math.min(100, Math.round((loadedTires / expectedTires) * 100))}% {tr("de", "of")} {expectedTires.toLocaleString(locale)}
                 </p>
               )}
             </div>
@@ -1004,10 +1014,10 @@ export default function ResumenPage() {
           <>
             {/* KPI Cards — always visible, not part of widget system */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <MetricCard label="Total Llantas" value={filtered.length.toLocaleString("es-CO")} subtitle={filtered.length !== tires.length ? `de ${tires.length} totales` : undefined} />
-              <MetricCard label="Inversion del Mes" value={fmtCOPCompact(inversionMes)} subtitle={inversionMes >= 1000 ? fmtCOP(inversionMes) : undefined} />
-              <MetricCard label="CPK Proyectado Flota" value={cpkProyectado > 0 ? fmtCOP(+cpkProyectado.toFixed(1)) : "--"} />
-              <MetricCard label="Llantas Analizadas" value={llantasAnalizadas.toLocaleString("es-CO")} subtitle={`de ${filtered.length.toLocaleString("es-CO")} filtradas`} />
+              <MetricCard label={tr("Total Llantas", "Total tires")} value={filtered.length.toLocaleString(locale)} subtitle={filtered.length !== tires.length ? tr(`de ${tires.length} totales`, `of ${tires.length} total`) : undefined} />
+              <MetricCard label={tr("Inversion del Mes", "Tire spend this month")} value={compactMoney(inversionMes)} subtitle={inversionMes >= 1000 ? money(inversionMes) : undefined} />
+              <MetricCard label={tr("CPK Proyectado Flota", "Projected fleet cost per km")} value={cpkProyectado > 0 ? money(+cpkProyectado.toFixed(1)) : "--"} />
+              <MetricCard label={tr("Llantas Analizadas", "Tires analyzed")} value={llantasAnalizadas.toLocaleString(locale)} subtitle={tr(`de ${filtered.length.toLocaleString(locale)} filtradas`, `of ${filtered.length.toLocaleString(locale)} filtered`)} />
             </div>
 
             {/* Hidden widgets restore panel — only in edit mode */}
@@ -1018,12 +1028,12 @@ export default function ResumenPage() {
               >
                 <div className="flex items-center gap-2 mb-3">
                   <EyeOff className="w-3.5 h-3.5 text-[#173D68]/40" />
-                  <p className="text-[11px] font-medium text-[#173D68]/50 uppercase tracking-wider">Widgets ocultos</p>
+                  <p className="text-[11px] font-medium text-[#173D68]/50 uppercase tracking-wider">{tr("Widgets ocultos", "Hidden widgets")}</p>
                   <button
                     onClick={resetLayout}
                     className="ml-auto flex items-center gap-1 text-[11px] font-medium text-[#A374FF] hover:text-[#0A183A] transition-colors"
                   >
-                    <RotateCcw className="w-3 h-3" /> Restablecer todo
+                    <RotateCcw className="w-3 h-3" /> {tr("Restablecer todo", "Reset layout")}
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -1057,40 +1067,40 @@ export default function ResumenPage() {
                   switch (id) {
                     case "cpk_evolution":
                       return (
-                        <CardWrap title="CPK Proyectado" description="Promedio ponderado por km del CPK proyectado de la flota en los ultimos 12 meses.">
-                          <Bar key={`cpk-${chartKey}`} data={makeBarData(cpkEvolution, COLORS.accent)} options={makeBarOpts(cpkEvolution, (v) => fmtCOP(v), (v) => `CPK Proy: ${fmtCOP(v)}`)} />
+                        <CardWrap title={tr("CPK Proyectado", "Projected cost per km")} description={tr("Promedio ponderado por km del CPK proyectado de la flota en los ultimos 12 meses.", "Distance-weighted average projected fleet cost per kilometer over the last 12 months.")}>
+                          <Bar key={`cpk-${chartKey}`} data={makeBarData(cpkEvolution, COLORS.accent)} options={makeBarOpts(cpkEvolution, (v) => money(v), (v) => tr(`CPK Proy: ${money(v)}`, `Projected cost per km: ${money(v)}`))} />
                         </CardWrap>
                       );
                     case "por_vida":
                       return <PorVida tires={filtered.map((t) => ({ id: t.id, vida: [{ valor: t.vidaActual ?? "nueva", fecha: new Date().toISOString() }] }))} />;
                     case "inversion_mensual":
                       return (
-                        <CardWrap title="Inversión Mensual" description="Total invertido en llantas por mes incluyendo compras nuevas, reencauches y reparaciones.">
-                          <Bar key={`inv-${chartKey}`} data={makeBarData(inversionMensual, COLORS.accent)} options={makeBarOpts(inversionMensual, (v) => `${(v / 1e6).toFixed(1)}M`, (v) => fmtCOP(v))} />
+                        <CardWrap title={tr("Inversión Mensual", "Monthly tire spend")} description={tr("Total invertido en llantas por mes incluyendo compras nuevas, reencauches y reparaciones.", "Monthly tire spending, including new tires, retreads, and repairs.")}>
+                          <Bar key={`inv-${chartKey}`} data={makeBarData(inversionMensual, COLORS.accent)} options={makeBarOpts(inversionMensual, (v) => `${(v / 1e6).toFixed(1)}M`, (v) => money(v))} />
                         </CardWrap>
                       );
                     case "por_marca":
                       return <PorMarca groupData={marcaData} />;
                     case "dinero_perdido":
                       return (
-                        <CardWrap title="Dinero Perdido por Desecho" description="Dinero estimado perdido cuando llantas se desechan con profundidad remanente.">
-                          <Line key={`perdido-${chartKey}`} data={makeLineData(dineroPerdido, "#f97316")} options={makeLineOpts(dineroPerdido, (v) => `${(v / 1e6).toFixed(1)}M`, (v) => `Perdida: ${fmtCOP(v)}`)} />
+                        <CardWrap title={tr("Dinero Perdido por Desecho", "Value lost on disposal")} description={tr("Dinero estimado perdido cuando llantas se desechan con profundidad remanente.", "Estimated value lost when tires are retired with usable tread remaining.")}>
+                          <Line key={`perdido-${chartKey}`} data={makeLineData(dineroPerdido, "#f97316")} options={makeLineOpts(dineroPerdido, (v) => `${(v / 1e6).toFixed(1)}M`, (v) => tr(`Perdida: ${money(v)}`, `Lost value: ${money(v)}`))} />
                         </CardWrap>
                       );
                     case "inversion_categoria":
                       return (
                         <div className="bg-white rounded-2xl overflow-hidden w-full transition-all duration-200" style={{ border: '1px solid rgba(10,24,58,0.08)', boxShadow: '0 2px 12px -4px rgba(10,24,58,0.08)' }}>
                           <div className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2" style={{ borderBottom: '1px solid rgba(10,24,58,0.06)' }}>
-                            <h2 className="text-sm font-bold text-[#0A183A] truncate">Inversión por Categoría</h2>
+                            <h2 className="text-sm font-bold text-[#0A183A] truncate">{tr("Inversión por Categoría", "Spend by category")}</h2>
                           </div>
                           <div className="p-4 sm:p-6">
                             {inversionByVida.entries.length === 0 ? (
-                              <div className="h-64 sm:h-72 flex items-center justify-center"><p className="text-sm text-gray-400">Sin costos este mes.</p></div>
+                              <div className="h-64 sm:h-72 flex items-center justify-center"><p className="text-sm text-gray-400">{tr("Sin costos este mes.", "No costs recorded this month.")}</p></div>
                             ) : (
                               <div className="h-64 sm:h-72 flex flex-col justify-between">
                                 <div className="flex items-baseline justify-between mb-4 pb-3 border-b border-gray-100">
-                                  <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total del mes</span>
-                                  <span className="text-xl font-black text-[#0A183A]">{fmtCOP(inversionByVida.grandTotal)}</span>
+                                  <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">{tr("Total del mes", "Monthly total")}</span>
+                                  <span className="text-xl font-black text-[#0A183A]">{money(inversionByVida.grandTotal)}</span>
                                 </div>
                                 <div className="flex-1 space-y-3 overflow-y-auto">
                                   {inversionByVida.entries.map((entry) => {
@@ -1103,7 +1113,7 @@ export default function ResumenPage() {
                                             <span className="text-xs font-bold text-[#0A183A]">{entry.label}</span>
                                             <span className="text-[10px] text-gray-400">({entry.count})</span>
                                           </div>
-                                          <span className="text-xs font-black text-[#0A183A]">{fmtCOP(entry.total)}</span>
+                                          <span className="text-xs font-black text-[#0A183A]">{money(entry.total)}</span>
                                         </div>
                                         <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                                           <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: entry.color }} />
@@ -1122,7 +1132,7 @@ export default function ResumenPage() {
                         <div className="bg-white rounded-2xl p-4 sm:p-5 transition-all duration-200" style={{ border: '1px solid rgba(10,24,58,0.08)', boxShadow: '0 2px 12px -4px rgba(10,24,58,0.08)' }}>
                           <div className="flex items-center gap-2 mb-4">
                             <div className="p-1.5 rounded-lg" style={{ background: 'rgba(163,116,255,0.08)' }}><Award className="w-3.5 h-3.5 text-[#A374FF]" /></div>
-                            <h3 className="text-sm font-bold text-[#0A183A]">Mejores Combinaciones CPK</h3>
+                            <h3 className="text-sm font-bold text-[#0A183A]">{tr("Mejores Combinaciones CPK", "Best combinations by cost per km")}</h3>
                           </div>
                           <div className="flex flex-col gap-2">
                             {topCpkCombinations.map((combo, i) => (
@@ -1130,9 +1140,9 @@ export default function ResumenPage() {
                                 <span className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white" style={{ background: rankColors[i] }}>{i + 1}</span>
                                 <div className="flex-1 min-w-0">
                                   <p className="text-[13px] font-semibold text-[#0A183A] truncate">{combo.marca} {combo.diseno}</p>
-                                  <p className="text-[11px] text-[#173D68]/40">{combo.dimension} · {combo.count} {combo.count === 1 ? "llanta" : "llantas"}</p>
+                                  <p className="text-[11px] text-[#173D68]/40">{combo.dimension} · {combo.count} {combo.count === 1 ? tr("llanta", "tire") : tr("llantas", "tires")}</p>
                                 </div>
-                                <p className="text-sm font-bold text-[#0A183A] tabular-nums flex-shrink-0">{fmtCOP(+combo.avgCpk.toFixed(1))}</p>
+                                <p className="text-sm font-bold text-[#0A183A] tabular-nums flex-shrink-0">{money(+combo.avgCpk.toFixed(1))}</p>
                               </div>
                             ))}
                           </div>
@@ -1142,7 +1152,7 @@ export default function ResumenPage() {
                       return <InspectionsDayReportCard companyId={companyId} />;
                     // -- Detalle widgets --
                     case "semaforo_pie":
-                      return <SemaforoPie tires={filtered as any} language="es" />;
+                      return <SemaforoPie tires={filtered as any} language={en ? "en" : "es"} />;
                     case "por_banda":
                       return <PorBanda groupData={bandaData} />;
                     case "por_dimension":
@@ -1152,11 +1162,11 @@ export default function ResumenPage() {
                     case "tipo_vehiculo":
                       return <TipoVehiculo vehicles={vehiclesWithCount as any} />;
                     case "historic_chart":
-                      return <HistoricChart tires={filtered as any} language="es" />;
+                      return <HistoricChart tires={filtered as any} language={en ? "en" : "es"} />;
                     case "reencauche_hist":
-                      return <ReencaucheHistorico tires={filtered as any} language="es" />;
+                      return <ReencaucheHistorico tires={filtered as any} language={en ? "en" : "es"} />;
                     case "tanque_milimetro":
-                      return <TanqueMilimetro tires={filtered as any} language="es" />;
+                      return <TanqueMilimetro tires={filtered as any} language={en ? "en" : "es"} />;
                     case "proyeccion_vida":
                       return <ProyeccionVida tires={filtered as any} />;
                     default: return null;
@@ -1188,7 +1198,7 @@ export default function ResumenPage() {
                           onClick={() => moveWidget(id, -1)}
                           disabled={isFirst}
                           className="p-1.5 rounded-md hover:bg-[#F8FAFC] disabled:opacity-20 transition-colors"
-                          title="Mover arriba"
+                          title={tr("Mover arriba", "Move up")}
                         >
                           <ChevronUp className="w-3.5 h-3.5 text-[#0A183A]" />
                         </button>
@@ -1196,7 +1206,7 @@ export default function ResumenPage() {
                           onClick={() => moveWidget(id, 1)}
                           disabled={isLast}
                           className="p-1.5 rounded-md hover:bg-[#F8FAFC] disabled:opacity-20 transition-colors"
-                          title="Mover abajo"
+                          title={tr("Mover abajo", "Move down")}
                         >
                           <ChevronDown className="w-3.5 h-3.5 text-[#0A183A]" />
                         </button>
@@ -1204,7 +1214,7 @@ export default function ResumenPage() {
                         <button
                           onClick={() => toggleHidden(id)}
                           className="p-1.5 rounded-md hover:bg-red-50 transition-colors"
-                          title="Ocultar widget"
+                          title={tr("Ocultar widget", "Hide widget")}
                         >
                           <EyeOff className="w-3.5 h-3.5 text-red-400" />
                         </button>
@@ -1235,13 +1245,13 @@ export default function ResumenPage() {
             onChange={(key, value) => setFilterValues((prev) => ({ ...prev, [key]: value }))}
             search={filterSearch}
             onSearchChange={setFilterSearch}
-            searchPlaceholder="Buscar por placa o marca..."
+            searchPlaceholder={tr("Buscar por placa o marca...", "Search by plate or brand…")}
             advancedConditions={advancedConditions}
             onAdvancedChange={setAdvancedConditions}
             dateFrom={inspectionFrom}
             dateTo={inspectionTo}
             onDateRangeChange={(from, to) => { setInspectionFrom(from); setInspectionTo(to); }}
-            dateRangeLabel="Rango de inspecciones"
+            dateRangeLabel={tr("Rango de inspecciones", "Inspection date range")}
           />
         </>
       )}
@@ -1253,7 +1263,7 @@ export default function ResumenPage() {
         defaultFilters={exportDefaultFilters}
         marcaOptions={filterOptions.find((f) => f.key === "marca")?.options ?? []}
         ejeOptions={filterOptions.find((f) => f.key === "eje")?.options ?? []}
-        defaultTitle="Reporte de Resumen"
+        defaultTitle={tr("Reporte de Resumen", "Fleet overview report")}
         defaultCompany={companyName}
         defaultPreparedBy={userName}
       />

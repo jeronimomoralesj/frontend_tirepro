@@ -21,6 +21,8 @@ import Image from "next/image";
 import Link from "next/link";
 import logo from "../../../public/logo_text.png";
 import logoTire from "../../../public/logo_tire.png";
+import EnglishSignIn from "./EnglishSignIn";
+import { useTireProLocale } from "@/shared/useTireProLocale";
 import PublicNav from "../../components/PublicNav";
 
 const NAV_ITEMS = [
@@ -56,6 +58,7 @@ export default function LoginPage() {
   const [isScrolled, setIsScrolled]     = useState(false);
   const [mobileOpen, setMobileOpen]     = useState(false);
 
+  const locale = useTireProLocale();
   const auth   = useAuth();
   const router = useRouter();
 
@@ -90,6 +93,8 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  if (locale === "en") return <EnglishSignIn login={auth.login} />;
 
   return (
     <div className="min-h-screen bg-white text-gray-900 overflow-hidden">

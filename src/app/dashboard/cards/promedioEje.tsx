@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProLocale } from "@/shared/useTireProLocale";
+
 import React, { useMemo, useState, useEffect } from "react";
 import { Bar } from "react-chartjs-2";
 import {
@@ -39,6 +41,16 @@ type DatalabelsContext = {
 };
 
 const translations = {
+  en: {
+    title: "Average tread depth by axle",
+    depth: "Depth",
+    axle: "Axle",
+    unknown: "Unknown",
+    totalAxles: "Axles",
+    measurementUnit: "Measured in mm",
+    tooltipText: "Average minimum tread depth per axle. Use it to spot uneven or accelerated wear."
+
+  },
   es: {
     title: "Profundidad Media por Eje",
     depth: "Profundidad",
@@ -52,9 +64,9 @@ const translations = {
 };
 
 const PromedioEje: React.FC<PromedioEjeProps> = ({ tires, onSelectEje, selectedEje }) => {
-  const [language] = useState<"es">("es");
   const [showTooltip, setShowTooltip] = useState(false);
-  const t = translations[language];
+  const lang = useTireProLocale();
+  const t = translations[lang];
 
   const averageDepthData = useMemo(() => {
     const ejeGroups: { [eje: string]: { totalDepth: number; count: number } } = {};

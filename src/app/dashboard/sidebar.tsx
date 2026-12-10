@@ -1,5 +1,7 @@
 'use client';
 
+import { useTireProLocale } from "@/shared/useTireProLocale";
+
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -33,6 +35,8 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL
 // =============================================================================
 // Helpers — build nav links based on plan + role
 // =============================================================================
+
+const EN_NAV: Record<string, string> = {"Agregar": "Add tires", "Catálogo": "Catalog", "Perfil": "Profile", "Pedidos": "Orders", "Productos": "Products", "Estadísticas": "Statistics", "Resumen": "Overview", "Desechos": "Disposals", "Gestión": "Management", "Vehículos": "Vehicles", "Buscar": "Search", "Modo IA": "Ana AI", "Analista": "Analytics", "Detalle": "Tire details", "Inventario": "Inventory"};
 
 function buildLinks(plan: string, isAdmin: boolean, role?: string): NavLink[] {
   if (role === "viewer" || role === "regular") {
@@ -214,6 +218,8 @@ export default function Sidebar({
   setIsMobileOpen: (v: boolean) => void;
 }) {
   const pathname = usePathname();
+  const en = useTireProLocale() === "en";
+  const tr = (es: string, english: string) => en ? english : es;
   const [user,          setUser]          = useState<UserData | null>(null);
   const [company,       setCompany]       = useState<CompanyData | null>(null);
   const [openBidsCount,      setOpenBidsCount]      = useState<number>(0);
@@ -225,7 +231,7 @@ export default function Sidebar({
     const token = localStorage.getItem("token");
     if (!raw || !token) {
       localStorage.clear();
-      window.location.href = "/login";
+      window.location.href = en ? "/login?lang=en" : "/login";
       return;
     }
     try { setUser(JSON.parse(raw)); } catch { /* fall through to server fetch */ }
@@ -378,11 +384,11 @@ export default function Sidebar({
     user.role === "catalogo" ||
     user.role === "catalogo_admin" ||
     user.role === "marketplace_tracker";
-  const links   = buildLinks(company.plan, isAdmin, user.role);
+  const links = buildLinks(company.plan, isAdmin, user.role).map(link => en ? { ...link, name: (EN_NAV[link.name] ?? link.name) } : link);
 
   function handleLogout() {
     localStorage.clear();
-    window.location.href = "/login";
+    window.location.href = en ? "/login?lang=en" : "/login";
   }
 
   function closeMobile() { setIsMobileOpen(false); }
@@ -433,7 +439,7 @@ export default function Sidebar({
 
           <button
             onClick={() => setIsMobileOpen(!isMobileOpen)}
-            aria-label={isMobileOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-label={isMobileOpen ? tr("Cerrar menú", "Close menu") : tr("Abrir menú", "Open menu")}
             className="flex-shrink-0 flex items-center justify-center rounded-xl transition-all active:scale-95"
             style={{
               width: 36,
@@ -472,10 +478,10 @@ export default function Sidebar({
           }}
         >
           <div className="flex items-center justify-between mb-3">
-            <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">Menú</p>
+            <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">{tr("Menú", "Menu")}</p>
             <button
               onClick={closeMobile}
-              aria-label="Cerrar menú"
+              aria-label={tr("Cerrar menú", "Close menu")}
               className="p-1.5 rounded-lg active:scale-95"
               style={{ background: "rgba(255,255,255,0.12)" }}
             >
@@ -540,7 +546,7 @@ export default function Sidebar({
               <div className="p-1.5 rounded-lg" style={{ background: "rgba(10,24,58,0.05)" }}>
                 <Settings className="w-4 h-4 text-[#173D68]" />
               </div>
-              Ajustes
+              {tr("Ajustes", "Settings")}
             </Link>
           )}
           <a href="/marketplace" onClick={closeMobile}
@@ -557,7 +563,7 @@ export default function Sidebar({
             <div className="p-1.5 rounded-lg" style={{ background: "rgba(239,68,68,0.06)" }}>
               <LogOut className="w-4 h-4" />
             </div>
-            Cerrar sesión
+            {tr("Cerrar sesión", "Sign out")}
           </button>
         </div>
 
@@ -688,7 +694,7 @@ export default function Sidebar({
               <div className="flex-shrink-0 p-1.5 rounded-lg" style={{ background: "rgba(10,24,58,0.05)" }}>
                 <Settings className="w-4 h-4 text-[#173D68]" />
               </div>
-              {!collapsed && <span className="truncate">Ajustes</span>}
+              {!collapsed && <span className="truncate">{tr("Ajustes", "Settings")}</span>}
             </Link>
           )}
 
@@ -699,7 +705,7 @@ export default function Sidebar({
             <div className="flex-shrink-0 p-1.5 rounded-lg" style={{ background: "rgba(239,68,68,0.06)" }}>
               <LogOut className="w-4 h-4" />
             </div>
-            {!collapsed && <span className="truncate">Cerrar sesión</span>}
+            {!collapsed && <span className="truncate">{tr("Cerrar sesión", "Sign out")}</span>}
           </button>
 
           {/* TirePro logo */}

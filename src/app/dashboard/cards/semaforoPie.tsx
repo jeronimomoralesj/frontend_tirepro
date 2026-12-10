@@ -20,6 +20,22 @@ export type Tire = {
 };
 
 const translations = {
+  en: {
+    title: "Tire condition",
+    tooltip: "Estimated replacement windows for inspected tires.",
+    noData: "No inspections available",
+    inspected: "tires inspected",
+    totalConditions: "Number of conditions",
+    tire: "tires",
+    footerText: "Current tire condition",
+    labels: {
+        buenEstado: "Good",
+        dias60: "60 days",
+        dias30: "30 days",
+        cambioInmediato: "Urgent"
+    }
+
+  },
  es: {
     title: "Semáforo",
     tooltip:
@@ -42,7 +58,7 @@ interface SemaforoPieProps {
   tires: Tire[];
   onSelectCondition?: (condition: string | null) => void;
   selectedCondition?: string | null;
-  language: "es";
+  language: "es" | "en";
 }
 
 const SemaforoPie: React.FC<SemaforoPieProps> = ({ 

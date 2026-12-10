@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProLocale } from "@/shared/useTireProLocale";
+
 import React, { useMemo, useState } from "react";
 import {
   HelpCircle, ArrowDownUp, ArrowUpDown, ArrowUpAZ, Tag, ChevronDown,
@@ -8,6 +10,19 @@ import {
 type SortMode = "desc" | "asc" | "alpha";
 
 const translations = {
+  en: {
+    title: "Tires by brand",
+    tooltip: "Tire distribution by brand. Sort by count or name.",
+    totalBrands: "brands",
+    quantity: "tires",
+    sortDesc: "Highest",
+    sortAsc: "Lowest",
+    sortAlpha: "A–Z",
+    showAll: "Show all",
+    showLess: "Show less",
+    noData: "No brand data"
+
+  },
   es: {
     title: "Llantas por Marca",
     tooltip:
@@ -34,7 +49,8 @@ const INITIAL_VISIBLE = 10;
 const PorMarca: React.FC<PorMarcaProps> = ({ groupData }) => {
   const [sortMode, setSortMode] = useState<SortMode>("desc");
   const [expanded, setExpanded] = useState(false);
-  const t = translations.es;
+  const lang = useTireProLocale();
+  const t = translations[lang];
 
   const sorted = useMemo(() => {
     const entries = Object.entries(groupData);
@@ -149,7 +165,7 @@ const PorMarca: React.FC<PorMarcaProps> = ({ groupData }) => {
                       </div>
                       <div className="flex items-baseline gap-2 flex-shrink-0 tabular-nums">
                         <span className="text-sm font-black text-[#173D68]">
-                          {value.toLocaleString("es-CO")}
+                          {value.toLocaleString(lang === "en" ? "en-US" : "es-CO")}
                         </span>
                         <span className="text-[10px] text-gray-400 w-10 text-right">
                           {pct.toFixed(1)}%
@@ -163,7 +179,7 @@ const PorMarca: React.FC<PorMarcaProps> = ({ groupData }) => {
                       aria-valuenow={value}
                       aria-valuemin={0}
                       aria-valuemax={total}
-                      aria-label={`${label}: ${value} llantas`}
+                      aria-label={`${label}: ${value} ${t.quantity ?? (lang === "en" ? "tires" : "llantas")}`}
                     >
                       <div
                         className="h-full rounded-full transition-all duration-300 ease-out"
@@ -189,7 +205,7 @@ const PorMarca: React.FC<PorMarcaProps> = ({ groupData }) => {
                   size={13}
                   className={expanded ? "rotate-180 transition-transform" : "transition-transform"}
                 />
-                {expanded ? t.showLess : `${t.showAll} (${sorted.length - INITIAL_VISIBLE} más)`}
+                {expanded ? t.showLess : `${t.showAll} (${sorted.length - INITIAL_VISIBLE} ${lang === "en" ? "more" : "más"})`}
               </button>
             )}
           </>

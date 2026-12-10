@@ -1,10 +1,13 @@
 "use client";
 
+import { useTireProLocale } from "@/shared/useTireProLocale";
+
 import React from "react";
 import Sidebar from "./sidebar";
 import RouteGuard from "./RouteGuard";
 
 export default function DashboardLayout({ children }) {
+  const locale = useTireProLocale();
   const [collapsed, setCollapsed] = React.useState(false);
   const [isMobileOpen, setIsMobileOpen] = React.useState(false);
 
@@ -18,7 +21,7 @@ export default function DashboardLayout({ children }) {
   }, []);
 
   return (
-    <div className="flex min-h-screen" style={{ background: '#F8FAFC' }}>
+    <div lang={locale} className="flex min-h-screen" style={{ background: '#F8FAFC' }}>
       {/* Sidebar */}
       <Sidebar
         collapsed={collapsed}

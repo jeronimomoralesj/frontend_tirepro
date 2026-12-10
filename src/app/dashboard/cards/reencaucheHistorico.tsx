@@ -11,10 +11,22 @@ type ViewMode = "individual" | "acumulado";
 
 interface ReencaucheHistoricoProps {
   tires: Tire[];
-  language?: "es";
+  language?: "es" | "en";
 }
 
 const translations = {
+  en: {
+    title: "Retread history",
+    individualView: "Monthly",
+    cumulativeView: "Cumulative",
+    month: "Month",
+    retreadsQuantity: "Retreads",
+    cumulativeTotal: "Cumulative total",
+    tooltipIndividual: "Number of retreads recorded each month.",
+    tooltipCumulative: " The cumulative view shows running totals.",
+    totalRetreads: "Total"
+
+  },
   es: {
     title: "Reencauche Histórico",
     individualView: "Vista Individual",

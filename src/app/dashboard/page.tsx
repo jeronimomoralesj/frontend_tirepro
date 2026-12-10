@@ -56,17 +56,19 @@ export default function DashboardPage() {
 
   useEffect(() => {
     async function bootstrap() {
+      const lang = new URLSearchParams(window.location.search).get('lang');
+      const loginPath = lang === 'en' || lang === 'es' ? '/login?lang=' + lang : '/login';
       // 1) Get the user from localStorage
       const stored = localStorage.getItem('user');
       const token = localStorage.getItem('token');
       if (!stored || !token) {
-        return router.replace('/login');
+        return router.replace(loginPath);
       }
       let user: { companyId?: string; role?: string };
       try {
         user = JSON.parse(stored);
       } catch {
-        return router.replace('/login');
+        return router.replace(loginPath);
       }
 
       // 2) Re-read user record off the server so a stale cached role
@@ -77,7 +79,7 @@ export default function DashboardPage() {
       const role = fresh?.role ?? user.role;
       const companyId = fresh?.companyId || user.companyId;
       if (!companyId) {
-        return router.replace('/login');
+        return router.replace(loginPath);
       }
 
       // 3) Catalog-scoped + marketplace_tracker roles each have a

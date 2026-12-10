@@ -1,5 +1,7 @@
 "use client";
 
+import { useTireProLocale } from "@/shared/useTireProLocale";
+
 import { useEffect, useState } from "react";
 import { Calendar, Download, Loader2, AlertCircle, FileText, Truck, Package } from "lucide-react";
 import {
@@ -67,6 +69,8 @@ export default function InspectionsDayReportCard({
 }: {
   companyId: string | null | undefined;
 }) {
+  const en = useTireProLocale() === "en";
+  const tr = (es: string, english: string) => en ? english : es;
   const [from, setFrom]                = useState<string>(todayIso());
   const [to, setTo]                    = useState<string>(todayIso());
   // Cache the last fetched report so "Descargar" doesn't re-hit the API
@@ -107,6 +111,9 @@ export default function InspectionsDayReportCard({
         }
         const data = (await res.json()) as InspectionsDayReport;
         if (cancelled) return;
+        if (!data?.totals || typeof data.totals.totalTires !== "number") {
+          throw new Error("No se pudo cargar el reporte");
+        }
         setReport(data);
         if (data.totals.totalTires === 0) {
           setInfo("No hay inspecciones registradas en ese rango de fechas");
@@ -158,9 +165,9 @@ export default function InspectionsDayReportCard({
           <FileText className="h-3.5 w-3.5 text-[#A374FF]" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-sm font-bold text-[#0A183A] leading-none">Reporte de inspecciones</h2>
+          <h2 className="text-sm font-bold text-[#0A183A] leading-none">{tr("Reporte de inspecciones", "Inspection report")}</h2>
           <p className="text-[11px] text-[#0A183A]/40 mt-1">
-            Elige un rango de fechas y descarga el PDF
+            {tr("Elige un rango de fechas y descarga el PDF", "Choose a date range and download the PDF")}
           </p>
         </div>
       </div>
@@ -168,13 +175,13 @@ export default function InspectionsDayReportCard({
       {/* Date range + download */}
       <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end gap-3">
         <DateField
-          label="Desde"
+          label={tr("Desde", "From")}
           value={from}
           max={to || todayIso()}
           onChange={(v) => setFrom(v)}
         />
         <DateField
-          label="Hasta"
+          label={tr("Hasta", "To")}
           value={to}
           min={from || undefined}
           max={todayIso()}
@@ -188,26 +195,26 @@ export default function InspectionsDayReportCard({
           style={{ background: "linear-gradient(135deg,#1E76B6,#0A183A)" }}
         >
           {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-          {downloading ? "Generando…" : "Descargar PDF"}
+          {downloading ? tr("Generando…", "Generating…") : tr("Descargar PDF", "Download PDF")}
         </button>
       </div>
 
       <div className="px-4 sm:px-5 pb-4 min-h-[36px]">
         {previewing && (
           <p className="text-xs text-gray-400 flex items-center gap-1.5">
-            <Loader2 className="w-3 h-3 animate-spin" /> Cargando resumen…
+            <Loader2 className="w-3 h-3 animate-spin" /> {tr("Cargando resumen…", "Loading report…")}
           </p>
         )}
 
         {!previewing && error && (
           <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200">
             <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
-            <p className="text-xs font-bold text-amber-800">{error}</p>
+            <p className="text-xs font-bold text-amber-800">{en ? "Couldn’t load the inspection report. Try another date range or retry." : error}</p>
           </div>
         )}
 
         {!previewing && !error && info && (
-          <p className="text-xs text-gray-500 italic">{info}</p>
+          <p className="text-xs text-gray-500 italic">{en ? "No inspections recorded in this date range." : info}</p>
         )}
 
         {/* Preview chips — confirm there's data for the range before
@@ -216,27 +223,27 @@ export default function InspectionsDayReportCard({
           <div className="flex flex-wrap gap-2">
             <Stat
               icon={<Truck className="w-3 h-3" />}
-              label="Vehículos inspeccionados"
+              label={tr("Vehículos inspeccionados", "Vehicles inspected")}
               value={preview.vehicles}
               tone="primary"
             />
             <Stat
               icon={<Package className="w-3 h-3" />}
-              label="Llantas inspeccionadas"
+              label={tr("Llantas inspeccionadas", "Tires inspected")}
               value={preview.tires}
               tone="primary"
             />
             {preview.semaforo.cambio_inmediato > 0 && (
-              <Stat label="Cambio inmediato" value={preview.semaforo.cambio_inmediato} tone="danger" />
+              <Stat label={tr("Cambio inmediato", "Replace now")} value={preview.semaforo.cambio_inmediato} tone="danger" />
             )}
             {preview.semaforo.proyectado_30 > 0 && (
-              <Stat label="Proyectado 30 días" value={preview.semaforo.proyectado_30} tone="warning" />
+              <Stat label={tr("Proyectado 30 días", "Due within 30 days")} value={preview.semaforo.proyectado_30} tone="warning" />
             )}
             {preview.semaforo.proyectado_60 > 0 && (
-              <Stat label="Proyectado 60 días" value={preview.semaforo.proyectado_60} tone="warning2" />
+              <Stat label={tr("Proyectado 60 días", "Due within 60 days")} value={preview.semaforo.proyectado_60} tone="warning2" />
             )}
             {preview.semaforo.buen_estado > 0 && (
-              <Stat label="En buen estado" value={preview.semaforo.buen_estado} tone="success" />
+              <Stat label={tr("En buen estado", "In good condition")} value={preview.semaforo.buen_estado} tone="success" />
             )}
           </div>
         )}

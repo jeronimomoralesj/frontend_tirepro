@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   description:
     'Inicia sesión en TirePro para gestionar las llantas de tu flota con IA. Accede a tu dashboard, inspecciones, CPK y recomendaciones.',
   alternates: { canonical: 'https://www.tirepro.com.co/login' },
+  robots: { index: false, follow: true },
 }
 
 export default function LoginLayout({ children }: { children: React.ReactNode }) {

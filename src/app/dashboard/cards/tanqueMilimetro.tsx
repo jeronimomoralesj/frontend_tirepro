@@ -18,10 +18,17 @@ export type Tire = {
 
 interface TanqueMilimetroProps {
   tires: Tire[];
-  language?: "es";
+  language?: "es" | "en";
 }
 
 const translations = {
+  en: {
+    title: "Remaining tread life",
+    averageWear: "Average wear",
+    totalTires: "Total tires",
+    tooltipText: "Average percentage of usable tread life remaining across the fleet."
+
+  },
   es: {
     title: "Tanque por Milímetro",
     averageWear: "Desgaste Promedio",

@@ -1,5 +1,7 @@
 'use client';
 
+import { useTireProLocale } from "@/shared/useTireProLocale";
+
 import { useState, useRef, useEffect } from 'react';
 import { SlidersHorizontal, X, Search, ChevronDown, Plus, Trash2, Calendar } from 'lucide-react';
 import {
@@ -67,6 +69,8 @@ export default function FilterFab({
   onDateRangeChange,
   dateRangeLabel = 'Rango de inspección',
 }: FilterFabProps) {
+  const en = useTireProLocale() === "en";
+  const tr = (es: string, english: string) => en ? english : es;
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const advEnabled = Array.isArray(advancedConditions) && !!onAdvancedChange;
@@ -127,7 +131,7 @@ export default function FilterFab({
         }}
       >
         <SlidersHorizontal className="w-4 h-4" />
-        Filtros
+        {tr("Filtros", "Filters")}
         {activeCount > 0 && (
           <span
             className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-black"
@@ -217,7 +221,7 @@ export default function FilterFab({
       {open && (
         <div
           ref={panelRef}
-          className="fixed bottom-6 right-6 z-50 w-80 max-h-[70vh] rounded-2xl overflow-hidden flex flex-col"
+          className="fixed bottom-6 right-6 z-50 w-[min(20rem,calc(100vw-3rem))] max-h-[70vh] rounded-2xl overflow-hidden flex flex-col"
           style={{
             background: 'rgba(255,255,255,0.9)',
             backdropFilter: 'saturate(180%) blur(14px)',
@@ -233,13 +237,13 @@ export default function FilterFab({
           >
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-[#1E76B6]" />
-              <span className="text-sm font-black text-[#0A183A]">Filtros</span>
+              <span className="text-sm font-black text-[#0A183A]">{tr("Filtros", "Filters")}</span>
               {activeCount > 0 && (
                 <span
                   className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                   style={{ background: 'rgba(30,118,182,0.1)', color: '#1E76B6' }}
                 >
-                  {activeCount} activo{activeCount > 1 ? 's' : ''}
+                  {activeCount} {en ? "active" : activeCount > 1 ? "activos" : "activo"}
                 </span>
               )}
             </div>
@@ -249,7 +253,7 @@ export default function FilterFab({
                   onClick={clearAll}
                   className="text-[10px] font-semibold text-[#1E76B6] hover:opacity-70 transition-opacity"
                 >
-                  Limpiar
+                  {tr("Limpiar", "Clear")}
                 </button>
               )}
               <button
@@ -302,7 +306,7 @@ export default function FilterFab({
                     <button
                       onClick={() => onDateChange?.('')}
                       className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded hover:bg-gray-100"
-                      aria-label="Limpiar fecha"
+                      aria-label={tr("Limpiar fecha", "Clear date")}
                     >
                       <X className="w-3 h-3 text-gray-400" />
                     </button>
@@ -310,7 +314,7 @@ export default function FilterFab({
                 </div>
                 {date && (
                   <p className="text-[10px] text-gray-400 mt-1">
-                    Mostrando solo llantas inspeccionadas ese día con sus valores de ese día.
+                    {tr("Mostrando solo llantas inspeccionadas ese día con sus valores de ese día.", "Shows only tires inspected that day and their readings from that day.")}
                   </p>
                 )}
               </div>
@@ -333,7 +337,7 @@ export default function FilterFab({
                       value={dateFrom ?? ''}
                       max={dateTo || undefined}
                       onChange={(e) => onDateRangeChange?.(e.target.value, dateTo ?? '')}
-                      placeholder="Desde"
+                      placeholder={tr("Desde", "From")}
                       className="w-full pl-7 pr-2 py-2 rounded-xl text-[11px] font-medium transition-all focus:outline-none focus:ring-1 focus:ring-[#348CCB]/30"
                       style={{
                         background: dateFrom ? 'rgba(30,118,182,0.06)' : '#f9fafb',
@@ -349,7 +353,7 @@ export default function FilterFab({
                       value={dateTo ?? ''}
                       min={dateFrom || undefined}
                       onChange={(e) => onDateRangeChange?.(dateFrom ?? '', e.target.value)}
-                      placeholder="Hasta"
+                      placeholder={tr("Hasta", "To")}
                       className="w-full pl-7 pr-2 py-2 rounded-xl text-[11px] font-medium transition-all focus:outline-none focus:ring-1 focus:ring-[#348CCB]/30"
                       style={{
                         background: dateTo ? 'rgba(30,118,182,0.06)' : '#f9fafb',
@@ -361,7 +365,7 @@ export default function FilterFab({
                 </div>
                 <div className="flex items-center justify-between mt-1">
                   <p className="text-[10px] text-gray-400">
-                    Una inspección por llanta (la más reciente del rango).
+                    {tr("Una inspección por llanta (la más reciente del rango).", "Shows the latest inspection per tire within the date range.")}
                   </p>
                   {rangeActive && (
                     <button
@@ -369,7 +373,7 @@ export default function FilterFab({
                       onClick={() => onDateRangeChange?.('', '')}
                       className="text-[10px] font-semibold text-[#1E76B6] hover:opacity-70"
                     >
-                      Limpiar
+                      {tr("Limpiar", "Clear")}
                     </button>
                   )}
                 </div>
@@ -483,7 +487,7 @@ export default function FilterFab({
                             <button
                               onClick={() => removeAdv(cond.id)}
                               className="flex-shrink-0 p-1.5 rounded-lg hover:bg-red-50 transition-colors"
-                              aria-label="Eliminar condición"
+                              aria-label={tr("Eliminar condición", "Remove condition")}
                             >
                               <Trash2 className="w-3 h-3 text-red-400" />
                             </button>

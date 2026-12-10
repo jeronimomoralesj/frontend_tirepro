@@ -44,10 +44,25 @@ export type Tire = {
 
 interface HistoricChartProps {
   tires: Tire[];
-  language: "es";
+  language: "es" | "en";
 }
 
 const translations = {
+  en: {
+    title: "Inspection history",
+    noData: "No inspection data for",
+    totalDays: "Total days",
+    footerNote: "Only days with inspections are shown",
+    cpk: "Cost per km",
+    cpkProjected: "Projected cost per km",
+    profundidadInt: "Inner tread depth",
+    profundidadCen: "Center tread depth",
+    profundidadExt: "Outer tread depth",
+    tooltipDate: "Date",
+    selectVariable: "Select a metric",
+
+    tooltipValue: (label: string, value: number) => `${label}: ${value.toFixed(2)}`,
+  },
   es: {
     title: "Histórico de Inspecciones",
     noData: "No hay datos de inspección disponibles para",
