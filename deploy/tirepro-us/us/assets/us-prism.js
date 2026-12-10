@@ -199,7 +199,7 @@ $('ana-replay').addEventListener('click',playChat);
 const intro=new IntersectionObserver(entries=>{
  if(entries.some(e=>e.isIntersecting)){
   intro.disconnect();
-  if(sequence===0 && !reduced.matches)playChat();
+  if(sequence===0 && !reduced.matches && !document.documentElement.hasAttribute("data-motion-paused"))playChat();
  }
 },{threshold:.2});
 intro.observe(thread);
@@ -237,20 +237,38 @@ rail.addEventListener('keydown',event=>{
 window.addEventListener('resize',detectSlide);
 detectSlide();
 
-// Loop only while visible; keep an explicit pause button and respect reduced motion.
+// One landing-level motion control; each section runs only while visible.
+const motionControl=$('landing-motion');
+let landingPaused=false;
+let resumeMap=false;
+const zoneUpdates=[];
 for(const zone of document.querySelectorAll('[data-motion-zone]')){
- const button=zone.querySelector('.motion-toggle');
- let visible=false,paused=false;
- const update=()=>{
-  zone.toggleAttribute('data-running',visible&&!paused&&!reduced.matches&&!document.hidden);
-  button.hidden=reduced.matches;
-  button.textContent=paused?'Resume motion':'Pause motion';
-  button.setAttribute('aria-pressed',String(paused));
- };
- const watch=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update();},{threshold:0.12});
+ let visible=false;
+ const update=()=>zone.toggleAttribute('data-running',visible&&!landingPaused&&!reduced.matches&&!document.hidden);
+ const watch=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update();},{threshold:.12});
  watch.observe(zone);
- button.addEventListener('click',()=>{paused=!paused;update();});
- reduced.addEventListener('change',update);
- document.addEventListener('visibilitychange',update);
- update();
+ zoneUpdates.push(update);
 }
+function updateLandingMotion(){
+ document.documentElement.toggleAttribute('data-motion-paused',landingPaused||reduced.matches);
+ motionControl.hidden=reduced.matches;
+ motionControl.setAttribute('aria-pressed',String(landingPaused));
+ motionControl.textContent=landingPaused?'Resume animations':'Pause animations';
+ zoneUpdates.forEach(update=>update());
+}
+motionControl.addEventListener('click',()=>{
+ landingPaused=!landingPaused;
+ const map=document.querySelector('[data-fleet-live-map]');
+ const mapButton=map?.querySelector('.tp-map-motion');
+ if(landingPaused){
+  resumeMap=map?.dataset.playing==='true';
+  if(resumeMap)mapButton?.click();
+  if(response.hidden){restoreChat();if(!lastAnswer)ask(example);}
+ }else if(resumeMap&&map?.dataset.playing!=='true'){
+  mapButton?.click();resumeMap=false;
+ }
+ updateLandingMotion();
+});
+reduced.addEventListener('change',updateLandingMotion);
+document.addEventListener('visibilitychange',updateLandingMotion);
+updateLandingMotion();

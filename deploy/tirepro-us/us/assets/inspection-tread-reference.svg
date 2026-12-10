@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-label="Technical illustration of inner, center and outer tire tread zones">
+<defs>
+ <linearGradient id="surface" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#425470"/><stop offset=".45" stop-color="#263851"/><stop offset="1" stop-color="#131d31"/></linearGradient>
+ <linearGradient id="stage" x2="1" y2="1"><stop stop-color="#172b48"/><stop offset="1" stop-color="#435d7d"/></linearGradient>
+ <pattern id="rib" patternUnits="userSpaceOnUse" width="106" height="55"><path d="M0 9 28 9 45 17 65 17 83 9 106 9M0 28 24 28 44 37 68 37 86 28 106 28" fill="none" stroke="#0d1627" opacity=".75" stroke-width="6"/><path d="M0 6 28 6 45 14 65 14 83 6 106 6M0 25 24 25 44 34 68 34 86 25 106 25" fill="none" stroke="#6383a0" opacity=".45" stroke-width="1.4"/></pattern>
+ <clipPath id="rubber"><path d="M112 -30H543Q576 63 567 146Q558 225 513 260H129Q77 198 71 115Q65 36 112-30Z"/></clipPath>
+</defs>
+<path fill="url(#stage)" d="M0 0h640v240H0z"/>
+<path stroke="#a6bcda" opacity=".17" d="M0 28h640M0 83h640M0 138h640M0 193h640M50 0v240M150 0v240M250 0v240M350 0v240M450 0v240M550 0v240"/>
+<g clip-path="url(#rubber)"><path fill="url(#surface)" d="M55 0h523v240H55z"/><path fill="url(#rib)" d="M84 0h461v240H84z"/><path d="M142-14Q99 110 152 263M247-14Q213 120 259 263M389-14Q433 123 382 263M494-14Q543 115 477 263" stroke="#10182b" stroke-width="14" fill="none"/><path d="M148-14Q105 110 158 263M253-14Q219 120 265 263M395-14Q439 123 388 263M500-14Q549 115 483 263" stroke="#8194ad" opacity=".55" stroke-width="1.5" fill="none"/></g>
+<g fill="#e5efff" font-family="system-ui,sans-serif" font-size="18" font-weight="650" text-anchor="middle"><text x="184" y="49">INNER</text><text x="323" y="49">CENTER</text><text x="463" y="49">OUTER</text></g>
+<g fill="none" stroke="#ae9ffc" stroke-width="2" opacity=".92"><path d="M184 57v58m139-58v58m140-58v58"/><circle cx="184" cy="117" r="7"/><circle cx="323" cy="117" r="7"/><circle cx="463" cy="117" r="7"/></g>
+</svg>

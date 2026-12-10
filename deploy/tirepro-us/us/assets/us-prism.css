@@ -297,3 +297,10 @@ body.nav-open{overflow:hidden}
  [data-motion-zone][data-running] .builder-example .work-node:not(:last-child)>div::after{animation:builder-flow-small 2.3s linear infinite}
 }
 @keyframes builder-flow-small{0%{transform:translateX(0);opacity:.32}50%{opacity:1}100%{transform:translateX(5px);opacity:.26}}
+
+.legal-notes{margin:38px 0 44px;padding:22px 0 0;border-top:1px solid var(--hair);max-width:760px;color:#3c4c69}
+.tp-home .legal-notes h2{font-size:1.34rem;line-height:1.25;letter-spacing:-.02em;color:#152847;margin:0 0 7px}
+.legal-notes p{font-size:.88rem;line-height:1.55;margin:0 0 8px}.legal-notes a{color:#4935af;text-decoration:underline;text-underline-offset:2px}
+.legal-notes details{border-bottom:1px solid var(--hair)}.legal-notes summary{padding:11px 0;font-size:.88rem;font-weight:750;cursor:pointer;min-height:44px}.legal-notes summary:focus-visible{outline:2px solid #4935c7;outline-offset:2px}
+.tp-home .prism-hero h1{font-size:clamp(2.4rem,5.2vw,5.1rem);max-width:15ch}
+@media(max-width:700px){.tp-home .prism-hero h1{font-size:clamp(2.5rem,8.6vw,4.4rem);max-width:15ch}}
