@@ -1,5 +1,7 @@
 "use client";
 
+import { getTireProLocale, useTireProLocale } from "@/shared/useTireProLocale";
+
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -33,8 +35,11 @@ export default function CompanyRegisterWrapper() {
 }
 
 function CompanyRegisterPage() {
+  const locale = useTireProLocale();
+  const isEnglish = locale === "en" || getTireProLocale() === "en";
   const searchParams = useSearchParams();
-  const planParam = searchParams.get("plan");
+  const requestedPlan = searchParams.get("plan");
+  const planParam = isEnglish && requestedPlan === "distribuidor" ? "pro" : requestedPlan;
 
   // If plan param is set, skip the type selection
   const initialStep = planParam === "distribuidor" ? "passwordVerification" as const : planParam ? "companyDetails" as const : "userType" as const;
@@ -54,6 +59,11 @@ function CompanyRegisterPage() {
   const [distributorPassword, setDistributorPassword] = useState("");
 
   const router = useRouter();
+  useEffect(() => {
+    if (getTireProLocale() === "en" && (userType === "distributor" || plan === "distribuidor")) {
+      setDistributorPassword(""); setUserType("fleet"); setPlan("pro"); setStep("companyDetails");
+    }
+  }, [locale, userType, plan]);
 
   const userTypeOptions = [
     {
@@ -80,9 +90,10 @@ function CompanyRegisterPage() {
       iconColor: "#173D68",
       borderActive: "#173D68",
     },
-  ];
+  ].filter((option) => !isEnglish || option.id !== "distributor");
 
   const handleUserTypeSelection = (selectedType: UserType) => {
+    if (selectedType === "distributor" && getTireProLocale() === "en") return;
     setUserType(selectedType);
     const selectedOption = userTypeOptions.find((o) => o.id === selectedType);
     if (selectedOption) setPlan(selectedOption.plan);
@@ -95,6 +106,7 @@ function CompanyRegisterPage() {
 
   const handlePasswordVerification = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (getTireProLocale() === "en") return;
     setVerifying(true);
     setError("");
     try {
@@ -139,7 +151,7 @@ function CompanyRegisterPage() {
       const response = await fetch(`${API_BASE}/companies/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), plan }),
+        body: JSON.stringify({ name: name.trim(), plan: getTireProLocale() === "en" ? "pro" : plan }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Error al registrar la empresa");

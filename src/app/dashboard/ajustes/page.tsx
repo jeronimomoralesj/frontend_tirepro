@@ -1044,7 +1044,8 @@ type TabId = "profile" | "orders" | "planes" | "company" | "users" | "addUser" |
 
 const AjustesPage: React.FC = () => {
   const tr = useTireProCopy();
-  const en = useTireProLocale() === "en";
+  const locale = useTireProLocale();
+  const en = locale === "en" || getTireProLocale() === "en";
   const router = useRouter();
 
   const [user,    setUser]    = useState<UserData | null>(null);
@@ -1239,9 +1240,10 @@ const AjustesPage: React.FC = () => {
   }, []);
 
   const fetchConnectedDistributors = useCallback(async (companyId: string) => {
+    if (getTireProLocale() === "en") return;
     try {
       const res = await authFetch(`${API_BASE}/companies/${companyId}/distributors`);
-      if (res.ok) setConnectedDistributors(await res.json());
+      if (res.ok && getTireProLocale() !== "en") setConnectedDistributors(await res.json());
     } catch { /* silent */ }
   }, []);
 
@@ -1282,19 +1284,28 @@ const AjustesPage: React.FC = () => {
     }
     if (parsed.companyId) {
       fetchCompany(parsed.companyId);
-      if (parsed.role === "admin") {
-        fetchUsers(parsed.companyId);
-        fetchConnectedDistributors(parsed.companyId);
-      }
+      if (parsed.role === "admin") fetchUsers(parsed.companyId);
     }
     setLoading(false);
-  }, [router, fetchCompany, fetchUsers, fetchConnectedDistributors]);
+  }, [router, fetchCompany, fetchUsers]);
+
+  const canManageDistributors = !en && user?.role === "admin" && !!user.companyId &&
+    (company?.plan === "pro" || company?.plan === "plus");
+  useEffect(() => {
+    if (!canManageDistributors || getTireProLocale() === "en" || !user?.companyId) return;
+    void fetchConnectedDistributors(user.companyId);
+  }, [canManageDistributors, user?.companyId, fetchConnectedDistributors]);
+  useEffect(() => {
+    if (!en) return;
+    setSelectedDistributors([]); setSearchQuery(""); setSearchResults([]); setConnectedDistributors([]);
+    if (activeTab === "distributors") setActiveTab("profile");
+  }, [en, activeTab]);
 
   // -- Distributor search (debounced) ----------------------------------------
   useEffect(() => {
-    if (searchQuery.length < 2) { setSearchResults([]); return; }
+    if (!canManageDistributors || getTireProLocale() === "en" || searchQuery.length < 2) { setSearchResults([]); return; }
     const t = setTimeout(async () => {
-      if (!user) return;
+      if (!user || getTireProLocale() === "en") return;
       setSearchLoading(true);
       try {
         const res = await authFetch(
@@ -1302,12 +1313,12 @@ const AjustesPage: React.FC = () => {
         );
         if (!res.ok) throw new Error();
         const data: DistributorCompany[] = await res.json();
-        setSearchResults(data.filter((c) => c.plan === "distribuidor"));
+        if (getTireProLocale() !== "en") setSearchResults(data.filter((c) => c.plan === "distribuidor"));
       } catch { setSearchResults([]); }
       finally { setSearchLoading(false); }
     }, 400);
     return () => clearTimeout(t);
-  }, [searchQuery, user]);
+  }, [searchQuery, user, canManageDistributors]);
 
   // -- Handlers --------------------------------------------------------------
   const handleLogout = () => { localStorage.clear(); window.location.href = "/login"; };
@@ -1484,12 +1495,14 @@ const AjustesPage: React.FC = () => {
     setSelectedDistributors((prev) => prev.filter((d) => d.id !== id));
 
   const handleGrantAccess = async () => {
+    if (!canManageDistributors || getTireProLocale() === "en") return;
     if (!selectedDistributors.length) { toast(tr("Selecciona al menos un distribuidor", "Select at least one dealer."), "error"); return; }
     setGrantingAccess(true);
     try {
-      await Promise.all(selectedDistributors.map((d) =>
+      const results = await Promise.all(selectedDistributors.map((d) =>
         authFetch(`${API_BASE}/companies/${user!.companyId}/distributors/${d.id}`, { method: "POST" })
       ));
+      if (results.some((response) => !response.ok)) throw new Error("Distributor access not confirmed");
       toast(tr("Acceso otorgado exitosamente", "Access granted."), "success");
       setSelectedDistributors([]); setSearchQuery(""); setSearchResults([]);
       fetchConnectedDistributors(user!.companyId);
@@ -1498,6 +1511,7 @@ const AjustesPage: React.FC = () => {
   };
 
   const handleRevokeAccess = async (distributorId: string) => {
+    if (!canManageDistributors || getTireProLocale() === "en") return;
     if (!window.confirm(tr("¿Revocar acceso a este distribuidor?", "Revoke this dealer’s access?"))) return;
     try {
       const res = await authFetch(
@@ -1534,7 +1548,7 @@ const AjustesPage: React.FC = () => {
     { id: "addUser",      label: tr("Nuevo Usuario", "New user"),   icon: UserPlus, adminOnly: true, requiresCompany: true },
     { id: "distributors", label: tr("Distribuidores", "Dealers"),  icon: Link2,    adminOnly: true, hideForDistributor: true, requiresCompany: true },
   ];
-  const visibleTabs = tabs.filter((tab) => !en || (tab.id !== "orders" && tab.id !== "planes"));
+  const visibleTabs = tabs.filter((tab) => tab.id === "distributors" ? canManageDistributors : !en || (tab.id !== "orders" && tab.id !== "planes"));
 
   // ==========================================================================
   // Render
@@ -1605,7 +1619,7 @@ const AjustesPage: React.FC = () => {
         {/* ================================================================ */}
         {/* PROFILE TAB                                                       */}
         {/* ================================================================ */}
-        {(activeTab === "profile" || (en && (activeTab === "orders" || activeTab === "planes"))) && user && (
+        {(activeTab === "profile" || (en && (activeTab === "orders" || activeTab === "planes" || activeTab === "distributors"))) && user && (
           <div className="space-y-4">
             {/* User info card */}
             <Card className="p-5 sm:p-6">
@@ -2769,7 +2783,7 @@ const AjustesPage: React.FC = () => {
         {/* ================================================================ */}
         {/* DISTRIBUTORS TAB                                                  */}
         {/* ================================================================ */}
-        {activeTab === "distributors" && user?.role === "admin" && company?.plan !== "distribuidor" && (
+        {activeTab === "distributors" && canManageDistributors && (
           <div className="space-y-4 max-w-2xl mx-auto">
 
             {/* Search */}

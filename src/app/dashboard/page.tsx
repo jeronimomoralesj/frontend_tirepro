@@ -90,7 +90,7 @@ export default function DashboardPage() {
       //    record. Saves a round-trip and stops the flash of
       //    /distribuidor they would've seen otherwise.
       if (role === 'catalogo' || role === 'catalogo_admin') {
-        return router.replace('/dashboard/catalogoSku');
+        return router.replace(english ? '/us/' : '/dashboard/catalogoSku');
       }
       if (role === 'marketplace_tracker') {
         return router.replace(english ? '/us/' : '/dashboard/marketplace/perfil');
@@ -115,7 +115,7 @@ export default function DashboardPage() {
         //    - marketplace   → public marketplace (no fleet to show)
         //    - plus | pro    → fleet resumen
         if (plan === 'distribuidor') {
-          router.replace('/dashboard/distribuidor');
+          router.replace(english ? '/us/' : '/dashboard/distribuidor');
         } else if (plan === 'marketplace') {
           router.replace(english ? '/us/' : '/marketplace');
         } else {

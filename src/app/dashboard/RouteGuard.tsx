@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getTireProLocale, useTireProLocale } from "@/shared/useTireProLocale";
+import { isColombiaOnlyDashboard } from "@/shared/colombiaWorkspace";
 import { usePathname, useRouter } from "next/navigation";
 
 // Which company plans + roles can access which route prefixes. `roles`
@@ -109,9 +111,17 @@ function findMatch(
 export default function RouteGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const locale = useTireProLocale();
+  const blockedForLocale = isColombiaOnlyDashboard(pathname) && (locale === "en" || getTireProLocale() === "en");
   const [allowed, setAllowed] = useState<boolean | null>(null);
 
   useEffect(() => {
+    const english = getTireProLocale() === "en";
+    if (english && isColombiaOnlyDashboard(pathname)) {
+      setAllowed(null);
+      router.replace("/dashboard?lang=en");
+      return;
+    }
     // Skip the root /dashboard page (it has its own redirect logic)
     if (pathname === "/dashboard") { setAllowed(true); return; }
 
@@ -136,11 +146,11 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
         const user = stored ? JSON.parse(stored) : null;
         const role = user?.role;
         if (role === "catalogo" || role === "catalogo_admin") {
-          router.replace("/dashboard/catalogoSku");
+          router.replace(english ? "/us/" : "/dashboard/catalogoSku");
           return;
         }
         if (role === "marketplace_tracker") {
-          router.replace("/dashboard/marketplace/perfil");
+          router.replace(english ? "/us/" : "/dashboard/marketplace/perfil");
           return;
         }
         if (role === "viewer" || role === "regular") {
@@ -163,7 +173,7 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
         const user = JSON.parse(stored);
         if (!user.companyId) {
           // User without company trying to access dashboard
-          router.replace("/marketplace");
+          router.replace(english ? "/us/" : "/marketplace");
           return;
         }
 
@@ -215,24 +225,26 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
       // their nav lives, so unauthorized URL hits land them somewhere
       // they actually have permission to be.
       if (role === "catalogo" || role === "catalogo_admin") {
-        router.replace("/dashboard/catalogoSku");
+        router.replace(english ? "/us/" : "/dashboard/catalogoSku");
         return;
       }
       if (role === "marketplace_tracker") {
-        router.replace("/dashboard/marketplace/perfil");
+        router.replace(english ? "/us/" : "/dashboard/marketplace/perfil");
         return;
       }
       if (role === "viewer" || role === "regular") {
         router.replace("/dashboard/agregarConductor");
         return;
       }
-      if (plan === "distribuidor")      router.replace("/dashboard/distribuidor");
-      else if (plan === "marketplace")  router.replace("/marketplace");
+      if (plan === "distribuidor")      router.replace(english ? "/us/" : "/dashboard/distribuidor");
+      else if (plan === "marketplace")  router.replace(english ? "/us/" : "/marketplace");
       else                              router.replace("/dashboard/resumen");
     }
 
     check();
-  }, [pathname, router]);
+  }, [pathname, router, locale]);
+
+  if (blockedForLocale) return null;
 
   if (allowed === null) {
     return (

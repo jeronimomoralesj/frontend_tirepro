@@ -1,5 +1,6 @@
 'use client';
 
+import { isColombiaOnlyDashboard } from "@/shared/colombiaWorkspace";
 import { getTireProLocale, useTireProLocale } from "@/shared/useTireProLocale";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -145,7 +146,8 @@ export default function Sidebar({
   setIsMobileOpen: (v: boolean) => void;
 }) {
   const pathname = usePathname();
-  const en = useTireProLocale() === "en";
+  const locale = useTireProLocale();
+  const en = locale === "en" || getTireProLocale() === "en";
   const tr = (es: string, english: string) => en ? english : es;
   const [user,          setUser]          = useState<UserData | null>(null);
   const [company,       setCompany]       = useState<CompanyData | null>(null);
@@ -283,7 +285,7 @@ export default function Sidebar({
     user.role === "catalogo_admin" ||
     user.role === "marketplace_tracker";
   const links = buildLinks(company.plan, isAdmin, user.role)
-    .filter((link) => !en || !link.path.startsWith("/dashboard/marketplace"))
+    .filter((link) => !en || !isColombiaOnlyDashboard(link.path))
     .map(link => en ? { ...link, name: (EN_NAV[link.name] ?? link.name) } : link);
 
   function handleLogout() {
