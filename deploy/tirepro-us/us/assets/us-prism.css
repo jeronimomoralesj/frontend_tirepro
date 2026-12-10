@@ -175,23 +175,7 @@ body.nav-open{overflow:hidden}
 .auto-frame{margin:13px 0 0;border:1px solid #dce2f3;border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 18px 40px #3128641c}
 .auto-frame img{width:100%;height:auto;aspect-ratio:2.5;object-fit:contain;display:block;background:#f8fafc}
 .auto-frame figcaption{padding:11px 15px;font-size:.82rem;color:#405073;border-top:1px solid #e4e8f2}
-.programs-band{padding:38px 0;border-top:1px solid var(--hair);background:#fff}
-.programs-row{display:flex;align-items:center;justify-content:space-between;gap:16px 40px}
-.programs-row ul{display:flex;flex-wrap:wrap;gap:4px 28px;padding:0;margin:0;list-style:none}
-.programs-row a{display:inline-flex;align-items:center;min-height:44px;color:#1c3157;font-size:.95rem;font-weight:750;text-underline-offset:4px;text-decoration-thickness:1px}
-@media(max-width:760px){.auto-showcase{grid-template-columns:minmax(0,1fr)}.programs-row{align-items:flex-start;flex-direction:column}.programs-row ul{gap:1px 19px}}
-
-/* Proof links: genuine program references, not an endorsement logo wall. */
-.programs-band{padding:17px 0;border-block:1px solid var(--hair)}
-.programs-row{gap:0 28px}
-.programs-row .programs-carousel{min-width:0;width:100%;display:flex;flex-wrap:nowrap;align-items:stretch;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#b5bfda transparent;padding-block:4px;gap:10px}
-.programs-carousel li{flex:1 0 auto;scroll-snap-align:start}
-.programs-carousel a{display:flex;align-items:center;gap:9px;line-height:1.2;text-decoration:none;font-size:.81rem;padding:8px 13px;border-radius:7px}
-.programs-carousel a:hover{background:#f1f3ff;color:#352392}
-.programs-carousel svg{flex:none;color:#5742bd}
-.programs-carousel small{display:block;font-weight:500;color:#51617c;font-size:.72rem;margin-top:3px}
-.programs-carousel :focus-visible,.programs-carousel:focus-visible{outline:2px solid #4935c7;outline-offset:-2px}
-@media(max-width:760px){.programs-band{padding:13px 0}.programs-row{gap:4px}.programs-carousel a{padding-left:4px}}
+@media(max-width:760px){.auto-showcase{grid-template-columns:minmax(0,1fr)}}
 
 /* Four steps for the same tire; connected automation examples. */
 .tour-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -233,3 +217,6 @@ body.nav-open{overflow:hidden}
 .auto-proof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:700px){.builder-track{grid-template-columns:minmax(0,1fr);gap:17px}.work-node:not(:last-child)::after{left:34px;top:100%;width:0;height:17px;border-top:0;border-left:2px dashed #8f87c6}.auto-proof{grid-template-columns:minmax(0,1fr)}.tour-heading .tour-toolbar{gap:10px}.tour-heading{row-gap:12px}#fleet-tour .scene-copy{gap:8px}#fleet-tour .scene-copy h3{font-size:1.24rem}}
 @media(prefers-reduced-motion:reduce){.builder-example.flow-enter .work-node{animation:none}}
+
+/* Let the product tour follow the hero without an intervening band. */
+.tp-home .prism-hero + .work-section{padding-top:clamp(36px,5vw,70px);border-top:1px solid #e5e9f3}
