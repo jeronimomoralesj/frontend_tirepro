@@ -310,6 +310,8 @@ export default function ResumenPage() {
   const [tires, setTires]         = useState<RawTire[]>([]);
   const [loading, setLoading]     = useState(true);
   const [streaming, setStreaming] = useState(false);
+  const [dataComplete, setDataComplete] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loadedTires, setLoadedTires] = useState(0);
   const [expectedTires, setExpectedTires] = useState(0);
   const [userName, setUserName] = useState("");
@@ -346,6 +348,10 @@ export default function ResumenPage() {
     if (!user.companyId) return;
     setCompanyId(user.companyId);
 
+    const controller = new AbortController();
+    setError("");
+    setDataComplete(false);
+    setLoadFailed(false);
     setLoading(true);
     setStreaming(true);
     setLoadedTires(0);
@@ -357,6 +363,7 @@ export default function ResumenPage() {
     import("@/shared/fetchCompany")
       .then(({ fetchCompany }) => fetchCompany(user.companyId!))
       .then((c) => {
+        if (controller.signal.aborted) return;
         const total = c?._count?.tires ?? c?.stats?.tires ?? 0;
         if (typeof total === "number" && total > 0) setExpectedTires(total);
         if (c?.name) setCompanyName(c.name);
@@ -369,12 +376,14 @@ export default function ResumenPage() {
     // snapshot until the stream ends. Avoids re-rendering 12 chart.js canvases
     // 8 times for a 20k-tire account.
     import('@/shared/fetchTiresPaged').then(({ fetchTiresProgressive }) => {
-      fetchTiresProgressive<RawTire>(user.companyId!, {
+      return fetchTiresProgressive<RawTire>(user.companyId!, {
+        signal: controller.signal,
         // Unthrottled — drives the smooth progress bar.
         onProgress: (loaded) => setLoadedTires(loaded),
         // Throttled (750ms) — updates allTires. The chart snapshot effect
         // below decides whether to forward this into `tires`.
         onChunk: (soFar) => {
+          if (controller.signal.aborted) return;
           startTransition(() => {
             setAllTires(soFar as RawTire[]);
           });
@@ -384,10 +393,20 @@ export default function ResumenPage() {
           // spinner forever — "reloads and reloads" from the user's POV.
           setLoading(false);
         },
-      })
-        .catch(() => setLoading(false))
-        .finally(() => setStreaming(false));
+      });
+    }).then(() => {
+      if (!controller.signal.aborted) setDataComplete(true);
+    }).catch(() => {
+      if (controller.signal.aborted) return;
+      setAllTires([]);
+      setTires([]);
+      setLoadFailed(true);
+    }).finally(() => {
+      if (controller.signal.aborted) return;
+      setLoading(false);
+      setStreaming(false);
     });
+    return () => controller.abort();
   }, [router]);
 
   // Chart data snapshot: `tires` (consumed by charts) only updates on
@@ -958,7 +977,8 @@ export default function ResumenPage() {
           </button>
           <button
             onClick={() => setExportOpen(true)}
-            disabled={loading}
+            disabled={loading || streaming || !dataComplete}
+            aria-label={tr("Exportar", "Export")}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium text-[#173D68]/60 hover:bg-[#0A183A]/[0.04] hover:text-[#173D68] transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
           >
             <Download className="w-3.5 h-3.5" />
@@ -987,7 +1007,9 @@ export default function ResumenPage() {
           </div>
         )}
 
-        {loading ? (
+        {loadFailed ? (
+          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{tr("No se pudieron cargar todas las llantas. Recarga la página para ver los indicadores completos.", "Couldn’t load all tires. Refresh to see the complete dashboard.")}</div>
+        ) : loading ? (
           // Friendly loading state — live tire count + progress so the
           // user sees motion instead of a static spinner. The sticky
           // progress bar already gives the percentage up top; this is the
@@ -1236,7 +1258,7 @@ export default function ResumenPage() {
         )}
       </div>
 
-      {!loading && (
+      {!loading && !loadFailed && (
         <>
           {isAdmin && <AnaFab />}
           <FilterFab
@@ -1257,7 +1279,7 @@ export default function ResumenPage() {
       )}
 
       <ExportModal
-        open={exportOpen}
+        open={exportOpen && dataComplete && !loadFailed}
         onClose={() => setExportOpen(false)}
         buildData={buildExportData}
         defaultFilters={exportDefaultFilters}

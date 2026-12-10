@@ -21,7 +21,7 @@ export interface TiresPagedOpts {
   /** Called after each page is fetched with the running count. */
   onProgress?: (loaded: number, pages: number) => void;
   /** Fetch implementation override — tests, or prepending Authorization. */
-  fetcher?: (url: string) => Promise<Response>;
+  fetcher?: (url: string, signal?: AbortSignal) => Promise<Response>;
   /** Abort early. */
   signal?: AbortSignal;
 }
@@ -30,7 +30,7 @@ const API_BASE = (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_
   ? `${process.env.NEXT_PUBLIC_API_URL}/api`
   : 'https://api.tirepro.com.co/api';
 
-function defaultFetcher(url: string): Promise<Response> {
+function defaultFetcher(url: string, signal?: AbortSignal): Promise<Response> {
   const token = typeof window !== 'undefined'
     ? (localStorage.getItem('token') ?? '')
     : '';
@@ -42,6 +42,7 @@ function defaultFetcher(url: string): Promise<Response> {
   // just need to make sure the browser always re-asks.
   return fetch(url, {
     cache: 'no-store',
+    signal,
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -69,15 +70,15 @@ export async function fetchTiresPaged<T = any>(
       `&limit=${limit}` +
       (cursor ? `&cursor=${encodeURIComponent(cursor)}` : '');
 
-    const res = await fetcher(url);
+    const res = await fetcher(url, opts.signal);
     if (!res.ok) {
-      // First page failing is fatal; later pages failing means we return what we have.
-      if (pages === 0) throw new Error(`fetchTiresPaged: HTTP ${res.status}`);
-      break;
+      throw new Error(`fetchTiresPaged: HTTP ${res.status}`);
     }
 
     const body = await res.json() as { data: T[]; nextCursor: string | null };
-    const chunk = body?.data ?? [];
+    if (opts.signal?.aborted) throw new DOMException('aborted', 'AbortError');
+    if (!Array.isArray(body?.data)) throw new Error('Invalid tire page response');
+    const chunk = body.data;
     all.push(...chunk);
     pages++;
     opts.onProgress?.(all.length, pages);
@@ -93,8 +94,8 @@ export async function fetchTiresPaged<T = any>(
 // ─────────────────────────────────────────────────────────────────────────────
 // Progressive version — calls onChunk after each page so React can render
 // the dashboard from page 1 immediately while the rest stream in. Use this
-// when first-paint latency matters more than correctness of aggregates
-// (i.e. every dashboard).
+// for an early preview. Callers must keep it marked as loading until the
+// promise resolves, and discard partial data if it rejects.
 // ─────────────────────────────────────────────────────────────────────────────
 export interface ProgressiveTiresOpts extends TiresPagedOpts {
   /** Called with the running full array every time a page arrives. */
@@ -129,6 +130,7 @@ export async function fetchTiresProgressive<T = any>(
 
   const fire = () => {
     if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+    if (opts.signal?.aborted) return;
     lastFiredAt = Date.now();
     opts.onChunk([...all]);
   };
@@ -142,14 +144,15 @@ export async function fetchTiresProgressive<T = any>(
         `&limit=${limit}` +
         (cursor ? `&cursor=${encodeURIComponent(cursor)}` : '');
 
-      const res = await fetcher(url);
+      const res = await fetcher(url, opts.signal);
       if (!res.ok) {
-        if (all.length === 0) throw new Error(`fetchTiresProgressive: HTTP ${res.status}`);
-        break;
+        throw new Error(`fetchTiresProgressive: HTTP ${res.status}`);
       }
 
       const body = await res.json() as { data: T[]; nextCursor: string | null };
-      const chunk = body?.data ?? [];
+      if (opts.signal?.aborted) throw new DOMException('aborted', 'AbortError');
+      if (!Array.isArray(body?.data)) throw new Error('Invalid tire page response');
+      const chunk = body.data;
       all.push(...chunk);
       pages++;
 
